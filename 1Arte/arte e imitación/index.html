@@ -1,0 +1,930 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ACT - Arte e Imitación</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-dark: #0a0f1a;
+            --bg-card: rgba(15, 23, 42, 0.6);
+            --accent: #60a5fa;
+            --accent-glow: rgba(96, 165, 250, 0.3);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --border: rgba(96, 165, 250, 0.2);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* Fondo estático con gradiente azul */
+        .bg-static {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: radial-gradient(ellipse at bottom, #0f172a 0%, #020617 100%);
+        }
+
+        /* Partículas simples */
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .star {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: rgba(96, 165, 250, 0.6);
+            border-radius: 50%;
+            box-shadow: 0 0 4px rgba(96, 165, 250, 0.8);
+        }
+
+        /* Navegación */
+        nav {
+            position: relative;
+            width: 100%;
+            padding: 1.5rem 5%;
+            background: rgba(10, 15, 26, 0.9);
+            border-bottom: 1px solid var(--border);
+            z-index: 100;
+        }
+
+        .nav-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--accent);
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--accent);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: gap 0.3s;
+        }
+
+        .back-link:hover {
+            gap: 0.75rem;
+        }
+
+        .back-link::before {
+            content: "←";
+        }
+
+        /* Contenedor principal */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        /* Hero Section */
+        .hero {
+            padding: 3rem 0 2rem;
+            text-align: center;
+        }
+
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(3rem, 8vw, 5rem);
+            font-weight: 700;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, #f8fafc 0%, #60a5fa 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Sección de temas deslizable horizontal */
+        .topics-section {
+            margin-bottom: 3rem;
+        }
+
+        .section-label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .topics-scroll {
+            display: flex;
+            gap: 1rem;
+            overflow-x: auto;
+            padding-bottom: 1rem;
+            scrollbar-width: thin;
+            scrollbar-color: var(--accent) var(--bg-card);
+        }
+
+        .topics-scroll::-webkit-scrollbar {
+            height: 6px;
+        }
+
+        .topics-scroll::-webkit-scrollbar-track {
+            background: var(--bg-card);
+            border-radius: 3px;
+        }
+
+        .topics-scroll::-webkit-scrollbar-thumb {
+            background: var(--accent);
+            border-radius: 3px;
+        }
+
+        .topic-item {
+            flex: 0 0 auto;
+            width: 180px;
+            padding: 1.25rem;
+            background: var(--bg-card);
+            border: 2px solid transparent;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+
+        .topic-item:hover, .topic-item.active {
+            border-color: var(--accent);
+            background: rgba(96, 165, 250, 0.1);
+            transform: translateY(-5px);
+        }
+
+        .topic-item .topic-icon {
+            width: 45px;
+            height: 45px;
+            background: rgba(96, 165, 250, 0.1);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            margin: 0 auto 0.75rem;
+        }
+
+        .topic-item h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1rem;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .topic-item p {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        /* Layout principal: contenido + sidebar */
+        .main-layout {
+            display: grid;
+            grid-template-columns: 1fr 320px;
+            gap: 2rem;
+            margin-bottom: 4rem;
+        }
+
+        /* Rectángulo vertical de contenido */
+        .content-box {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 3rem;
+            min-height: 650px;
+        }
+
+        .content-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .content-number {
+            width: 60px;
+            height: 60px;
+            background: var(--accent);
+            color: var(--bg-dark);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .content-title h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .content-title span {
+            color: var(--accent);
+            font-size: 0.9rem;
+        }
+
+        .content-image {
+            width: 100%;
+            height: 220px;
+            background: linear-gradient(135deg, rgba(96, 165, 250, 0.1) 0%, rgba(96, 165, 250, 0.05) 100%);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .content-image::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at center, rgba(96, 165, 250, 0.2) 0%, transparent 70%);
+        }
+
+        .content-text {
+            color: var(--text-secondary);
+            line-height: 1.8;
+            font-size: 1rem;
+        }
+
+        .content-text p {
+            margin-bottom: 1.5rem;
+        }
+
+        .content-text h4 {
+            color: var(--text-primary);
+            font-family: 'Playfair Display', serif;
+            font-size: 1.25rem;
+            margin: 2rem 0 1rem;
+        }
+
+        .content-text ul {
+            list-style: none;
+            margin-left: 1.5rem;
+        }
+
+        .content-text ul li {
+            padding: 0.5rem 0;
+            position: relative;
+            padding-left: 1.5rem;
+        }
+
+        .content-text ul li::before {
+            content: "•";
+            color: var(--accent);
+            position: absolute;
+            left: 0;
+            font-size: 1.2rem;
+        }
+
+        /* Sidebar con logo y cards */
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        /* Logo en sidebar */
+        .sidebar-logo {
+            text-align: center;
+            padding: 1rem;
+        }
+
+        .sidebar-logo .logo-box {
+            width: 80px;
+            height: 80px;
+            background: var(--accent);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto;
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--bg-dark);
+            position: relative;
+        }
+
+        .sidebar-logo .logo-box::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 15px;
+            background: rgba(96, 165, 250, 0.6);
+            border-radius: 0 0 10px 10px;
+            clip-path: polygon(0 0, 100% 0, 85% 100%, 15% 100%);
+        }
+
+        .sidebar-logo p {
+            margin-top: 1.5rem;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        /* Cards del sidebar */
+        .sidebar-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .sidebar-card:hover {
+            border-color: var(--accent);
+            background: rgba(96, 165, 250, 0.1);
+            transform: translateY(-3px);
+        }
+
+        .sidebar-card .card-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(96, 165, 250, 0.1);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            margin-bottom: 1rem;
+        }
+
+        .sidebar-card h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.1rem;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .sidebar-card p {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        /* Footer */
+        footer {
+            background: rgba(2, 6, 23, 0.8);
+            border-top: 1px solid var(--border);
+            padding: 3rem 0;
+            margin-top: 4rem;
+        }
+
+        .footer-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .footer-brand {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .footer-logo {
+            width: 40px;
+            height: 40px;
+            background: var(--accent);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: var(--bg-dark);
+        }
+
+        .footer-brand div h4 {
+            font-size: 1rem;
+            margin-bottom: 0.25rem;
+            color: var(--text-primary);
+        }
+
+        .footer-brand div p {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .footer-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.3s;
+        }
+
+        .footer-links a:hover {
+            color: var(--accent);
+        }
+
+        .copyright {
+            text-align: center;
+            padding-top: 2rem;
+            margin-top: 2rem;
+            border-top: 1px solid var(--border);
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 968px) {
+            .main-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                flex-direction: row;
+                overflow-x: auto;
+                align-items: flex-start;
+            }
+
+            .sidebar-logo {
+                display: none;
+            }
+
+            .sidebar-card {
+                min-width: 250px;
+            }
+
+            .content-box {
+                min-height: auto;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .nav-links {
+                display: none;
+            }
+
+            .content-box {
+                padding: 2rem 1.5rem;
+            }
+
+            .footer-content {
+                flex-direction: column;
+                gap: 2rem;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Fondo estático -->
+    <div class="bg-static"></div>
+    <div class="stars" id="stars"></div>
+
+    <!-- Navegación -->
+    <nav>
+        <div class="nav-content">
+            <a href="#" class="logo">ACT</a>
+            <ul class="nav-links">
+                <li><a href="#" class="back-link">Volver a Arte</a></li>
+                <li><a href="#">Inicio</a></li>
+                <li><a href="#">Ciencia</a></li>
+                <li><a href="#">Tecnología</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <h1>Arte e Imitación</h1>
+        <p class="subtitle">El debate sobre la mímesis: ¿el arte imita la naturaleza, expresa emociones o crea realidades autónomas? La relación entre arte y realidad desde la antigüedad hasta la era digital.</p>
+    </section>
+
+    <!-- Sección de temas deslizable horizontal - 7 TEMAS -->
+    <section class="topics-section">
+        <div class="container">
+            <p class="section-label">Fundamentos de la Imitación</p>
+            <div class="topics-scroll" id="topicsScroll">
+                <div class="topic-item active" data-topic="0">
+                    <div class="topic-icon">🏛️</div>
+                    <h3>La Mímesis Griega</h3>
+                    <p>Platón y Aristóteles</p>
+                </div>
+                <div class="topic-item" data-topic="1">
+                    <div class="topic-icon">🎭</div>
+                    <h3>Arte como Espejo</h3>
+                    <p>Reflejo de la realidad</p>
+                </div>
+                <div class="topic-item" data-topic="2">
+                    <div class="topic-icon">💭</div>
+                    <h3>Arte como Expresión</h3>
+                    <p>Emociones e interioridad</p>
+                </div>
+                <div class="topic-item" data-topic="3">
+                    <div class="topic-icon">🎨</div>
+                    <h3>El Realismo Artístico</h3>
+                    <p>Representación verosímil</p>
+                </div>
+                <div class="topic-item" data-topic="4">
+                    <div class="topic-icon">🔮</div>
+                    <h3>Arte como Creación</h3>
+                    <p>Realidades autónomas</p>
+                </div>
+                <div class="topic-item" data-topic="5">
+                    <div class="topic-icon">📱</div>
+                    <h3>Imitación en la Era Digital</h3>
+                    <p>Hiperrealidad y simulacros</p>
+                </div>
+                <div class="topic-item" data-topic="6">
+                    <div class="topic-icon">🤖</div>
+                    <h3>IA y Creación Artística</h3>
+                    <p>¿Puede la máquina imitar?</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Layout principal -->
+    <section class="main-layout container">
+        <!-- Rectángulo vertical de contenido -->
+        <div class="content-box" id="contentBox">
+            <div class="content-header">
+                <div class="content-number">01</div>
+                <div class="content-title">
+                    <h2>La Mímesis Griega</h2>
+                    <span>Los fundamentos de la imitación</span>
+                </div>
+            </div>
+
+            <div class="content-image" id="contentImage">🏛️</div>
+
+            <div class="content-text" id="contentText">
+                <p>El concepto de mímesis (imitación) nace en la Grecia antigua como la primera teoría sistemática sobre el arte. Platón y Aristóteles establecieron los términos del debate que ha perdurado hasta nuestros días: ¿qué relación existe entre el arte y la realidad? ¿Es el arte una copia inferior o una transformación creativa?</p>
+                
+                <h4>Platón: El Arte como Copia de Copia</h4>
+                <p>En "La República", Platón presenta una jerarquía ontológica: las Ideas o Formas son la realidad verdadera; los objetos sensibles son copias de las Ideas; el arte es copia de los objetos, por tanto una "copia de copia", alejada dos grados de la verdad. El poeta/artista es un "fabricante de imágenes" (eidolopoios), un ilusionista que engaña a las masas alejándolas del conocimiento verdadero.</p>
+                
+                <h4>Aristóteles: La Mímesis como Acción</h4>
+                <ul>
+                    <li><strong>Finalidad diferente:</strong> El arte no imita para copiar, sino para comprender y organizar</li>
+                    <li><strong>Universalidad:</strong> La poesía es más filosófica que la historia porque expresa lo universal</li>
+                    <li><strong>Catharsis:</strong> La tragedia purifica las emociones mediante la mímesis de acciones</li>
+                    <li><strong>Verosimilitud:</strong> Lo probable e inevitable es más convincente que lo históricamente real</li>
+                </ul>
+
+                <h4>La Herencia Clásica</h4>
+                <p>Estas dos posiciones han marcado toda la teoría del arte occidental. El platonismo generó desconfianza hacia el arte como engaño; el aristotelismo legitimó el arte como conocimiento y terapia. La tensión entre ambas perspectivas sigue vigente cuando hablamos de realidad virtual, deepfakes o inteligencia artificial generativa.</p>
+            </div>
+        </div>
+
+        <!-- Sidebar con logo arriba y abajo -->
+        <aside class="sidebar">
+            <!-- Logo arriba -->
+            <div class="sidebar-logo">
+                <div class="logo-box">A</div>
+                <p>Arte • Ciencia • Tecnología</p>
+            </div>
+
+            <!-- Cards -->
+            <div class="sidebar-card">
+                <div class="card-icon">📜</div>
+                <h3>Textos Fundamentales</h3>
+                <p>Explora las obras que definieron el debate: "La República" de Platón, "Poética" de Aristóteles, "El mundo como voluntad y representación" de Schopenhauer.</p>
+            </div>
+
+            <div class="sidebar-card">
+                <div class="card-icon">🎨</div>
+                <h3>Obras Icónicas</h3>
+                <p>Descubre obras que exploran la imitación: Las Meninas de Velázquez, La fuente de Duchamp, los ready-mades, el hiperrealismo.</p>
+            </div>
+
+            <div class="sidebar-card">
+                <div class="card-icon">💡</div>
+                <h3>Conceptos Clave</h3>
+                <p>Mímesis, Verosimilitud, Realismo, Simulacro, Hiperrealidad, Representación, Iconicidad, Semiosis.</p>
+            </div>
+
+            <!-- Logo abajo -->
+            <div class="sidebar-logo">
+                <div class="logo-box">A</div>
+                <p>Explora el conocimiento</p>
+            </div>
+        </aside>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-brand">
+                <div class="footer-logo">A</div>
+                <div>
+                    <h4>ACT Revista Digital</h4>
+                    <p>Arte • Ciencia • Tecnología</p>
+                </div>
+            </div>
+            <div class="footer-links">
+                <a href="#">Sección: Arte e Imitación</a>
+                <a href="#">Explora el conocimiento</a>
+            </div>
+        </div>
+        <div class="copyright">
+            © 2026 ACT Revista Digital. Todos los derechos reservados.
+        </div>
+    </footer>
+
+    <script>
+        // Datos de los 7 temas de arte e imitación
+        const topicsData = [
+            {
+                number: "01",
+                title: "La Mímesis Griega",
+                subtitle: "Los fundamentos de la imitación",
+                icon: "🏛️",
+                content: `
+                    <p>El concepto de mímesis (imitación) nace en la Grecia antigua como la primera teoría sistemática sobre el arte. Platón y Aristóteles establecieron los términos del debate que ha perdurado hasta nuestros días: ¿qué relación existe entre el arte y la realidad? ¿Es el arte una copia inferior o una transformación creativa?</p>
+                    
+                    <h4>Platón: El Arte como Copia de Copia</h4>
+                    <p>En "La República", Platón presenta una jerarquía ontológica: las Ideas o Formas son la realidad verdadera; los objetos sensibles son copias de las Ideas; el arte es copia de los objetos, por tanto una "copia de copia", alejada dos grados de la verdad. El poeta/artista es un "fabricante de imágenes" (eidolopoios), un ilusionista que engaña a las masas alejándolas del conocimiento verdadero.</p>
+                    
+                    <h4>Aristóteles: La Mímesis como Acción</h4>
+                    <ul>
+                        <li><strong>Finalidad diferente:</strong> El arte no imita para copiar, sino para comprender y organizar</li>
+                        <li><strong>Universalidad:</strong> La poesía es más filosófica que la historia porque expresa lo universal</li>
+                        <li><strong>Catharsis:</strong> La tragedia purifica las emociones mediante la mímesis de acciones</li>
+                        <li><strong>Verosimilitud:</strong> Lo probable e inevitable es más convincente que lo históricamente real</li>
+                    </ul>
+
+                    <h4>La Herencia Clásica</h4>
+                    <p>Estas dos posiciones han marcado toda la teoría del arte occidental. El platonismo generó desconfianza hacia el arte como engaño; el aristotelismo legitimó el arte como conocimiento y terapia. La tensión entre ambas perspectivas sigue vigente cuando hablamos de realidad virtual, deepfakes o inteligencia artificial generativa.</p>
+                `
+            },
+            {
+                number: "02",
+                title: "Arte como Espejo",
+                subtitle: "El reflejo de la realidad",
+                icon: "🎭",
+                content: `
+                    <p>La metáfora del espejo ha sido recurrente en la teoría del arte para describir la función imitativa. Leonardo da Vinci comparaba la pintura con el espejo de la naturaleza; Shakespeare, en Hamlet, definía el teatro como "el espejo donde la naturaleza ve su propio rostro". Pero ¿qué tipo de espejo es el arte?</p>
+                    
+                    <h4>Espejos Selectivos y Transformadores</h4>
+                    <p>El arte no es un espejo plano que refleja pasivamente. Es un espejo que selecciona, enfatiza, idealiza o distorsiona. La pintura del Renacimiento utilizaba la perspectiva para crear la ilusión de profundidad. El realismo del siglo XIX mostraba lo que la sociedad prefería ignorar. El espejo artístico siempre tiene una posición, un ángulo, una intención.</p>
+                    
+                    <h4>Tipos de Reflejo Artístico</h4>
+                    <ul>
+                        <li><strong>Idealización:</strong> Mejora la naturaleza según cánones de perfección (Clasicismo)</li>
+                        <li><strong>Naturalismo:</strong> Reproduce fielmente sin idealizar (Courbet, Millet)</li>
+                        <li><strong>Sátira:</strong> Deforma para criticar (Goya, Daumier)</li>
+                        <li><strong>Alegoría:</strong> Representa ideas abstractas mediante figuras concretas</li>
+                        <li><strong>Documento:</strong> Registra la realidad como testimonio (fotografía, cine)</li>
+                    </ul>
+
+                    <h4>El Espejo Velázqueano</h4>
+                    <p>"Las Meninas" de Velázquez es el paradigma del arte como espejo complejo: refleja a los reyes en el espejo del fondo, al espectador en la posición de los reyes, y al propio pintor pintando. El arte no solo imita la realidad, sino que revela las condiciones de su propia representación, cuestionando la distinción entre original y copia.</p>
+                `
+            },
+            {
+                number: "03",
+                title: "Arte como Expresión",
+                subtitle: "La interioridad creadora",
+                icon: "💭",
+                content: `
+                    <p>La teoría expresionista del arte, desarrollada en el Romanticismo y consolidada en el siglo XX, sostiene que el arte no imita el mundo exterior sino que expresa el mundo interior del artista. La emoción, la intuición, la subjetividad son el verdadero contenido de la obra.</p>
+                    
+                    <h4>Del Romanticismo al Expresionismo</h4>
+                    <p>Para los románticos, el arte es "el espíritu hecho visible". Coleridge y Wordsworth privilegiaban la imaginación creadora sobre la mímesis. Croce definió el arte como "intuición expresiva". Collingwood sostuvo que el artista no crea objetos sino que clarifica emociones. La expresión se convierte en el criterio definitorio del arte.</p>
+                    
+                    <h4>Formas de Expresión Artística</h4>
+                    <ul>
+                        <li><strong>Expresión directa:</strong> El artista vierte sus emociones sin mediación (Expressionismo abstracto)</li>
+                        <li><strong>Expresión proyectiva:</strong> Atribuimos emociones a formas abstractas (Kandinsky)</li>
+                        <li><strong>Expresión cultural:</strong> El arte expresa el Zeitgeist, el espíritu de una época (Hegel)</li>
+                        <li><strong>Expresión universal:</strong> El arte accede a arquetipos del inconsciente colectivo (Jung)</li>
+                    </ul>
+
+                    <h4>Expresión versus Imitación</h4>
+                    <p>La teoría expresionista no niega completamente la imitación, pero la subordina. La forma externa es vehículo de contenido interno. La distorsión expresiva (como en Munch o Van Gogh) es más verdadera que la reproducción fotográfica porque captura la esencia emocional de la experiencia. La subjetividad del artista se convierte en el estándar de verdad.</p>
+                `
+            },
+            {
+                number: "04",
+                title: "El Realismo Artístico",
+                subtitle: "La representación verosímil",
+                icon: "🎨",
+                content: `
+                    <p>El realismo es el movimiento artístico que lleva a su extremo la pretensión de imitar la realidad. No se contenta con la idealización clásica ni con la abstracción romántica: busca representar la vida cotidiana tal cual es, con sus imperfecciones, su crudeza y su verdad social.</p>
+                    
+                    <h4>El Realismo del Siglo XIX</h4>
+                    <p>Courbet declaró: "No pinto ángeles porque nunca los he visto". Millet pintó a los campesinos sin idealizar su miseria. Daumier satirizó las clases dominantes. El realismo fue un gesto político: legitimar como objeto artístico a los excluidos de la representación tradicional. La imitación se convierte en denuncia social.</p>
+                    
+                    <h4>Variantes del Realismo</h4>
+                    <ul>
+                        <li><strong>Naturalismo:</strong> Aplicación científica del realismo, determinismo biológico (Zola)</li>
+                        <li><strong>Realismo socialista:</strong> Arte al servicio de la revolución proletaria</li>
+                        <li><strong>Verismo:</strong> Realismo italiano, crudeza de la vida meridional</li>
+                        <li><strong>Costumbrismo:</strong> Representación de costumbres locales</li>
+                        <li><strong>Fotorealismo:</strong> Pintura que imita la fotografía (siglo XX)</li>
+                    </ul>
+
+                    <h4>El Realismo como Ilusión</h4>
+                    <p>Aunque pretende mostrar la verdad, el realismo es también una construcción. La perspectiva renacentista, la iluminación dramática, la selección de detalles son convenciones culturales. El hiperrealismo contemporáneo (Chuck Close, Richard Estes) lleva esta ilusión al extremo, revelando que la perfección imitativa puede resultar inquietante, "demasiado real para ser verdad".</p>
+                `
+            },
+            {
+                number: "05",
+                title: "Arte como Creación",
+                subtitle: "Realidades autónomas",
+                icon: "🔮",
+                content: `
+                    <p>La teoría de la creación sostiene que el arte no imita ni expresa: inventa. El artista es un demiurgo que construye mundos propios con leyes internas, independientes de la realidad empírica. Esta concepción, desarrollada por el Idealismo alemán y las vanguardias, culmina en la autonomía absoluta del arte.</p>
+                    
+                    <h4>El Idealismo Estético</h4>
+                    <p>Para Kant, el genio "da la regla al arte", no sigue reglas preexistentes. Schelling consideraba el arte como la "organización consciente de lo inconsciente". Hegel, aunque declaró la "muerte del arte" como forma suprema del espíritu, reconoció que el arte clásico había creado formas perfectas. El arte no copia la naturaleza, la supera creando según conceptos.</p>
+                    
+                    <h4>La Creación en las Vanguardias</h4>
+                    <ul>
+                        <li><strong>Abstracción:</strong> El arte no necesita referente externo (Kandinsky, Mondrian)</li>
+                        <li><strong>Surrealismo:</strong> Creación de realidades oníricas, automatismo psíquico</li>
+                        <li><strong>Arte concreto:</strong> Formas que no representan ni simbolizan, solo existen</li>
+                        <li><strong>Arte generativo:</strong> Sistemas que crean autónomamente (algoritmos, IA)</li>
+                    </ul>
+
+                    <h4>La Autonomía del Objeto Artístico</h4>
+                    <p>El formalismo ruso (Shklovsky) y la New Criticism anglosajona insistieron en que la obra debe analizarse sin referencia a autor o contexto. El arte es un objeto autónomo, un "mundo posible" (Nelson Goodman) con sus propias reglas ontológicas. La imitación es irrelevante; lo que importa es la coherencia interna de la construcción.</p>
+                `
+            },
+            {
+                number: "06",
+                title: "Imitación en la Era Digital",
+                subtitle: "Hiperrealidad y simulacros",
+                icon: "📱",
+                content: `
+                    <p>La revolución digital ha transformado radicalmente la imitación. La fotografía química ya cuestionaba la relación entre imagen y realidad; la imagen digital la disuelve por completo. Los píxeles no tienen referente físico, pueden ser manipulados infinitamente. Vivimos en la "era del simulacro" descrita por Baudrillard.</p>
+                    
+                    <h4>La Hiperrealidad</h4>
+                    <p>Para Baudrillard, el simulacro no oculta la verdad: es la verdad que oculta que no hay verdad. Los parques temáticos, la realidad virtual, los deepfakes generan realidades sin original. La imagen digital es una copia sin modelo, una "copia de nada". El arte ya no imita la realidad: reemplaza la realidad misma.</p>
+                    
+                    <h4>Fenómenos Digitales</h4>
+                    <ul>
+                        <li><strong>Deepfakes:</strong> Imitación perfecta de rostros y voces mediante IA</li>
+                        <li><strong>Filtros y FaceApp:</strong> Transformación cotidiana de la imagen propia</li>
+                        <li><strong>Realidad virtual:</strong> Mundos inmersivos completamente sintéticos</li>
+                        <li><strong>Metaversos:</strong> Identidades y espacios puramente virtuales</li>
+                        <li><strong>NFTs:</strong> Originalidad garantizada por blockchain, no por materialidad</li>
+                    </ul>
+
+                    <h4>El Arte en la Posverdad</h4>
+                    <p>Si cualquier imagen puede ser generada o alterada digitalmente, ¿qué sentido tiene hablar de imitación? El arte contemporáneo responde con metalingüística: mostrando los mecanismos de producción de la imagen, cuestionando la autenticidad, explorando los límites entre real y virtual. La imitación se convierte en tema, no en método.</p>
+                `
+            },
+            {
+                number: "07",
+                title: "IA y Creación Artística",
+                subtitle: "¿Puede la máquina imitar?",
+                icon: "🤖",
+                content: `
+                    <p>La inteligencia artificial ha alcanzado capacidades imitativas extraordinarias: Midjourney, DALL-E, Stable Diffusion generan imágenes "artísticas" en segundos; GPT escribe poesía; AIVA compone música. ¿Es esto imitación? ¿Es creación? ¿Puede la máquina ser artista o solo simula la creatividad humana?</p>
+                    
+                    <h4>Cómo "Crea" la IA</h4>
+                    <p>Los modelos de IA (redes neuronales, GANs, transformers) aprenden patrones estadísticos de miles de obras humanas. No imitan un original consciente de lo que hacen: generan nuevas configuraciones basadas en probabilidades. No tienen intención, emoción ni experiencia estética. ¿Es esto suficiente para descalificarlos como arte?</p>
+                    
+                    <h4>Debate Filosófico</h4>
+                    <ul>
+                        <li><strong>El autor humano:</strong> La IA es herramienta; el autor es quien diseña el prompt</li>
+                        <li><strong>La intencionalidad:</strong> Sin intención no hay arte (argumento tradicional)</li>
+                        <li><strong>El resultado:</strong> Si la obra es indistinguible, ¿importa el proceso?</li>
+                        <li><strong>La originalidad:</strong> ¿Es plagio si mezcla millones de obras?</li>
+                        <li><strong>La conciencia:</strong> ¿Puede la IA desarrollar intencionalidad futura?</li>
+                    </ul>
+
+                    <h4>El Futuro de la Imitación</h4>
+                    <p>Quizás el arte del siglo XXI deba redefinirse no por la capacidad de imitar (donde la IA supera al humano) sino por la capacidad de significar, de contextualizar, de responsabilizarse. La imitación técnica ya no es el problema; lo es la imitación existencial: la capacidad de decir "esto lo hice yo, con mi cuerpo, mi tiempo, mi mortalidad".</p>
+                `
+            }
+        ];
+
+        // Generar estrellas estáticas
+        function createStars() {
+            const starsContainer = document.getElementById('stars');
+            const starCount = 30;
+            
+            for (let i = 0; i < starCount; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.opacity = Math.random() * 0.5 + 0.3;
+                starsContainer.appendChild(star);
+            }
+        }
+
+        // Actualizar contenido del tema
+        function updateTopic(index) {
+            const data = topicsData[index];
+            
+            // Actualizar número y título
+            document.querySelector('.content-number').textContent = data.number;
+            document.querySelector('.content-title h2').textContent = data.title;
+            document.querySelector('.content-title span').textContent = data.subtitle;
+            
+            // Actualizar imagen/ícono
+            document.getElementById('contentImage').textContent = data.icon;
+            
+            // Actualizar texto
+            document.getElementById('contentText').innerHTML = data.content;
+            
+            // Actualizar clase activa en los items
+            document.querySelectorAll('.topic-item').forEach((item, i) => {
+                if (i === index) {
+                    item.classList.add('active');
+                } else {
+                    item.classList.remove('active');
+                }
+            });
+        }
+
+        // Inicializar interacciones
+        function initInteractions() {
+            const topicItems = document.querySelectorAll('.topic-item');
+            
+            topicItems.forEach((item, index) => {
+                item.addEventListener('click', () => {
+                    updateTopic(index);
+                });
+            });
+        }
+
+        // Inicializar al cargar
+        window.addEventListener('load', () => {
+            createStars();
+            initInteractions();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,1037 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ACT - Paradigmas y Revoluciones</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-dark: #0a0f0a;
+            --bg-card: rgba(10, 20, 10, 0.7);
+            --accent: #22c55e;
+            --accent-glow: rgba(34, 197, 94, 0.3);
+            --text-primary: #f0fdf4;
+            --text-secondary: #86efac;
+            --border: rgba(34, 197, 94, 0.25);
+            --bg-gradient-start: #052e16;
+            --bg-gradient-end: #020617;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        .bg-static {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: radial-gradient(ellipse at bottom, var(--bg-gradient-start) 0%, var(--bg-gradient-end) 100%);
+        }
+
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .star {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: rgba(34, 197, 94, 0.6);
+            border-radius: 50%;
+            box-shadow: 0 0 4px rgba(34, 197, 94, 0.8);
+        }
+
+        nav {
+            position: relative;
+            width: 100%;
+            padding: 1.5rem 5%;
+            background: rgba(5, 46, 22, 0.9);
+            border-bottom: 1px solid var(--border);
+            z-index: 100;
+        }
+
+        .nav-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--accent);
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--accent);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: gap 0.3s;
+        }
+
+        .back-link:hover {
+            gap: 0.75rem;
+        }
+
+        .back-link::before {
+            content: "←";
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        .hero {
+            padding: 3rem 0 2rem;
+            text-align: center;
+        }
+
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(3rem, 8vw, 5rem);
+            font-weight: 700;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, #f0fdf4 0%, #22c55e 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .topics-section {
+            margin-bottom: 3rem;
+        }
+
+        .section-label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .topics-scroll {
+            display: flex;
+            gap: 1rem;
+            overflow-x: auto;
+            padding-bottom: 1rem;
+            scrollbar-width: thin;
+            scrollbar-color: var(--accent) var(--bg-card);
+        }
+
+        .topics-scroll::-webkit-scrollbar {
+            height: 6px;
+        }
+
+        .topics-scroll::-webkit-scrollbar-track {
+            background: var(--bg-card);
+            border-radius: 3px;
+        }
+
+        .topics-scroll::-webkit-scrollbar-thumb {
+            background: var(--accent);
+            border-radius: 3px;
+        }
+
+        .topic-item {
+            flex: 0 0 auto;
+            width: 180px;
+            padding: 1.25rem;
+            background: var(--bg-card);
+            border: 2px solid transparent;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+
+        .topic-item:hover, .topic-item.active {
+            border-color: var(--accent);
+            background: rgba(34, 197, 94, 0.15);
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(34, 197, 94, 0.2);
+        }
+
+        .topic-item .topic-icon {
+            width: 45px;
+            height: 45px;
+            background: rgba(34, 197, 94, 0.15);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            margin: 0 auto 0.75rem;
+        }
+
+        .topic-item h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1rem;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .topic-item p {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        .main-layout {
+            display: grid;
+            grid-template-columns: 1fr 320px;
+            gap: 2rem;
+            margin-bottom: 4rem;
+        }
+
+        .content-box {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 3rem;
+            min-height: 650px;
+            backdrop-filter: blur(10px);
+        }
+
+        .content-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .content-number {
+            width: 60px;
+            height: 60px;
+            background: var(--accent);
+            color: var(--bg-dark);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .content-title h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .content-title span {
+            color: var(--accent);
+            font-size: 0.9rem;
+        }
+
+        .content-image {
+            width: 100%;
+            height: 220px;
+            background: linear-gradient(135deg, rgba(34, 197, 94, 0.15) 0%, rgba(34, 197, 94, 0.05) 100%);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .content-image::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at center, rgba(34, 197, 94, 0.2) 0%, transparent 70%);
+        }
+
+        .content-text {
+            color: var(--text-secondary);
+            line-height: 1.8;
+            font-size: 1rem;
+        }
+
+        .content-text p {
+            margin-bottom: 1.5rem;
+        }
+
+        .content-text h4 {
+            color: var(--text-primary);
+            font-family: 'Playfair Display', serif;
+            font-size: 1.25rem;
+            margin: 2rem 0 1rem;
+        }
+
+        .content-text ul {
+            list-style: none;
+            margin-left: 1.5rem;
+        }
+
+        .content-text ul li {
+            padding: 0.5rem 0;
+            position: relative;
+            padding-left: 1.5rem;
+        }
+
+        .content-text ul li::before {
+            content: "•";
+            color: var(--accent);
+            position: absolute;
+            left: 0;
+            font-size: 1.2rem;
+        }
+
+        .paradigm-box {
+            background: rgba(34, 197, 94, 0.1);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            position: relative;
+        }
+
+        .paradigm-box .era {
+            position: absolute;
+            top: -10px;
+            right: 20px;
+            background: var(--accent);
+            color: var(--bg-dark);
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .paradigm-box h5 {
+            color: var(--text-primary);
+            font-family: 'Playfair Display', serif;
+            margin-bottom: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .revolution-timeline {
+            border-left: 2px solid var(--accent);
+            margin-left: 1rem;
+            padding-left: 2rem;
+            margin: 1.5rem 0;
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: 1.5rem;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -2.4rem;
+            top: 0.5rem;
+            width: 12px;
+            height: 12px;
+            background: var(--accent);
+            border-radius: 50%;
+        }
+
+        .timeline-item .date {
+            color: var(--accent);
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .timeline-item h5 {
+            color: var(--text-primary);
+            font-family: 'Playfair Display', serif;
+            margin: 0.25rem 0;
+        }
+
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .sidebar-logo {
+            text-align: center;
+            padding: 1rem;
+        }
+
+        .sidebar-logo .logo-box {
+            width: 80px;
+            height: 80px;
+            background: var(--accent);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto;
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--bg-dark);
+            position: relative;
+        }
+
+        .sidebar-logo .logo-box::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 15px;
+            background: rgba(34, 197, 94, 0.6);
+            border-radius: 0 0 10px 10px;
+            clip-path: polygon(0 0, 100% 0, 85% 100%, 15% 100%);
+        }
+
+        .sidebar-logo p {
+            margin-top: 1.5rem;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        .sidebar-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .sidebar-card:hover {
+            border-color: var(--accent);
+            background: rgba(34, 197, 94, 0.1);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(34, 197, 94, 0.15);
+        }
+
+        .sidebar-card .card-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(34, 197, 94, 0.15);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            margin-bottom: 1rem;
+        }
+
+        .sidebar-card h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.1rem;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .sidebar-card p {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        footer {
+            background: rgba(2, 6, 23, 0.8);
+            border-top: 1px solid var(--border);
+            padding: 3rem 0;
+            margin-top: 4rem;
+        }
+
+        .footer-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .footer-brand {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .footer-logo {
+            width: 40px;
+            height: 40px;
+            background: var(--accent);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: var(--bg-dark);
+        }
+
+        .footer-brand div h4 {
+            font-size: 1rem;
+            margin-bottom: 0.25rem;
+            color: var(--text-primary);
+        }
+
+        .footer-brand div p {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .footer-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.3s;
+        }
+
+        .footer-links a:hover {
+            color: var(--accent);
+        }
+
+        .copyright {
+            text-align: center;
+            padding-top: 2rem;
+            margin-top: 2rem;
+            border-top: 1px solid var(--border);
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        @media (max-width: 968px) {
+            .main-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                flex-direction: row;
+                overflow-x: auto;
+                align-items: flex-start;
+            }
+
+            .sidebar-logo {
+                display: none;
+            }
+
+            .sidebar-card {
+                min-width: 250px;
+            }
+
+            .content-box {
+                min-height: auto;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .nav-links {
+                display: none;
+            }
+
+            .content-box {
+                padding: 2rem 1.5rem;
+            }
+
+            .footer-content {
+                flex-direction: column;
+                gap: 2rem;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-static"></div>
+    <div class="stars" id="stars"></div>
+
+    <nav>
+        <div class="nav-content">
+            <a href="#" class="logo">ACT</a>
+            <ul class="nav-links">
+                <li><a href="#" class="back-link">Volver a Ciencia</a></li>
+                <li><a href="#">Inicio</a></li>
+                <li><a href="#">Arte</a></li>
+                <li><a href="#">Tecnología</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <h1>Paradigmas y Revoluciones</h1>
+        <p class="subtitle">Cómo la ciencia avanza mediante cambios fundamentales en sus modelos conceptuales. La historia del pensamiento científico como una serie de transformaciones profundas en la forma de comprender la realidad.</p>
+    </section>
+
+    <section class="topics-section">
+        <div class="container">
+            <p class="section-label">Evolución del Pensamiento Científico</p>
+            <div class="topics-scroll" id="topicsScroll">
+                <div class="topic-item active" data-topic="0">
+                    <div class="topic-icon">📚</div>
+                    <h3>¿Qué es un Paradigma?</h3>
+                    <p>Marcos conceptuales</p>
+                </div>
+                <div class="topic-item" data-topic="1">
+                    <div class="topic-icon">🌍</div>
+                    <h3>Revolución Copernicana</h3>
+                    <p>El cosmos ya no es geocéntrico</p>
+                </div>
+                <div class="topic-item" data-topic="2">
+                    <div class="topic-icon">⚗️</div>
+                    <h3>Revolución Química</h3>
+                    <p>Del flogisto a los elementos</p>
+                </div>
+                <div class="topic-item" data-topic="3">
+                    <div class="topic-icon">🔬</div>
+                    <h3>Revolución Darwiniana</h3>
+                    <p>Origen y evolución de las especies</p>
+                </div>
+                <div class="topic-item" data-topic="4">
+                    <div class="topic-icon">💡</div>
+                    <h3>Revolución Einsteiniana</h3>
+                    <p>Espacio, tiempo y relatividad</p>
+                </div>
+                <div class="topic-item" data-topic="5">
+                    <div class="topic-icon">🧬</div>
+                    <h3>Revolución Genética</h3>
+                    <p>Del Mendel al CRISPR</p>
+                </div>
+                <div class="topic-item" data-topic="6">
+                    <div class="topic-icon">🌐</div>
+                    <h3>Paradigmas Actuales</h3>
+                    <p>Ciencia en el siglo XXI</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="main-layout container">
+        <div class="content-box" id="contentBox">
+            <div class="content-header">
+                <div class="content-number">01</div>
+                <div class="content-title">
+                    <h2>¿Qué es un Paradigma?</h2>
+                    <span>La estructura de las revoluciones científicas</span>
+                </div>
+            </div>
+
+            <div class="content-image" id="contentImage">📚</div>
+
+            <div class="content-text" id="contentText">
+                <p>Un paradigma científico es un conjunto de prácticas, teorías, valores y métodos compartidos por una comunidad científica durante un período determinado. Según Thomas Kuhn, los paradigmas funcionan como "modelos ejemplares" que guían la investigación normal, estableciendo qué preguntas son legítimas y qué métodos son apropiados para responderlas.</p>
+                
+                <h4>Ciencia Normal vs. Revolucionaria</h4>
+                <p>Kuhn distingue entre "ciencia normal" (trabajo de puzzle-solving dentro de un paradigma establecido) y "ciencia revolucionaria" (períodos de crisis donde el paradigma dominante es cuestionado y eventualmente reemplazado). Las revoluciones científicas son discontinuas: el mundo no se ve igual después de ellas.</p>
+                
+                <div class="paradigm-box">
+                    <div class="era">CONCEPTO CLAVE</div>
+                    <h5>Inconmensurabilidad</h5>
+                    <p>Paradigmas rivales no pueden compararse directamente porque utilizan conceptos diferentes, estándares diferentes y ven el mundo de manera distinta. La elección entre paradigmas es más conversión que decisión puramente racional.</p>
+                </div>
+                
+                <h4>Funciones de un Paradigma</h4>
+                <ul>
+                    <li><strong>Orientación:</strong> Define problemas legítimos y métodos aceptables</li>
+                    <li><strong>Cohesión:</strong> Une a la comunidad científica en objetivos compartidos</li>
+                    <li><strong>Eficiencia:</strong> Permite avance acumulativo sin disputas fundamentales constantes</li>
+                    <li><strong>Ceguera selectiva:</strong> Ignora anomalías que no encajan en el modelo</li>
+                    <li><strong>Resistencia:</strong> Se defiende ante desafíos hasta que la crisis es insostenible</li>
+                </ul>
+
+                <h4>Señales de Crisis Paradigmática</h4>
+                <p>Un paradigma entra en crisis cuando: las anomalías persistentes se acumulan, los intentos de modificación ad hoc proliferan, surgen competidores alternativos, y los científicos jóvenes son más receptivos a nuevas ideas. La revolución ocurre cuando el paradigma alternativo demuestra resolver mejor los problemas.</p>
+            </div>
+        </div>
+
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <div class="logo-box">P</div>
+                <p>Arte • Ciencia • Tecnología</p>
+            </div>
+
+            <div class="sidebar-card">
+                <div class="card-icon">📖</div>
+                <h3>Thomas Kuhn</h3>
+                <p>Autor de "La estructura de las revoluciones científicas" (1962), el libro que cambió la filosofía de la ciencia.</p>
+            </div>
+
+            <div class="sidebar-card">
+                <div class="card-icon">🏛️</div>
+                <h3>Filosofía de la Ciencia</h3>
+                <p>Popper, Lakatos, Feyerabend y otros pensadores que analizaron cómo funciona el conocimiento científico.</p>
+            </div>
+
+            <div class="sidebar-card">
+                <div class="card-icon">🔮</div>
+                <h3>Próximas Revoluciones</h3>
+                <p>Inteligencia artificial, física cuántica, neurociencia y otras fronteras que podrían cambiar todo.</p>
+            </div>
+
+            <div class="sidebar-logo">
+                <div class="logo-box">P</div>
+                <p>Explora el conocimiento</p>
+            </div>
+        </aside>
+    </section>
+
+    <footer>
+        <div class="footer-content">
+            <div class="footer-brand">
+                <div class="footer-logo">P</div>
+                <div>
+                    <h4>ACT Revista Digital</h4>
+                    <p>Arte • Ciencia • Tecnología</p>
+                </div>
+            </div>
+            <div class="footer-links">
+                <a href="#">Sección: Paradigmas y Revoluciones</a>
+                <a href="#">Explora el conocimiento</a>
+            </div>
+        </div>
+        <div class="copyright">
+            © 2026 ACT Revista Digital. Todos los derechos reservados.
+        </div>
+    </footer>
+
+    <script>
+        const topicsData = [
+            {
+                number: "01",
+                title: "¿Qué es un Paradigma?",
+                subtitle: "La estructura de las revoluciones científicas",
+                icon: "📚",
+                content: `
+                    <p>Un paradigma científico es un conjunto de prácticas, teorías, valores y métodos compartidos por una comunidad científica durante un período determinado. Según Thomas Kuhn, los paradigmas funcionan como "modelos ejemplares" que guían la investigación normal, estableciendo qué preguntas son legítimas y qué métodos son apropiados para responderlas.</p>
+                    
+                    <h4>Ciencia Normal vs. Revolucionaria</h4>
+                    <p>Kuhn distingue entre "ciencia normal" (trabajo de puzzle-solving dentro de un paradigma establecido) y "ciencia revolucionaria" (períodos de crisis donde el paradigma dominante es cuestionado y eventualmente reemplazado). Las revoluciones científicas son discontinuas: el mundo no se ve igual después de ellas.</p>
+                    
+                    <div class="paradigm-box">
+                        <div class="era">CONCEPTO CLAVE</div>
+                        <h5>Inconmensurabilidad</h5>
+                        <p>Paradigmas rivales no pueden compararse directamente porque utilizan conceptos diferentes, estándares diferentes y ven el mundo de manera distinta. La elección entre paradigmas es más conversión que decisión puramente racional.</p>
+                    </div>
+                    
+                    <h4>Funciones de un Paradigma</h4>
+                    <ul>
+                        <li><strong>Orientación:</strong> Define problemas legítimos y métodos aceptables</li>
+                        <li><strong>Cohesión:</strong> Une a la comunidad científica en objetivos compartidos</li>
+                        <li><strong>Eficiencia:</strong> Permite avance acumulativo sin disputas fundamentales constantes</li>
+                        <li><strong>Ceguera selectiva:</strong> Ignora anomalías que no encajan en el modelo</li>
+                        <li><strong>Resistencia:</strong> Se defiende ante desafíos hasta que la crisis es insostenible</li>
+                    </ul>
+
+                    <h4>Señales de Crisis Paradigmática</h4>
+                    <p>Un paradigma entra en crisis cuando: las anomalías persistentes se acumulan, los intentos de modificación ad hoc proliferan, surgen competidores alternativos, y los científicos jóvenes son más receptivos a nuevas ideas. La revolución ocurre cuando el paradigma alternativo demuestra resolver mejor los problemas.</p>
+                `
+            },
+            {
+                number: "02",
+                title: "Revolución Copernicana",
+                subtitle: "Del geocentrismo al heliocentrismo",
+                icon: "🌍",
+                content: `
+                    <p>La revolución copernicana marcó el inicio de la ciencia moderna al desplazar a la Tierra del centro del cosmos. Este cambio no fue meramente técnico: transformó la concepción del lugar del ser humano en el universo y abrió el camino para la física matemática de Galileo y Newton.</p>
+                    
+                    <h4>El Paradigma Ptolemaico</h4>
+                    <p>Durante 14 siglos, el modelo geocéntrico de Ptolomeo dominó la astronomía occidental. Con epiciclos y deferentes, podía predecir posiciones planetarias con precisión práctica, pero era fenomenológico: describía cómo se veían los movimientos sin explicar por qué ocurrían. Las anomalías (como las fases de Venus) se acumulaban.</p>
+                    
+                    <div class="revolution-timeline">
+                        <div class="timeline-item">
+                            <div class="date">1543</div>
+                            <h5>De revolutionibus orbium coelestium</h5>
+                            <p>Copérnico propone el heliocentrismo, pero mantiene círculos perfectos y epiciclos. El modelo no era más preciso que el ptolemaico.</p>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="date">1609</div>
+                            <h5>Astronomía Nova</h5>
+                            <p>Kepler abandona los círculos perfectos por elipses, demostrando que el heliocentrismo podía ser físicamente plausible y matemáticamente superior.</p>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="date">1632</div>
+                            <h5>Diálogo sobre los dos máximos sistemas</h5>
+                            <p>Galileo defiende el copernicanismo con evidencia telescópica (fases de Venus, lunas de Júpiter), enfrentándose a la Iglesia.</p>
+                        </div>
+                    </div>
+                    
+                    <h4>Consecuencias de la Revolución</h4>
+                    <ul>
+                        <li><strong>Antropocentrismo cosmológico:</strong> La Tierra deja de ser el centro físico y espiritual del universo</li>
+                        <li><strong>Matematización de la naturaleza:</strong> Los fenómenos naturales obedecen leyes matemáticas universales</li>
+                        <li><strong>Física terrestre y celeste unificada:</strong> Los mismos principios gobiernan cielo y tierra</li>
+                        <li><strong>Empirismo sistemático:</strong> La observación y experimentación son arbitros del conocimiento</li>
+                        <li><strong>Secularización:</strong> La autoridad religiosa pierde el monopolio sobre la interpretación de la naturaleza</li>
+                    </ul>
+                `
+            },
+            {
+                number: "03",
+                title: "Revolución Química",
+                subtitle: "La nueva ciencia de la materia",
+                icon: "⚗️",
+                content: `
+                    <p>La revolución química del siglo XVIII transformó la alquimia en química moderna mediante la introducción del método cuantitativo, el concepto de elemento y la comprensión de las reacciones como recombinaciones de partículas. Lavoisier es considerado el "padre de la química moderna" por este cambio paradigmático.</p>
+                    
+                    <h4>Del Flogisto al Oxígeno</h4>
+                    <p>La teoría del flogisto postulaba una sustancia de combustión que abandonaba los cuerpos al arder. Aunque coherente internamente, no podía explicar por qué los metales ganaban peso al calcinarse (deberían perder flogisto). Lavoisier demostró que la combustión es combinación con oxígeno del aire, pesando reactantes y productos con balanzas de precisión.</p>
+                    
+                    <div class="paradigm-box">
+                        <div class="era">1789</div>
+                        <h5>Traité Élémentaire de Chimie</h5>
+                        <p>Lavoisier establece la lista de elementos indivisibles, la nomenclatura moderna (oxígeno, hidrógeno), y la ley de conservación de la masa: "Nada se crea, nada se destruye, todo se transforma".</p>
+                    </div>
+                    
+                    <h4>Principios del Nuevo Paradigma</h4>
+                    <ul>
+                        <li><strong>Cuantificación:</strong> Las reacciones químicas obedecen relaciones matemáticas precisas</li>
+                        <li><strong>Elementos simples:</strong> Sustancias que no pueden descomponerse por métodos químicos</li>
+                        <li><strong>Conservación de la masa:</strong> La materia no se crea ni se destruye en reacciones químicas</li>
+                        <li><strong>Nomenclatura sistemática:</strong> Nombres basados en composición, no en propiedades aparentes</li>
+                        <li><strong>Compuestos definidos:</strong> Proporciones fijas de elementos (ley de Proust)</li>
+                    </ul>
+
+                    <h4>Legado y Continuación</h4>
+                    <p>La revolución química sentó bases para Dalton (teoría atómica, 1803), Avogadro (hipótesis sobre gases, 1811), y la tabla periódica de Mendeleev (1869). La química pasó de ser un arte oscuro a una ciencia predictiva con aplicaciones industriales masivas en el siglo XIX.</p>
+                `
+            },
+            {
+                number: "04",
+                title: "Revolución Darwiniana",
+                subtitle: "Origen y evolución de las especies",
+                icon: "🔬",
+                content: `
+                    <p>La teoría de la evolución por selección natural, presentada por Darwin en 1859, revolucionó la biología al proporcionar un mecanismo natural para explicar la diversidad y adaptación de los seres vivos sin necesidad de diseño inteligente. Es considerada el paradigma unificador de la biología moderna.</p>
+                    
+                    <h4>El Paradigma Creacionista</h4>
+                    <p>Antes de Darwin, la diversidad biológica se explicaba mediante creación separada de especies fijas (esencialismo) o transformismo lineal (Lamarck). Ninguno explicaba satisfactoriamente la adaptación, la distribución geográfica de especies, o la similitud estructural entre organismos aparentemente no relacionados.</p>
+                    
+                    <div class="paradigm-box">
+                        <div class="era">1859</div>
+                        <h5>El Origen de las Especies</h5>
+                        <p>Darwin propone que la evolución ocurre mediante selección natural sobre variabilidad heredable: los individuos mejor adaptados dejan más descendencia, cambiando gradualmente las poblaciones.</p>
+                    </div>
+                    
+                    <h4>Mecanismos Evolutivos</h4>
+                    <ul>
+                        <li><strong>Selección natural:</strong> Diferencial supervivencia y reproducción según adaptación</li>
+                        <li><strong>Variabilidad genética:</strong> Mutaciones y recombinación generan diversidad</li>
+                        <li><strong>Herencia:</strong> Características adaptativas se transmiten a descendencia</li>
+                        <li><strong>Deriva genética:</strong> Cambios aleatorios en poblaciones pequeñas</li>
+                        <li><strong>Flujo génico:</strong> Intercambio de genes entre poblaciones</li>
+                        <li><strong>Especiación:</strong> Acumulación de diferencias que generan nuevas especies</li>
+                    </ul>
+
+                    <h4>Síntesis Evolutiva Moderna</h4>
+                    <p>En los años 1930-1940, la genética mendeliana se unió con la selección natural para formar la síntesis moderna. Posteriormente, la biología molecular (descubrimiento del ADN, 1953), la evo-devo (evolución del desarrollo) y la genómica han enriquecido pero no reemplazado el paradigma darwiniano central.</p>
+                `
+            },
+            {
+                number: "05",
+                title: "Revolución Einsteiniana",
+                subtitle: "Espacio, tiempo y relatividad",
+                icon: "💡",
+                content: `
+                    <p>La relatividad especial (1905) y general (1915) de Einstein constituyeron una reconceptualización radical del espacio, tiempo, materia y gravedad. Reemplazaron la física newtoniana, válida por dos siglos, con un marco donde el espacio-tiempo es dinámico y la gravedad es curvatura de la geometría cósmica.</p>
+                    
+                    <h4>Crisis de la Física Clásica</h4>
+                    <p>A finales del siglo XIX, la física newtoniana y el electromagnetismo de Maxwell parecían incompatibles (experimento de Michelson-Morley). La mecánica estadística enfrentaba paradojas (catástrofe ultravioleta). Se buscaban "pequeñas modificaciones", pero Einstein propuso reexaminar conceptos fundamentales: espacio, tiempo y simultaneidad.</p>
+                    
+                    <div class="revolution-timeline">
+                        <div class="timeline-item">
+                            <div class="date">1905</div>
+                            <h5>Relatividad Especial</h5>
+                            <p>Einstein postula que la velocidad de la luz es constante para todos los observadores, implicando que el espacio y el tiempo son relativos y se mezclan en espacio-tiempo de cuatro dimensiones.</p>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="date">1915</div>
+                            <h5>Relatividad General</h5>
+                            <p>La gravedad no es una fuerza sino curvatura del espacio-tiempo causada por masa-energía. Predice lente gravitacional, ondas gravitacionales, y agujeros negros.</p>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="date">1919</div>
+                            <h5>Confirmación Experimental</h5>
+                            <p>Eddington observa la deflexión de luz estelar por el Sol durante un eclipse, confirmando predicciones de Einstein y catapultándolo a la fama mundial.</p>
+                        </div>
+                    </div>
+                    
+                    <h4>Implicaciones Filosóficas</h4>
+                    <ul>
+                        <li><strong>Relatividad del tiempo:</strong> No hay tiempo absoluto; fluye diferente según gravedad y velocidad</li>
+                        <li><strong>Equivalencia masa-energía:</strong> E=mc² implica que la masa puede convertirse en energía</li>
+                        <li><strong>Determinismo limitado:</strong> La mecánica cuántica (desarrollada posteriormente) añade indeterminismo</li>
+                        <li><strong>Universo finito o infinito:</strong> La geometría del espacio-tiempo determina la estructura cosmológica</li>
+                        <li><strong>Posibilidad de viajes espaciales:</strong> Contracción de longitudes y dilatación temporal a velocidades relativistas</li>
+                    </ul>
+                `
+            },
+            {
+                number: "06",
+                title: "Revolución Genética",
+                subtitle: "Del Mendel al CRISPR",
+                icon: "🧬",
+                content: `
+                    <p>La revolución genética transformó la biología desde descripción de fenotipos hasta manipulación molecular de la información hereditaria. Desde las leyes de Mendel (1865) hasta el CRISPR-Cas9 (2012), la comprensión y control de los genes ha revolucionado medicina, agricultura y nuestra concepción de la vida misma.</p>
+                    
+                    <h4>Del Genotipo al Fenotipo</h4>
+                    <p>Mendel descubrió patrones matemáticos en la herencia (1865), pero sus trabajos fueron ignorados hasta 1900. En 1953, Watson y Crick describieron la estructura de doble hélice del ADN. El dogma central (ADN→ARN→proteína) estableció cómo la información fluye desde los genes hasta los caracteres observables.</p>
+                    
+                    <div class="paradigm-box">
+                        <div class="era">2003</div>
+                        <h5>Proyecto Genoma Humano</h5>
+                        <p>Secuenciación completa del genoma humano (~3 mil millones de pares de bases). Reveló que solo el 1-2% codifica proteínas, desafiando la visión gen-centrada simplista.</p>
+                    </div>
+                    
+                    <h4>Etapas de la Revolución Genética</h4>
+                    <ul>
+                        <li><strong>Genética clásica (1900-1940):</strong> Leyes de Mendel, cromosomas, mapas genéticos</li>
+                        <li><strong>Genética molecular (1940-1970):</strong> Estructura del ADN, código genético, regulación</li>
+                        <li><strong>Ingeniería genética (1970-2000):</strong> ADN recombinante, PCR, clonación, transgénicos</li>
+                        <li><strong>Genómica funcional (2000-2010):</strong> Secuenciación masiva, proteómica, epigenética</li>
+                        <li><strong>Edición genética (2010-presente):</strong> CRISPR permite editar genes con precisión sin precedentes</li>
+                    </ul>
+
+                    <h4>CRISPR y el Futuro</h4>
+                    <p>La tecnología CRISPR-Cas9, adaptada de sistemas bacterianos de defensa viral, permite cortar y pegar secuencias de ADN específicas. Promete curar enfermedades genéticas, pero plantea dilemas éticos sobre eugenesia, modificaciones heredables y "mejora" humana. La revolución genética continúa acelerándose.</p>
+                `
+            },
+            {
+                number: "07",
+                title: "Paradigmas Actuales",
+                subtitle: "Ciencia en el siglo XXI",
+                icon: "🌐",
+                content: `
+                    <p>La ciencia contemporánea enfrenta desafíos que pueden requerir nuevos paradigmas: la complejidad de sistemas biológicos y sociales, la irreproducibilidad en algunas disciplinas, la necesidad de integrar escalas desde lo cuántico hasta lo cosmológico, y el papel transformador de la inteligencia artificial en la investigación.</p>
+                    
+                    <h4>Ciencia de la Complejidad</h4>
+                    <p>Sistemas complejos (redes neuronales, mercados financieros, ecosistemas, clima) exhiben comportamientos emergentes que no pueden predecirse de sus componentes individuales. La física estadística, la teoría de redes y la modelación computacional son herramientas, pero ¿necesitamos leyes de complejidad aún desconocidas?</p>
+                    
+                    <div class="paradigm-box">
+                        <div class="era">EMERGENTE</div>
+                        <h5>Inteligencia Artificial en Ciencia</h5>
+                        <p>AlphaFold predice estructuras proteicas con precisión experimental. IA descubre nuevos materiales, compuestos y incluso teoremas matemáticos. ¿Estamos entrando en una era de "ciencia asistida por máquina" donde la intuición humana es menos central?</p>
+                    </div>
+                    
+                    <h4>Desafíos Actuales</h4>
+                    <ul>
+                        <li><strong>Teoría cuántica de la gravedad:</strong> Reconciliar mecánica cuántica con relatividad general</li>
+                        <li><strong>Conciencia y neurociencia:</strong> Explicar la experiencia subjetiva desde procesos físicos</li>
+                        <li><strong>Origen de la vida:</strong> Transición de química a biología, vida artificial</li>
+                        <li><strong>Cambio climático:</strong> Ciencia de sistemas planetarios con incertidumbres profundas</li>
+                        <li><strong>Ciencia abierta:</strong> Democratización del conocimiento vs. incentivos académicos tradicionales</li>
+                        <li><strong>Post-verdad:</strong> Crisis de confianza pública en instituciones científicas</li>
+                    </ul>
+
+                    <h4>¿Próxima Revolución?</h4>
+                    <p>Algunos científicos anticipan que la física cuántica, la biología sintética o la inteligencia artificial podrían generar el próximo cambio paradigmático mayor. Otros sugieren que la ciencia está madurando hacia un estado "posnormal" donde la incertidumbre, los valores y las decisiones urgentes son inherentes al proceso científico.</p>
+                `
+            }
+        ];
+
+        function createStars() {
+            const starsContainer = document.getElementById('stars');
+            const starCount = 30;
+            
+            for (let i = 0; i < starCount; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.opacity = Math.random() * 0.5 + 0.3;
+                starsContainer.appendChild(star);
+            }
+        }
+
+        function updateTopic(index) {
+            const data = topicsData[index];
+            
+            document.querySelector('.content-number').textContent = data.number;
+            document.querySelector('.content-title h2').textContent = data.title;
+            document.querySelector('.content-title span').textContent = data.subtitle;
+            
+            document.getElementById('contentImage').textContent = data.icon;
+            
+            document.getElementById('contentText').innerHTML = data.content;
+            
+            document.querySelectorAll('.topic-item').forEach((item, i) => {
+                if (i === index) {
+                    item.classList.add('active');
+                } else {
+                    item.classList.remove('active');
+                }
+            });
+        }
+
+        function initInteractions() {
+            const topicItems = document.querySelectorAll('.topic-item');
+            
+            topicItems.forEach((item, index) => {
+                item.addEventListener('click', () => {
+                    updateTopic(index);
+                });
+            });
+        }
+
+        window.addEventListener('load', () => {
+            createStars();
+            initInteractions();
+        });
+    </script>
+</body>
+</html>

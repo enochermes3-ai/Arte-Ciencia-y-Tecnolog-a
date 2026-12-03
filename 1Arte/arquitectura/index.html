@@ -1,0 +1,927 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ACT - Arquitectura</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-dark: #0a0f1a;
+            --bg-card: rgba(15, 23, 42, 0.6);
+            --accent: #60a5fa;
+            --accent-glow: rgba(96, 165, 250, 0.3);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --border: rgba(96, 165, 250, 0.2);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* Fondo estático con gradiente azul */
+        .bg-static {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: radial-gradient(ellipse at bottom, #0f172a 0%, #020617 100%);
+        }
+
+        /* Partículas simples */
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .star {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: rgba(96, 165, 250, 0.6);
+            border-radius: 50%;
+            box-shadow: 0 0 4px rgba(96, 165, 250, 0.8);
+        }
+
+        /* Navegación */
+        nav {
+            position: relative;
+            width: 100%;
+            padding: 1.5rem 5%;
+            background: rgba(10, 15, 26, 0.9);
+            border-bottom: 1px solid var(--border);
+            z-index: 100;
+        }
+
+        .nav-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--accent);
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--accent);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: gap 0.3s;
+        }
+
+        .back-link:hover {
+            gap: 0.75rem;
+        }
+
+        .back-link::before {
+            content: "←";
+        }
+
+        /* Contenedor principal */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        /* Hero Section */
+        .hero {
+            padding: 3rem 0 2rem;
+            text-align: center;
+        }
+
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(3rem, 8vw, 5rem);
+            font-weight: 700;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, #f8fafc 0%, #60a5fa 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Sección de temas deslizable horizontal */
+        .topics-section {
+            margin-bottom: 3rem;
+        }
+
+        .section-label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .topics-scroll {
+            display: flex;
+            gap: 1rem;
+            overflow-x: auto;
+            padding-bottom: 1rem;
+            scrollbar-width: thin;
+            scrollbar-color: var(--accent) var(--bg-card);
+        }
+
+        .topics-scroll::-webkit-scrollbar {
+            height: 6px;
+        }
+
+        .topics-scroll::-webkit-scrollbar-track {
+            background: var(--bg-card);
+            border-radius: 3px;
+        }
+
+        .topics-scroll::-webkit-scrollbar-thumb {
+            background: var(--accent);
+            border-radius: 3px;
+        }
+
+        .topic-item {
+            flex: 0 0 auto;
+            width: 180px;
+            padding: 1.25rem;
+            background: var(--bg-card);
+            border: 2px solid transparent;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+
+        .topic-item:hover, .topic-item.active {
+            border-color: var(--accent);
+            background: rgba(96, 165, 250, 0.1);
+            transform: translateY(-5px);
+        }
+
+        .topic-item .topic-icon {
+            width: 45px;
+            height: 45px;
+            background: rgba(96, 165, 250, 0.1);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            margin: 0 auto 0.75rem;
+        }
+
+        .topic-item h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1rem;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .topic-item p {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        /* Layout principal: contenido + sidebar */
+        .main-layout {
+            display: grid;
+            grid-template-columns: 1fr 320px;
+            gap: 2rem;
+            margin-bottom: 4rem;
+        }
+
+        /* Rectángulo vertical de contenido */
+        .content-box {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 3rem;
+            min-height: 650px;
+        }
+
+        .content-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .content-number {
+            width: 60px;
+            height: 60px;
+            background: var(--accent);
+            color: var(--bg-dark);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .content-title h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .content-title span {
+            color: var(--accent);
+            font-size: 0.9rem;
+        }
+
+        .content-image {
+            width: 100%;
+            height: 220px;
+            background: linear-gradient(135deg, rgba(96, 165, 250, 0.1) 0%, rgba(96, 165, 250, 0.05) 100%);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .content-image::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at center, rgba(96, 165, 250, 0.2) 0%, transparent 70%);
+        }
+
+        .content-text {
+            color: var(--text-secondary);
+            line-height: 1.8;
+            font-size: 1rem;
+        }
+
+        .content-text p {
+            margin-bottom: 1.5rem;
+        }
+
+        .content-text h4 {
+            color: var(--text-primary);
+            font-family: 'Playfair Display', serif;
+            font-size: 1.25rem;
+            margin: 2rem 0 1rem;
+        }
+
+        .content-text ul {
+            list-style: none;
+            margin-left: 1.5rem;
+        }
+
+        .content-text ul li {
+            padding: 0.5rem 0;
+            position: relative;
+            padding-left: 1.5rem;
+        }
+
+        .content-text ul li::before {
+            content: "•";
+            color: var(--accent);
+            position: absolute;
+            left: 0;
+            font-size: 1.2rem;
+        }
+
+        /* Sidebar con logo y cards */
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        /* Logo en sidebar */
+        .sidebar-logo {
+            text-align: center;
+            padding: 1rem;
+        }
+
+        .sidebar-logo .logo-box {
+            width: 80px;
+            height: 80px;
+            background: var(--accent);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto;
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--bg-dark);
+            position: relative;
+        }
+
+        .sidebar-logo .logo-box::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 15px;
+            background: rgba(96, 165, 250, 0.6);
+            border-radius: 0 0 10px 10px;
+            clip-path: polygon(0 0, 100% 0, 85% 100%, 15% 100%);
+        }
+
+        .sidebar-logo p {
+            margin-top: 1.5rem;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        /* Cards del sidebar */
+        .sidebar-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .sidebar-card:hover {
+            border-color: var(--accent);
+            background: rgba(96, 165, 250, 0.1);
+            transform: translateY(-3px);
+        }
+
+        .sidebar-card .card-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(96, 165, 250, 0.1);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            margin-bottom: 1rem;
+        }
+
+        .sidebar-card h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.1rem;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .sidebar-card p {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        /* Footer */
+        footer {
+            background: rgba(2, 6, 23, 0.8);
+            border-top: 1px solid var(--border);
+            padding: 3rem 0;
+            margin-top: 4rem;
+        }
+
+        .footer-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .footer-brand {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .footer-logo {
+            width: 40px;
+            height: 40px;
+            background: var(--accent);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: var(--bg-dark);
+        }
+
+        .footer-brand div h4 {
+            font-size: 1rem;
+            margin-bottom: 0.25rem;
+            color: var(--text-primary);
+        }
+
+        .footer-brand div p {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .footer-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.3s;
+        }
+
+        .footer-links a:hover {
+            color: var(--accent);
+        }
+
+        .copyright {
+            text-align: center;
+            padding-top: 2rem;
+            margin-top: 2rem;
+            border-top: 1px solid var(--border);
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 968px) {
+            .main-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                flex-direction: row;
+                overflow-x: auto;
+                align-items: flex-start;
+            }
+
+            .sidebar-logo {
+                display: none;
+            }
+
+            .sidebar-card {
+                min-width: 250px;
+            }
+
+            .content-box {
+                min-height: auto;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .nav-links {
+                display: none;
+            }
+
+            .content-box {
+                padding: 2rem 1.5rem;
+            }
+
+            .footer-content {
+                flex-direction: column;
+                gap: 2rem;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Fondo estático -->
+    <div class="bg-static"></div>
+    <div class="stars" id="stars"></div>
+
+    <!-- Navegación -->
+    <nav>
+        <div class="nav-content">
+            <a href="#" class="logo">ACT</a>
+            <ul class="nav-links">
+                <li><a href="#" class="back-link">Volver a Arte</a></li>
+                <li><a href="#">Inicio</a></li>
+                <li><a href="#">Ciencia</a></li>
+                <li><a href="#">Tecnología</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <h1>Arquitectura</h1>
+        <p class="subtitle">El arte de diseñar y construir espacios habitables que combinan funcionalidad, estética y estructura para crear ambientes que inspiran y perduran.</p>
+    </section>
+
+    <!-- Sección de temas deslizable horizontal - 7 TEMAS -->
+    <section class="topics-section">
+        <div class="container">
+            <p class="section-label">Fundamentos de la Arquitectura</p>
+            <div class="topics-scroll" id="topicsScroll">
+                <div class="topic-item active" data-topic="0">
+                    <div class="topic-icon">🏛️</div>
+                    <h3>Orden y Proporción</h3>
+                    <p>Matemática y armonía</p>
+                </div>
+                <div class="topic-item" data-topic="1">
+                    <div class="topic-icon">⚖️</div>
+                    <h3>Estructura y Estática</h3>
+                    <p>Resistencia y forma</p>
+                </div>
+                <div class="topic-item" data-topic="2">
+                    <div class="topic-icon">🌅</div>
+                    <h3>Luz y Espacio</h3>
+                    <p>Iluminación natural</p>
+                </div>
+                <div class="topic-item" data-topic="3">
+                    <div class="topic-icon">🎭</div>
+                    <h3>Estilos Arquitectónicos</h3>
+                    <p>De la Antigüedad a hoy</p>
+                </div>
+                <div class="topic-item" data-topic="4">
+                    <div class="topic-icon">🌿</div>
+                    <h3>Materiales y Textura</h3>
+                    <p>Piedra, madera, acero</p>
+                </div>
+                <div class="topic-item" data-topic="5">
+                    <div class="topic-icon">🏙️</div>
+                    <h3>Urbanismo</h3>
+                    <p>Ciudad y territorio</p>
+                </div>
+                <div class="topic-item" data-topic="6">
+                    <div class="topic-icon">🌱</div>
+                    <h3>Arquitectura Sostenible</h3>
+                    <p>Diseño ecológico</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Layout principal -->
+    <section class="main-layout container">
+        <!-- Rectángulo vertical de contenido -->
+        <div class="content-box" id="contentBox">
+            <div class="content-header">
+                <div class="content-number">01</div>
+                <div class="content-title">
+                    <h2>Orden y Proporción</h2>
+                    <span>La matemática de la belleza</span>
+                </div>
+            </div>
+
+            <div class="content-image" id="contentImage">🏛️</div>
+
+            <div class="content-text" id="contentText">
+                <p>La arquitectura se fundamenta en principios matemáticos que buscan la armonía visual y estructural. Desde la antigüedad, los arquitectos han utilizado proporciones específicas para crear edificios que resulten estéticamente placenteros y visualmente equilibrados.</p>
+                
+                <h4>La Proporción Áurea</h4>
+                <p>El número áureo (φ = 1.618) ha sido considerado desde la antigüedad como la proporción más estéticamente agradable. Aparce en la naturaleza y ha sido utilizado en las obras maestras de la arquitectura: el Partenón, la Gran Pirámide de Giza, y la Catedral de Notre Dame. Esta proporción crea una relación visual perfecta entre las partes y el todo.</p>
+                
+                <h4>Sistemas de Orden Clásico</h4>
+                <ul>
+                    <li><strong>Orden Dórico:</strong> El más antiguo y sencillo, caracterizado por su sobriedad y fuerza</li>
+                    <li><strong>Orden Jónico:</strong> Más esbelto y decorado, con características volutas en los capiteles</li>
+                    <li><strong>Orden Corintio:</strong> El más ornamental, con capiteles decorados con hojas de acanto</li>
+                    <li><strong>Módulo:</strong> Sistema de proporciones basado en la escala humana</li>
+                </ul>
+
+                <h4>La Sección Áurea en la Arquitectura Moderna</h4>
+                <p>Le Corbusier desarrolló el "Modulor", un sistema de medidas basado en la proporción áurea y las dimensiones del cuerpo humano. Este sistema ha influido en la arquitectura moderna y contemporánea, desde el Museo Guggenheim de Nueva York hasta las fachadas de edificios contemporáneos.</p>
+            </div>
+        </div>
+
+        <!-- Sidebar con logo arriba y abajo -->
+        <aside class="sidebar">
+            <!-- Logo arriba -->
+            <div class="sidebar-logo">
+                <div class="logo-box">A</div>
+                <p>Arte • Ciencia • Tecnología</p>
+            </div>
+
+            <!-- Cards -->
+            <div class="sidebar-card">
+                <div class="card-icon">🏗️</div>
+                <h3>Edificios más Famosos</h3>
+                <p>Descubre las obras arquitectónicas icónicas: desde la Torre Eiffel hasta el Burj Khalifa, pasando por la Sagrada Familia.</p>
+            </div>
+
+            <div class="sidebar-card">
+                <div class="card-icon">👷</div>
+                <h3>Arquitectos más Famosos</h3>
+                <p>Conoce a los visionarios que transformaron el mundo: Frank Lloyd Wright, Zaha Hadid, Antoni Gaudí, Mies van der Rohe.</p>
+            </div>
+
+            <div class="sidebar-card">
+                <div class="card-icon">📐</div>
+                <h3>Estilos Arquitectónicos</h3>
+                <p>Explora los movimientos que definieron épocas: Clásico, Gótico, Barroco, Modernismo, Bauhaus, Deconstructivismo.</p>
+            </div>
+
+            <!-- Logo abajo -->
+            <div class="sidebar-logo">
+                <div class="logo-box">A</div>
+                <p>Explora el conocimiento</p>
+            </div>
+        </aside>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-brand">
+                <div class="footer-logo">A</div>
+                <div>
+                    <h4>ACT Revista Digital</h4>
+                    <p>Arte • Ciencia • Tecnología</p>
+                </div>
+            </div>
+            <div class="footer-links">
+                <a href="#">Sección: Arquitectura</a>
+                <a href="#">Explora el conocimiento</a>
+            </div>
+        </div>
+        <div class="copyright">
+            © 2026 ACT Revista Digital. Todos los derechos reservados.
+        </div>
+    </footer>
+
+    <script>
+        // Datos de los 7 temas de arquitectura
+        const topicsData = [
+            {
+                number: "01",
+                title: "Orden y Proporción",
+                subtitle: "La matemática de la belleza",
+                icon: "🏛️",
+                content: `
+                    <p>La arquitectura se fundamenta en principios matemáticos que buscan la armonía visual y estructural. Desde la antigüedad, los arquitectos han utilizado proporciones específicas para crear edificios que resulten estéticamente placenteros y visualmente equilibrados.</p>
+                    
+                    <h4>La Proporción Áurea</h4>
+                    <p>El número áureo (φ = 1.618) ha sido considerado desde la antigüedad como la proporción más estéticamente agradable. Aparce en la naturaleza y ha sido utilizado en las obras maestras de la arquitectura: el Partenón, la Gran Pirámide de Giza, y la Catedral de Notre Dame. Esta proporción crea una relación visual perfecta entre las partes y el todo.</p>
+                    
+                    <h4>Sistemas de Orden Clásico</h4>
+                    <ul>
+                        <li><strong>Orden Dórico:</strong> El más antiguo y sencillo, caracterizado por su sobriedad y fuerza</li>
+                        <li><strong>Orden Jónico:</strong> Más esbelto y decorado, con características volutas en los capiteles</li>
+                        <li><strong>Orden Corintio:</strong> El más ornamental, con capiteles decorados con hojas de acanto</li>
+                        <li><strong>Módulo:</strong> Sistema de proporciones basado en la escala humana</li>
+                    </ul>
+
+                    <h4>La Sección Áurea en la Arquitectura Moderna</h4>
+                    <p>Le Corbusier desarrolló el "Modulor", un sistema de medidas basado en la proporción áurea y las dimensiones del cuerpo humano. Este sistema ha influido en la arquitectura moderna y contemporánea, desde el Museo Guggenheim de Nueva York hasta las fachadas de edificios contemporáneos.</p>
+                `
+            },
+            {
+                number: "02",
+                title: "Estructura y Estática",
+                subtitle: "La resistencia de las formas",
+                icon: "⚖️",
+                content: `
+                    <p>La estructura es el esqueleto invisible que sostiene la arquitectura. Comprender cómo las fuerzas actúan sobre un edificio permite a los arquitectos diseñar construcciones que sean seguras, eficientes y expresivas. La estructura no es solo técnica, es también estética.</p>
+                    
+                    <h4>Tipos Estructurales</h4>
+                    <p>La historia de la arquitectura es la historia de la superación de la gravedad. Desde el muro de carga masivo hasta la estructura de acero ligera, cada sistema estructural permite diferentes configuraciones espaciales y expresiones formales.</p>
+                    
+                    <h4>Sistemas Constructivos</h4>
+                    <ul>
+                        <li><strong>Muro de carga:</strong> Los muros soportan el peso de la construcción. Limita openings pero proporciona masa y estabilidad</li>
+                        <li><strong>Pórtico:</strong> Columnas y vigas forman un esqueleto que libera los muros de su función estructural</li>
+                        <li><strong>Estructura de acero:</strong> Permite grandes luces y alturas, revolucionó la arquitectura del siglo XX</li>
+                        <li><strong>Voladizo:</strong> Elementos que se proyectan sin apoyo directo, creando efectos dramáticos</li>
+                    </ul>
+
+                    <h4>La Belleza de la Estructura Expuesta</h4>
+                    <p>El arquitecto sueco Sigurd Lewerentz decía que "la estructura es el ornamento". El High Tech (Centre Pompidou, Terminal 4 de Barajas) celebra la estructura como elemento estético. La honestidad estructural se convierte en belleza cuando las fuerzas fluyen visiblemente a través del edificio.</p>
+                `
+            },
+            {
+                number: "03",
+                title: "Luz y Espacio",
+                subtitle: "La atmósfera arquitectónica",
+                icon: "🌅",
+                content: `
+                    <p>La luz es el material más importante del arquitecto. Sin luz no existe el espacio arquitectónico. La manera en que la luz penetra en un edificio determina su atmósfera, define sus volúmenes y transforma la experiencia de quienes lo habitan.</p>
+                    
+                    <h4>La Luz como Material</h4>
+                    <p>Louis Kahn describía la luz como "el dador de toda presencia". La arquitectura es el juego sabiamente construido de volúmenes bajo la luz. La luz natural cambia a lo largo del día y las estaciones, dotando al espacio arquitectónico de una dimensión temporal y emocional.</p>
+                    
+                    <h4>Estrategias de Iluminación</h4>
+                    <ul>
+                        <li><strong>Iluminación cenital:</strong> Desde arriba, crea un halo místico y uniforme</li>
+                        <li><strong>Iluminación lateral:</strong> A través de ventanas, modela los espacios con claroscuro</li>
+                        <li><strong>Patios y lucernarios:</strong> Capturan la luz del cielo y la distribuyen interiormente</li>
+                        <li><strong>Filtros y celosías:</strong> Controlan la intensidad y crean patrones de sombra</li>
+                    </ul>
+
+                    <h4>Espacio Arquitectónico</h4>
+                    <p>El espacio no es el vacío, es el volumen habitable definido por los elementos constructivos. El genio de Brunelleschi en la cúpula de Florencia o de Borromini en San Carlo alle Quattro Fontane radica en la creación de espacios que emocionan y trascienden su materialidad física.</p>
+                `
+            },
+            {
+                number: "04",
+                title: "Estilos Arquitectónicos",
+                subtitle: "Evolución histórica de la forma",
+                icon: "🎭",
+                content: `
+                    <p>La arquitectura ha evolucionado a través de distintos estilos que reflejan las ideas, tecnologías y valores de cada época. Desde la monumentalidad egipcia hasta la fluidez digital contemporánea, cada estilo responde a una forma particular de entender el mundo.</p>
+                    
+                    <h4>Grandes Periodos Históricos</h4>
+                    <p>La arquitectura occidental se organiza en periodos que comparten características formales y conceptuales. El conocimiento de estos estilos permite leer la historia a través de los edificios y entender el contexto cultural de cada obra.</p>
+                    
+                    <h4>Evolución de los Estilos</h4>
+                    <ul>
+                        <li><strong>Arquitectura Clásica:</strong> Griega y romana, basada en órdenes, simetría y proporción</li>
+                        <li><strong>Gótico:</strong> Estructura de arcos apuntados y bóvedas de crucería, búsqueda de la verticalidad</li>
+                        <li><strong>Renacimiento:</strong> Retorno a la antigüedad con perspectiva y centralidad</li>
+                        <li><strong>Barroco:</strong> Dramatismo, movimiento y juego de luces y sombras</li>
+                        <li><strong>Modernismo:</strong> Funcionalismo, "menos es más", estructura honesta</li>
+                    </ul>
+
+                    <h4>Arquitectura Contemporánea</h4>
+                    <p>Desde el posmodernismo hasta la actualidad, la arquitectura explora la complejidad, la sostenibilidad y la tecnología digital. Frank Gehry, Zaha Hadid y Rem Koolhaas han expandido los límites de lo construible con formas fluidas y estructuras innovadoras.</p>
+                `
+            },
+            {
+                number: "05",
+                title: "Materiales y Textura",
+                subtitle: "La piel de los edificios",
+                icon: "🌿",
+                content: `
+                    <p>Los materiales son la interface entre la arquitectura y los sentidos. Cada material posee cualidades intrínsecas: peso, textura, color, transparencia, conductividad térmica. La elección del material determina no solo la apariencia sino la experiencia táctil y ambiental del edificio.</p>
+                    
+                    <h4>Materiales Tradicionales</h4>
+                    <p>La piedra, la madera, el ladrillo y el estuco han sido los materiales de la arquitectura durante milenios. Cada cultura desarrolló técnicas específicas para trabajarlos, creando tradiciones constructivas que definen el carácter de los lugares.</p>
+                    
+                    <h4>Catálogo de Materiales</h4>
+                    <ul>
+                        <li><strong>Piedra:</strong> Eterna, masiva, noble. Desde el mármol griego hasta el granito contemporáneo</li>
+                        <li><strong>Madera:</strong> Cálida, renovable, versátil. Estructura, acabado y detalle</li>
+                        <li><strong>Hormigón:</strong> Moldeable, resistente, brutal. La materialidad del siglo XX</li>
+                        <li><strong>Acero y vidrio:</strong> Transparente, industrial, ligero. La estética moderna por excelencia</li>
+                    </ul>
+
+                    <h4>Materiales Contemporáneos</h4>
+                    <p>La tecnología ha generado nuevos materiales: hormigón autonivelante, vidrio inteligente, composites de fibra de carbono, materiales phase-change. La sostenibilidad ha revalorizado materiales locales y técnicas tradicionales de bajo consumo energético.</p>
+                `
+            },
+            {
+                number: "06",
+                title: "Urbanismo",
+                subtitle: "La arquitectura de la ciudad",
+                icon: "🏙️",
+                content: `
+                    <p>El urbanismo es la escala más grande de la arquitectura. Diseñar ciudades implica organizar el territorio, establecer relaciones entre edificios, crear espacios públicos y definir la forma en que la sociedad habita el entorno construido.</p>
+                    
+                    <h4>La Ciudad como Obra de Arte</h4>
+                    <p>Desde la Atenas de Pericles hasta el Plan Cerdá de Barcelona, las ciudades han sido diseñadas conscientemente como expresiones de ideales políticos, sociales y estéticos. La forma de la ciudad condiciona la vida cotidiana de sus habitantes.</p>
+                    
+                    <h4>Elementos del Urbanismo</h4>
+                    <ul>
+                        <li><strong>Tejido urbano:</strong> La trama de calles, manzanas y edificios que define el carácter de un barrio</li>
+                        <li><strong>Espacio público:</strong> Plazas, parques, paseos: el ágora contemporánea</li>
+                        <li><strong>Infraestructura:</strong> Movilidad, servicios y sistemas que sostienen la ciudad</li>
+                        <li><strong>Densidad y mixtura:</strong> La diversidad de usos y habitantes que vitalizan el tejido urbano</li>
+                    </ul>
+
+                    <h4>Urbanismo Sostenible</h4>
+                    <p>El urbanismo contemporáneo busca reducir la huella ecológica: ciudades compactas, transporte público eficiente, espacios verdes integrados, arquitectura de bajo consumo. El modelo de ciudad sostenible equilibra desarrollo económico, equidad social y respeto ambiental.</p>
+                `
+            },
+            {
+                number: "07",
+                title: "Arquitectura Sostenible",
+                subtitle: "Diseño en armonía con la naturaleza",
+                icon: "🌱",
+                content: `
+                    <p>La arquitectura sostenible busca minimizar el impacto ambiental de los edificios a lo largo de todo su ciclo de vida. Integra eficiencia energética, materiales ecológicos, respeto al entorno y bienestar de los usuarios en un diseño holístico.</p>
+                    
+                    <h4>Estrategias de Sostenibilidad</h4>
+                    <p>La sostenibilidad no es solo tecnología, es también actitud. Implica situar el edificio respetando el clima local, orientarlo para aprovechar la luz solar, diseñar envolventes eficientes y seleccionar materiales de bajo impacto ambiental.</p>
+                    
+                    <h4>Principios del Diseño Ecológico</h4>
+                    <ul>
+                        <li><strong>Eficiencia energética:</strong> Reducir la demanda y utilizar energías renovables</li>
+                        <li><strong>Agua:</strong> Recogida, reutilización y gestión sostenible del recurso hídrico</li>
+                        <li><strong>Materiales:</strong> Renovables, reciclados, locales, de baja energía incorporada</li>
+                        <li><strong>Calidad ambiental interior:</strong> Luz natural, ventilación, materiales no tóxicos</li>
+                    </ul>
+
+                    <h4>Certificaciones y Estándares</h4>
+                    <p>LEED, BREEAM, Passivhaus y otros sistemas de certificación establecen criterios objetivos para evaluar la sostenibilidad de los edificios. Estos estándares han transformado la industria de la construcción, haciendo la arquitectura verde accesible y exigible.</p>
+                `
+            }
+        ];
+
+        // Generar estrellas estáticas
+        function createStars() {
+            const starsContainer = document.getElementById('stars');
+            const starCount = 30;
+            
+            for (let i = 0; i < starCount; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.opacity = Math.random() * 0.5 + 0.3;
+                starsContainer.appendChild(star);
+            }
+        }
+
+        // Actualizar contenido del tema
+        function updateTopic(index) {
+            const data = topicsData[index];
+            
+            // Actualizar número y título
+            document.querySelector('.content-number').textContent = data.number;
+            document.querySelector('.content-title h2').textContent = data.title;
+            document.querySelector('.content-title span').textContent = data.subtitle;
+            
+            // Actualizar imagen/ícono
+            document.getElementById('contentImage').textContent = data.icon;
+            
+            // Actualizar texto
+            document.getElementById('contentText').innerHTML = data.content;
+            
+            // Actualizar clase activa en los items
+            document.querySelectorAll('.topic-item').forEach((item, i) => {
+                if (i === index) {
+                    item.classList.add('active');
+                } else {
+                    item.classList.remove('active');
+                }
+            });
+        }
+
+        // Inicializar interacciones
+        function initInteractions() {
+            const topicItems = document.querySelectorAll('.topic-item');
+            
+            topicItems.forEach((item, index) => {
+                item.addEventListener('click', () => {
+                    updateTopic(index);
+                });
+            });
+        }
+
+        // Inicializar al cargar
+        window.addEventListener('load', () => {
+            createStars();
+            initInteractions();
+        });
+    </script>
+</body>
+</html>

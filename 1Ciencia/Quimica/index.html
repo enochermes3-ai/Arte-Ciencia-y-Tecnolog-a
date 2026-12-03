@@ -1,0 +1,926 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ACT - Química</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-dark: #05140a;
+            --bg-card: rgba(6, 78, 59, 0.4);
+            --accent: #34d399;
+            --accent-glow: rgba(52, 211, 153, 0.3);
+            --text-primary: #f0fdf4;
+            --text-secondary: #86efac;
+            --border: rgba(52, 211, 153, 0.2);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* Fondo estático con gradiente verde */
+        .bg-static {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: radial-gradient(ellipse at bottom, #064e3b 0%, #022c22 100%);
+        }
+
+        /* Partículas simples */
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .star {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: rgba(52, 211, 153, 0.6);
+            border-radius: 50%;
+            box-shadow: 0 0 4px rgba(52, 211, 153, 0.8);
+        }
+
+        /* Navegación */
+        nav {
+            position: relative;
+            width: 100%;
+            padding: 1.5rem 5%;
+            background: rgba(5, 20, 10, 0.9);
+            border-bottom: 1px solid var(--border);
+            z-index: 100;
+        }
+
+        .nav-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--accent);
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--accent);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: gap 0.3s;
+        }
+
+        .back-link:hover {
+            gap: 0.75rem;
+        }
+
+        .back-link::before {
+            content: "←";
+        }
+
+        /* Contenedor principal */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        /* Hero Section */
+        .hero {
+            padding: 3rem 0 2rem;
+            text-align: center;
+        }
+
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(3rem, 8vw, 5rem);
+            font-weight: 700;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, #f0fdf4 0%, #34d399 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Sección de temas deslizable horizontal */
+        .topics-section {
+            margin-bottom: 3rem;
+        }
+
+        .section-label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .topics-scroll {
+            display: flex;
+            gap: 1rem;
+            overflow-x: auto;
+            padding-bottom: 1rem;
+            scrollbar-width: thin;
+            scrollbar-color: var(--accent) var(--bg-card);
+        }
+
+        .topics-scroll::-webkit-scrollbar {
+            height: 6px;
+        }
+
+        .topics-scroll::-webkit-scrollbar-track {
+            background: var(--bg-card);
+            border-radius: 3px;
+        }
+
+        .topics-scroll::-webkit-scrollbar-thumb {
+            background: var(--accent);
+            border-radius: 3px;
+        }
+
+        .topic-item {
+            flex: 0 0 auto;
+            width: 180px;
+            padding: 1.25rem;
+            background: var(--bg-card);
+            border: 2px solid transparent;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+
+        .topic-item:hover, .topic-item.active {
+            border-color: var(--accent);
+            background: rgba(52, 211, 153, 0.1);
+            transform: translateY(-5px);
+        }
+
+        .topic-item .topic-icon {
+            width: 45px;
+            height: 45px;
+            background: rgba(52, 211, 153, 0.1);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            margin: 0 auto 0.75rem;
+        }
+
+        .topic-item h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1rem;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .topic-item p {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        /* Layout principal: contenido + sidebar */
+        .main-layout {
+            display: grid;
+            grid-template-columns: 1fr 320px;
+            gap: 2rem;
+            margin-bottom: 4rem;
+        }
+
+        /* Rectángulo vertical de contenido */
+        .content-box {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 3rem;
+            min-height: 650px;
+        }
+
+        .content-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .content-number {
+            width: 60px;
+            height: 60px;
+            background: var(--accent);
+            color: var(--bg-dark);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .content-title h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .content-title span {
+            color: var(--accent);
+            font-size: 0.9rem;
+        }
+
+        .content-image {
+            width: 100%;
+            height: 220px;
+            background: linear-gradient(135deg, rgba(52, 211, 153, 0.1) 0%, rgba(52, 211, 153, 0.05) 100%);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .content-image::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at center, rgba(52, 211, 153, 0.2) 0%, transparent 70%);
+        }
+
+        .content-text {
+            color: var(--text-secondary);
+            line-height: 1.8;
+            font-size: 1rem;
+        }
+
+        .content-text p {
+            margin-bottom: 1.5rem;
+        }
+
+        .content-text h4 {
+            color: var(--text-primary);
+            font-family: 'Playfair Display', serif;
+            font-size: 1.25rem;
+            margin: 2rem 0 1rem;
+        }
+
+        .content-text ul {
+            list-style: none;
+            margin-left: 1.5rem;
+        }
+
+        .content-text ul li {
+            padding: 0.5rem 0;
+            position: relative;
+            padding-left: 1.5rem;
+        }
+
+        .content-text ul li::before {
+            content: "•";
+            color: var(--accent);
+            position: absolute;
+            left: 0;
+            font-size: 1.2rem;
+        }
+
+        /* Sidebar con logo y cards */
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        /* Logo en sidebar */
+        .sidebar-logo {
+            text-align: center;
+            padding: 1rem;
+        }
+
+        .sidebar-logo .logo-box {
+            width: 80px;
+            height: 80px;
+            background: var(--accent);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto;
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--bg-dark);
+            position: relative;
+        }
+
+        .sidebar-logo .logo-box::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 15px;
+            background: rgba(52, 211, 153, 0.6);
+            border-radius: 0 0 10px 10px;
+            clip-path: polygon(0 0, 100% 0, 85% 100%, 15% 100%);
+        }
+
+        .sidebar-logo p {
+            margin-top: 1.5rem;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        /* Cards del sidebar */
+        .sidebar-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .sidebar-card:hover {
+            border-color: var(--accent);
+            background: rgba(52, 211, 153, 0.1);
+            transform: translateY(-3px);
+        }
+
+        .sidebar-card .card-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(52, 211, 153, 0.1);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            margin-bottom: 1rem;
+        }
+
+        .sidebar-card h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.1rem;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .sidebar-card p {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        /* Footer */
+        footer {
+            background: rgba(2, 28, 20, 0.8);
+            border-top: 1px solid var(--border);
+            padding: 3rem 0;
+            margin-top: 4rem;
+        }
+
+        .footer-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .footer-brand {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .footer-logo {
+            width: 40px;
+            height: 40px;
+            background: var(--accent);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: var(--bg-dark);
+        }
+
+        .footer-brand div h4 {
+            font-size: 1rem;
+            margin-bottom: 0.25rem;
+            color: var(--text-primary);
+        }
+
+        .footer-brand div p {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .footer-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.3s;
+        }
+
+        .footer-links a:hover {
+            color: var(--accent);
+        }
+
+        .copyright {
+            text-align: center;
+            padding-top: 2rem;
+            margin-top: 2rem;
+            border-top: 1px solid var(--border);
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 968px) {
+            .main-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                flex-direction: row;
+                overflow-x: auto;
+                align-items: flex-start;
+            }
+
+            .sidebar-logo {
+                display: none;
+            }
+
+            .sidebar-card {
+                min-width: 250px;
+            }
+
+            .content-box {
+                min-height: auto;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .nav-links {
+                display: none;
+            }
+
+            .content-box {
+                padding: 2rem 1.5rem;
+            }
+
+            .footer-content {
+                flex-direction: column;
+                gap: 2rem;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Fondo estático -->
+    <div class="bg-static"></div>
+    <div class="stars" id="stars"></div>
+
+    <!-- Navegación -->
+    <nav>
+        <div class="nav-content">
+            <a href="#" class="logo">ACT</a>
+            <ul class="nav-links">
+                <li><a href="#" class="back-link">Volver a Ciencia</a></li>
+                <li><a href="#">Inicio</a></li>
+                <li><a href="#">Arte</a></li>
+                <li><a href="#">Tecnología</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <h1>Química</h1>
+        <p class="subtitle">La ciencia que estudia la composición, estructura y propiedades de la materia, así como las transformaciones que esta experimenta.</p>
+    </section>
+
+    <!-- Sección de temas deslizable horizontal - 7 TEMAS -->
+    <section class="topics-section">
+        <div class="container">
+            <p class="section-label">Ramas de la Química</p>
+            <div class="topics-scroll" id="topicsScroll">
+                <div class="topic-item active" data-topic="0">
+                    <div class="topic-icon">🧪</div>
+                    <h3>Química General</h3>
+                    <p>Materia y cambios</p>
+                </div>
+                <div class="topic-item" data-topic="1">
+                    <div class="topic-icon">⚗️</div>
+                    <h3>Química Orgánica</h3>
+                    <p>Compuestos del carbono</p>
+                </div>
+                <div class="topic-item" data-topic="2">
+                    <div class="topic-icon">🏗️</div>
+                    <h3>Química Inorgánica</h3>
+                    <p>Metales y minerales</p>
+                </div>
+                <div class="topic-item" data-topic="3">
+                    <div class="topic-icon">🔬</div>
+                    <h3>Química Analítica</h3>
+                    <p>Análisis y detección</p>
+                </div>
+                <div class="topic-item" data-topic="4">
+                    <div class="topic-icon">⚛️</div>
+                    <h3>Química Física</h3>
+                    <p>Fundamentos físicos</p>
+                </div>
+                <div class="topic-item" data-topic="5">
+                    <div class="topic-icon">🧬</div>
+                    <h3>Bioquímica</h3>
+                    <p>Química de la vida</p>
+                </div>
+                <div class="topic-item" data-topic="6">
+                    <div class="topic-icon">🏭</div>
+                    <h3>Química Industrial</h3>
+                    <p>Procesos a escala</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Layout principal -->
+    <section class="main-layout container">
+        <!-- Rectángulo vertical de contenido -->
+        <div class="content-box" id="contentBox">
+            <div class="content-header">
+                <div class="content-number">01</div>
+                <div class="content-title">
+                    <h2>Química General</h2>
+                    <span>Fundamentos de la materia y sus transformaciones</span>
+                </div>
+            </div>
+
+            <div class="content-image" id="contentImage">🧪</div>
+
+            <div class="content-text" id="contentText">
+                <p>La química general establece los principios fundamentales que rigen el comportamiento de la materia. Estudia la composición de las sustancias, sus propiedades físicas y químicas, los cambios que experimentan y las leyes que gobiernan estas transformaciones. Es la base sobre la cual se construyen todas las demás ramas de la química. [^13^]</p>
+                
+                <h4>La Materia y sus Estados</h4>
+                <p>La materia es todo lo que tiene masa y ocupa espacio. Se presenta en cuatro estados fundamentales: sólido (forma y volumen definidos), líquido (volumen definido, forma variable), gas (ni forma ni volumen definidos) y plasma (estado ionizado a alta temperatura). Los cambios de estado implican modificaciones en la energía cinética de las partículas sin alterar su composición química.</p>
+                
+                <h4>Conceptos Fundamentales</h4>
+                <ul>
+                    <li><strong>Átomos y moléculas:</strong> Las partículas fundamentales que constituyen la materia. Los átomos se combinan formando moléculas mediante enlaces químicos</li>
+                    <li><strong>Elementos y compuestos:</strong> Los elementos son sustancias puras formadas por un solo tipo de átomo; los compuestos resultan de la combinación de dos o más elementos en proporciones fijas</li>
+                    <li><strong>Mezclas:</strong> Combinaciones físicas de sustancias que mantienen sus propiedades individuales, clasificadas en homogéneas (soluciones) y heterogéneas</li>
+                    <li><strong>Reacciones químicas:</strong> Procesos en los que una o más sustancias se transforman en otras diferentes, reorganizando los átomos</li>
+                </ul>
+
+                <h4>Leyes Fundamentales</h4>
+                <p>La química se rige por leyes fundamentales como la conservación de la masa (Lavoisier), las proporciones definidas (Proust) y las proporciones múltiples (Dalton). Estas leyes permiten predecir los resultados de las reacciones químicas y calcular las cantidades de reactivos y productos involucrados. [^17^]</p>
+            </div>
+        </div>
+
+        <!-- Sidebar con logo arriba y abajo -->
+        <aside class="sidebar">
+            <!-- Logo arriba -->
+            <div class="sidebar-logo">
+                <div class="logo-box">C</div>
+                <p>Arte • Ciencia • Tecnología</p>
+            </div>
+
+            <!-- Cards -->
+            <div class="sidebar-card">
+                <div class="card-icon">🧑‍🔬</div>
+                <h3>Químicos Famosos</h3>
+                <p>Descubre a Marie Curie, Lavoisier, Mendeleev, Linus Pauling y otros científicos que revolucionaron nuestra comprensión de la materia.</p>
+            </div>
+
+            <div class="sidebar-card">
+                <div class="card-icon">⚗️</div>
+                <h3>Tabla Periódica</h3>
+                <p>Explora el sistema periódico de los elementos, una de las herramientas más importantes de la química moderna.</p>
+            </div>
+
+            <div class="sidebar-card">
+                <div class="card-icon">🏆</div>
+                <h3>Premio Nobel de Química</h3>
+                <p>Conoce los descubrimientos galardonados que han definido el progreso de la química en el último siglo.</p>
+            </div>
+
+            <!-- Logo abajo -->
+            <div class="sidebar-logo">
+                <div class="logo-box">C</div>
+                <p>Explora el conocimiento</p>
+            </div>
+        </aside>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-brand">
+                <div class="footer-logo">C</div>
+                <div>
+                    <h4>ACT Revista Digital</h4>
+                    <p>Arte • Ciencia • Tecnología</p>
+                </div>
+            </div>
+            <div class="footer-links">
+                <a href="#">Sección: Química</a>
+                <a href="#">Explora el conocimiento</a>
+            </div>
+        </div>
+        <div class="copyright">
+            © 2026 ACT Revista Digital. Todos los derechos reservados.
+        </div>
+    </footer>
+
+    <script>
+        // Datos de los 7 temas de química
+        const topicsData = [
+            {
+                number: "01",
+                title: "Química General",
+                subtitle: "Fundamentos de la materia y sus transformaciones",
+                icon: "🧪",
+                content: `
+                    <p>La química general establece los principios fundamentales que rigen el comportamiento de la materia. Estudia la composición de las sustancias, sus propiedades físicas y químicas, los cambios que experimentan y las leyes que gobiernan estas transformaciones. Es la base sobre la cual se construyen todas las demás ramas de la química.</p>
+                    
+                    <h4>La Materia y sus Estados</h4>
+                    <p>La materia es todo lo que tiene masa y ocupa espacio. Se presenta en cuatro estados fundamentales: sólido (forma y volumen definidos), líquido (volumen definido, forma variable), gas (ni forma ni volumen definidos) y plasma (estado ionizado a alta temperatura). Los cambios de estado implican modificaciones en la energía cinética de las partículas sin alterar su composición química.</p>
+                    
+                    <h4>Conceptos Fundamentales</h4>
+                    <ul>
+                        <li><strong>Átomos y moléculas:</strong> Las partículas fundamentales que constituyen la materia. Los átomos se combinan formando moléculas mediante enlaces químicos</li>
+                        <li><strong>Elementos y compuestos:</strong> Los elementos son sustancias puras formadas por un solo tipo de átomo; los compuestos resultan de la combinación de dos o más elementos en proporciones fijas</li>
+                        <li><strong>Mezclas:</strong> Combinaciones físicas de sustancias que mantienen sus propiedades individuales, clasificadas en homogéneas (soluciones) y heterogéneas</li>
+                        <li><strong>Reacciones químicas:</strong> Procesos en los que una o más sustancias se transforman en otras diferentes, reorganizando los átomos</li>
+                    </ul>
+
+                    <h4>Leyes Fundamentales</h4>
+                    <p>La química se rige por leyes fundamentales como la conservación de la masa (Lavoisier), las proporciones definidas (Proust) y las proporciones múltiples (Dalton). Estas leyes permiten predecir los resultados de las reacciones químicas y calcular las cantidades de reactivos y productos involucrados.</p>
+                `
+            },
+            {
+                number: "02",
+                title: "Química Orgánica",
+                subtitle: "El estudio de los compuestos del carbono",
+                icon: "⚗️",
+                content: `
+                    <p>La química orgánica es la rama que estudia los compuestos que contienen carbono, elemento fundamental para la vida. Aunque originalmente se pensaba que estos compuestos solo podían provenir de seres vivos, hoy sabemos que pueden sintetizarse en laboratorio. Es la base de la bioquímica, la farmacéutica, la petroquímica y la industria de materiales. [^12^]</p>
+                    
+                    <h4>Estructura del Carbono</h4>
+                    <p>El carbono es único por su capacidad de formar cuatro enlaces covalentes estables, permitiendo crear cadenas largas y complejas. Puede formar enlaces simples, dobles y triples, generando una diversidad estructural inmensa: desde metano (CH₄) hasta proteínas y ADN. Esta versatilidad explica por qué existen millones de compuestos orgánicos.</p>
+                    
+                    <h4>Clasificación de Compuestos</h4>
+                    <ul>
+                        <li><strong>Hidrocarburos:</strong> Solo contienen carbono e hidrógeno (alcanos, alquenos, alquinos, aromáticos)</li>
+                        <li><strong>Compuestos oxigenados:</strong> Alcoholes, éteres, aldehídos, cetonas, ácidos carboxílicos, ésteres</li>
+                        <li><strong>Compuestos nitrogenados:</strong> Aminas, amidas, nitrocompuestos</li>
+                        <li><strong>Biomoléculas:</strong> Carbohidratos, lípidos, proteínas, ácidos nucleicos</li>
+                    </ul>
+
+                    <h4>Aplicaciones Industriales</h4>
+                    <p>La química orgánica es esencial en la industria farmacéutica (diseño de medicamentos), petroquímica (combustibles y plásticos), cosmética, agricultura (pesticidas y fertilizantes) y biotecnología. Los polímeros sintéticos como el nailon, el polietileno y el PVC son productos de la química orgánica que han transformado la sociedad moderna. [^16^]</p>
+                `
+            },
+            {
+                number: "03",
+                title: "Química Inorgánica",
+                subtitle: "Elementos, minerales y compuestos no carbonados",
+                icon: "🏗️",
+                content: `
+                    <p>La química inorgánica estudia los compuestos que no contienen enlaces carbono-hidrógeno característicos de la química orgánica. Se enfoca en minerales, metales, sales, ácidos, bases y gases, abarcando la mayoría de los elementos de la tabla periódica. Es fundamental para la industria de materiales, metalurgia y catálisis. [^12^]</p>
+                    
+                    <h4>Áreas de Estudio</h4>
+                    <p>Esta rama analiza la síntesis y propiedades de compuestos inorgánicos, incluyendo sus características eléctricas, magnéticas y ópticas. Estudia especialmente los metales de transición, elementos representativos, compuestos de coordinación y materiales cerámicos. También investiga la química de elementos radiactivos y aplicaciones nucleares.</p>
+                    
+                    <h4>Tipos de Compuestos</h4>
+                    <ul>
+                        <li><strong>Sales iónicas:</strong> Formadas por la combinación de cationes y aniones (cloruro de sodio, sulfato de calcio)</li>
+                        <li><strong>Ácidos y bases:</strong> Sustancias que liberan iones H⁺ o OH⁻ en disolución, fundamentales en procesos industriales</li>
+                        <li><strong>Óxidos:</strong> Compuestos de oxígeno con otros elementos, metálicos (básicos) y no metálicos (ácidos)</li>
+                        <li><strong>Compuestos de coordinación:</strong> Complejos donde un ion metálico central se une a ligandos, importantes en catálisis</li>
+                    </ul>
+
+                    <h4>Aplicaciones Industriales</h4>
+                    <p>La química inorgánica es esencial para la producción de fertilizantes (amoníaco, fosfatos), materiales de construcción (cemento, vidrio, cerámica), catalizadores industriales, semiconductores, baterías y pilas. Los procesos metalúrgicos para obtener hierro, aluminio y otros metales dependen directamente de los principios de la química inorgánica. [^17^]</p>
+                `
+            },
+            {
+                number: "04",
+                title: "Química Analítica",
+                subtitle: "Identificación y cuantificación de sustancias",
+                icon: "🔬",
+                content: `
+                    <p>La química analítica se dedica a identificar qué sustancias están presentes en una muestra (análisis cualitativo) y en qué cantidad (análisis cuantitativo). Utiliza métodos químicos, físicos e instrumentales para determinar la composición de materiales, siendo fundamental en control de calidad, medicina forense, medio ambiente e investigación científica. [^12^]</p>
+                    
+                    <h4>Métodos de Análisis</h4>
+                    <p>Los métodos analíticos se clasifican en clásicos (gravimetría, volumetría) e instrumentales (espectroscopía, cromatografía, electroquímica). Los métodos clásicos son precisos pero lentos; los instrumentales ofrecen mayor sensibilidad, selectividad y velocidad, permitiendo detectar trazas de sustancias en concentraciones muy bajas.</p>
+                    
+                    <h4>Técnicas Instrumentales</h4>
+                    <ul>
+                        <li><strong>Espectroscopía:</strong> Análisis de la interacción materia-radiación (UV-Vis, infrarrojo, RMN, masas)</li>
+                        <li><strong>Cromatografía:</strong> Separación de mezclas basada en diferente distribución entre fases (gas, líquido)</li>
+                        <li><strong>Electroquímica:</strong> Métodos basados en propiedades eléctricas (potenciometría, voltamperometría)</li>
+                        <li><strong>Análisis térmico:</strong> Estudio de cambios en función de la temperatura (calorimetría, termogravimetría)</li>
+                    </ul>
+
+                    <h4>Campos de Aplicación</h4>
+                    <p>La química analítica es indispensable en control de calidad de alimentos y medicamentos, diagnóstico clínico (análisis de sangre, orina), vigilancia medioambiental (detección de contaminantes), arqueología (datación), industria petroquímica y desarrollo de nuevos materiales. La precisión de los métodos analíticos garantiza la seguridad y eficacia de productos. [^20^]</p>
+                `
+            },
+            {
+                number: "05",
+                title: "Química Física",
+                subtitle: "Fundamentos físicos de los procesos químicos",
+                icon: "⚛️",
+                content: `
+                    <p>La química física o fisicoquímica combina principios de la física y la química para entender cómo y por qué ocurren las reacciones químicas. Estudia los aspectos energéticos, dinámicos y estructurales de los sistemas químicos, aplicando la termodinámica, la cinética, la mecánica cuántica y la electroquímica para explicar el comportamiento molecular. [^12^]</p>
+                    
+                    <h4>Áreas Principales</h4>
+                    <p>La termodinámica química estudia los intercambios de energía en las reacciones y la espontaneidad de los procesos. La cinética química analiza la velocidad de las reacciones y los mecanismos por los que ocurren. La electroquímica investiga procesos que involucran transferencia de electrones. La mecánica cuántica describe la estructura atómica y molecular a nivel fundamental.</p>
+                    
+                    <h4>Conceptos Fundamentales</h4>
+                    <ul>
+                        <li><strong>Entalpía y entropía:</strong> Funciones termodinámicas que determinan si una reacción libera calor y su grado de desorden</li>
+                        <li><strong>Energía libre de Gibbs:</strong> Criterio de espontaneidad de procesos a temperatura y presión constantes</li>
+                        <li><strong>Equilibrio químico:</strong> Estado dinámico donde las velocidades de reacción directa e inversa son iguales</li>
+                        <li><strong>Teoría del estado de transición:</strong> Explica cómo las moléculas superan barreras energéticas para reaccionar</li>
+                    </ul>
+
+                    <h4>Aplicaciones Científicas</h4>
+                    <p>La química física es fundamental para entender la catálisis, el funcionamiento de las celdas de combustible, el almacenamiento de energía en baterías, los procesos de corrosión, la estabilidad de coloides y el diseño de nuevos materiales con propiedades específicas. Proporciona el marco teórico para la química computacional y la simulación molecular. [^19^]</p>
+                `
+            },
+            {
+                number: "06",
+                title: "Bioquímica",
+                subtitle: "Los procesos químicos de la vida",
+                icon: "🧬",
+                content: `
+                    <p>La bioquímica es la ciencia que estudia los procesos químicos que ocurren dentro de los seres vivos. Analiza la estructura y función de biomoléculas como proteínas, carbohidratos, lípidos y ácidos nucleicos, así como las reacciones metabólicas que sustentan la vida. Representa la interfaz entre la química orgánica y la biología molecular. [^16^]</p>
+                    
+                    <h4>Biomoléculas Fundamentales</h4>
+                    <p>Las proteínas son polímeros de aminoácidos que desempeñan funciones estructurales, enzimáticas y de transporte. Los carbohidratos proporcionan energía y estructura celular. Los lípidos forman membranas y almacenan energía. Los ácidos nucleicos (ADN y ARN) almacenan y transmiten información genética. Cada clase de biomolécula tiene propiedades químicas únicas determinadas por su estructura.</p>
+                    
+                    <h4>Metabolismo Celular</h4>
+                    <ul>
+                        <li><strong>Catabolismo:</strong> Reacciones degradativas que liberan energía mediante la ruptura de moléculas complejas (glucólisis, ciclo de Krebs)</li>
+                        <li><strong>Anabolismo:</strong> Reacciones biosintéticas que consumen energía para construir moléculas complejas (síntesis de proteínas, fotosíntesis)</li>
+                        <li><strong>Enzimas:</strong> Catalizadores biológicos que aceleran reacciones metabólicas con alta especificidad</li>
+                        <li><strong>Respiración celular:</strong> Proceso de oxidación de nutrientes para generar ATP, la moneda energética celular</li>
+                    </ul>
+
+                    <h4>Relevancia Biomédica</h4>
+                    <p>La bioquímica es esencial para comprender enfermedades metabólicas, desarrollar diagnósticos clínicos, diseñar fármacos dirigidos y entender la base molecular de la genética. Aplicaciones incluyen ingeniería de proteínas, terapia génica, producción de biocombustibles y biotecnología alimentaria. La bioquímica estructural revela cómo la forma molecular determina la función biológica. [^13^]</p>
+                `
+            },
+            {
+                number: "07",
+                title: "Química Industrial",
+                subtitle: "Producción química a escala masiva",
+                icon: "🏭",
+                content: `
+                    <p>La química industrial estudia los métodos de producción de sustancias químicas en grandes cantidades, optimizando procesos para hacerlos económicamente viables, ambientalmente sostenibles y seguros. Transforma descubrimientos de laboratorio en procesos productivos que abastecen las necesidades de la sociedad moderna, desde medicamentos hasta materiales de construcción. [^17^]</p>
+                    
+                    <h4>Procesos Industriales Clave</h4>
+                    <p>La industria química abarca la producción de productos básicos (ácidos, bases, sales), productos intermedios (monómeros, solventes) y productos finales (plásticos, medicamentos, cosméticos). Procesos fundamentales incluyen la síntesis de amoníaco por el proceso Haber-Bosch, la producción de ácido sulfúrico, la refinación del petróleo y la polimerización de plásticos.</p>
+                    
+                    <h4>Ramas Industriales</h4>
+                    <ul>
+                        <li><strong>Petroquímica:</strong> Producción de combustibles, plásticos y materiales sintéticos a partir del petróleo y gas natural</li>
+                        <li><strong>Industria farmacéutica:</strong> Síntesis de principios activos, formulación de medicamentos y control de calidad</li>
+                        <li><strong>Industria alimentaria:</strong> Aditivos, conservantes, colorantes y nutrientes</li>
+                        <li><strong>Industria de materiales:</strong> Cerámicas, vidrio, cemento, semiconductores y nanomateriales</li>
+                    </ul>
+
+                    <h4>Sostenibilidad y Futuro</h4>
+                    <p>La química verde busca minimizar el impacto ambiental mediante el diseño de productos y procesos que reduzcan o eliminen sustancias peligrosas. La economía circular en la industria química promueve el reciclaje de materiales y la recuperación de reactivos. Innovaciones incluyen biorrefinerías, catálisis más eficiente y procesos energéticamente sostenibles que reducen la huella de carbono. [^20^]</p>
+                `
+            }
+        ];
+
+        // Generar estrellas estáticas
+        function createStars() {
+            const starsContainer = document.getElementById('stars');
+            const starCount = 30;
+            
+            for (let i = 0; i < starCount; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.opacity = Math.random() * 0.5 + 0.3;
+                starsContainer.appendChild(star);
+            }
+        }
+
+        // Actualizar contenido del tema
+        function updateTopic(index) {
+            const data = topicsData[index];
+            
+            // Actualizar número y título
+            document.querySelector('.content-number').textContent = data.number;
+            document.querySelector('.content-title h2').textContent = data.title;
+            document.querySelector('.content-title span').textContent = data.subtitle;
+            
+            // Actualizar imagen/ícono
+            document.getElementById('contentImage').textContent = data.icon;
+            
+            // Actualizar texto
+            document.getElementById('contentText').innerHTML = data.content;
+            
+            // Actualizar clase activa en los items
+            document.querySelectorAll('.topic-item').forEach((item, i) => {
+                if (i === index) {
+                    item.classList.add('active');
+                } else {
+                    item.classList.remove('active');
+                }
+            });
+        }
+
+        // Inicializar interacciones
+        function initInteractions() {
+            const topicItems = document.querySelectorAll('.topic-item');
+            
+            topicItems.forEach((item, index) => {
+                item.addEventListener('click', () => {
+                    updateTopic(index);
+                });
+            });
+        }
+
+        // Inicializar al cargar
+        window.addEventListener('load', () => {
+            createStars();
+            initInteractions();
+        });
+    </script>
+</body>
+</html>

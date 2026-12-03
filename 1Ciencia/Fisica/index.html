@@ -1,0 +1,927 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ACT - Física</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-dark: #05140a;
+            --bg-card: rgba(6, 78, 59, 0.4);
+            --accent: #34d399;
+            --accent-glow: rgba(52, 211, 153, 0.3);
+            --text-primary: #f0fdf4;
+            --text-secondary: #86efac;
+            --border: rgba(52, 211, 153, 0.2);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* Fondo estático con gradiente verde */
+        .bg-static {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: radial-gradient(ellipse at bottom, #064e3b 0%, #022c22 100%);
+        }
+
+        /* Partículas simples */
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .star {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: rgba(52, 211, 153, 0.6);
+            border-radius: 50%;
+            box-shadow: 0 0 4px rgba(52, 211, 153, 0.8);
+        }
+
+        /* Navegación */
+        nav {
+            position: relative;
+            width: 100%;
+            padding: 1.5rem 5%;
+            background: rgba(5, 20, 10, 0.9);
+            border-bottom: 1px solid var(--border);
+            z-index: 100;
+        }
+
+        .nav-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--accent);
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--accent);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: gap 0.3s;
+        }
+
+        .back-link:hover {
+            gap: 0.75rem;
+        }
+
+        .back-link::before {
+            content: "←";
+        }
+
+        /* Contenedor principal */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        /* Hero Section */
+        .hero {
+            padding: 3rem 0 2rem;
+            text-align: center;
+        }
+
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(3rem, 8vw, 5rem);
+            font-weight: 700;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, #f0fdf4 0%, #34d399 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Sección de temas deslizable horizontal */
+        .topics-section {
+            margin-bottom: 3rem;
+        }
+
+        .section-label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .topics-scroll {
+            display: flex;
+            gap: 1rem;
+            overflow-x: auto;
+            padding-bottom: 1rem;
+            scrollbar-width: thin;
+            scrollbar-color: var(--accent) var(--bg-card);
+        }
+
+        .topics-scroll::-webkit-scrollbar {
+            height: 6px;
+        }
+
+        .topics-scroll::-webkit-scrollbar-track {
+            background: var(--bg-card);
+            border-radius: 3px;
+        }
+
+        .topics-scroll::-webkit-scrollbar-thumb {
+            background: var(--accent);
+            border-radius: 3px;
+        }
+
+        .topic-item {
+            flex: 0 0 auto;
+            width: 180px;
+            padding: 1.25rem;
+            background: var(--bg-card);
+            border: 2px solid transparent;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+
+        .topic-item:hover, .topic-item.active {
+            border-color: var(--accent);
+            background: rgba(52, 211, 153, 0.1);
+            transform: translateY(-5px);
+        }
+
+        .topic-item .topic-icon {
+            width: 45px;
+            height: 45px;
+            background: rgba(52, 211, 153, 0.1);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            margin: 0 auto 0.75rem;
+        }
+
+        .topic-item h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1rem;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .topic-item p {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        /* Layout principal: contenido + sidebar */
+        .main-layout {
+            display: grid;
+            grid-template-columns: 1fr 320px;
+            gap: 2rem;
+            margin-bottom: 4rem;
+        }
+
+        /* Rectángulo vertical de contenido */
+        .content-box {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 3rem;
+            min-height: 650px;
+        }
+
+        .content-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .content-number {
+            width: 60px;
+            height: 60px;
+            background: var(--accent);
+            color: var(--bg-dark);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .content-title h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .content-title span {
+            color: var(--accent);
+            font-size: 0.9rem;
+        }
+
+        .content-image {
+            width: 100%;
+            height: 220px;
+            background: linear-gradient(135deg, rgba(52, 211, 153, 0.1) 0%, rgba(52, 211, 153, 0.05) 100%);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .content-image::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at center, rgba(52, 211, 153, 0.2) 0%, transparent 70%);
+        }
+
+        .content-text {
+            color: var(--text-secondary);
+            line-height: 1.8;
+            font-size: 1rem;
+        }
+
+        .content-text p {
+            margin-bottom: 1.5rem;
+        }
+
+        .content-text h4 {
+            color: var(--text-primary);
+            font-family: 'Playfair Display', serif;
+            font-size: 1.25rem;
+            margin: 2rem 0 1rem;
+        }
+
+        .content-text ul {
+            list-style: none;
+            margin-left: 1.5rem;
+        }
+
+        .content-text ul li {
+            padding: 0.5rem 0;
+            position: relative;
+            padding-left: 1.5rem;
+        }
+
+        .content-text ul li::before {
+            content: "•";
+            color: var(--accent);
+            position: absolute;
+            left: 0;
+            font-size: 1.2rem;
+        }
+
+        /* Sidebar con logo y cards */
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        /* Logo en sidebar */
+        .sidebar-logo {
+            text-align: center;
+            padding: 1rem;
+        }
+
+        .sidebar-logo .logo-box {
+            width: 80px;
+            height: 80px;
+            background: var(--accent);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto;
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--bg-dark);
+            position: relative;
+        }
+
+        .sidebar-logo .logo-box::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 15px;
+            background: rgba(52, 211, 153, 0.6);
+            border-radius: 0 0 10px 10px;
+            clip-path: polygon(0 0, 100% 0, 85% 100%, 15% 100%);
+        }
+
+        .sidebar-logo p {
+            margin-top: 1.5rem;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        /* Cards del sidebar */
+        .sidebar-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .sidebar-card:hover {
+            border-color: var(--accent);
+            background: rgba(52, 211, 153, 0.1);
+            transform: translateY(-3px);
+        }
+
+        .sidebar-card .card-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(52, 211, 153, 0.1);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            margin-bottom: 1rem;
+        }
+
+        .sidebar-card h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.1rem;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .sidebar-card p {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        /* Footer */
+        footer {
+            background: rgba(2, 28, 20, 0.8);
+            border-top: 1px solid var(--border);
+            padding: 3rem 0;
+            margin-top: 4rem;
+        }
+
+        .footer-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .footer-brand {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .footer-logo {
+            width: 40px;
+            height: 40px;
+            background: var(--accent);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: var(--bg-dark);
+        }
+
+        .footer-brand div h4 {
+            font-size: 1rem;
+            margin-bottom: 0.25rem;
+            color: var(--text-primary);
+        }
+
+        .footer-brand div p {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .footer-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.3s;
+        }
+
+        .footer-links a:hover {
+            color: var(--accent);
+        }
+
+        .copyright {
+            text-align: center;
+            padding-top: 2rem;
+            margin-top: 2rem;
+            border-top: 1px solid var(--border);
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 968px) {
+            .main-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                flex-direction: row;
+                overflow-x: auto;
+                align-items: flex-start;
+            }
+
+            .sidebar-logo {
+                display: none;
+            }
+
+            .sidebar-card {
+                min-width: 250px;
+            }
+
+            .content-box {
+                min-height: auto;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .nav-links {
+                display: none;
+            }
+
+            .content-box {
+                padding: 2rem 1.5rem;
+            }
+
+            .footer-content {
+                flex-direction: column;
+                gap: 2rem;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Fondo estático -->
+    <div class="bg-static"></div>
+    <div class="stars" id="stars"></div>
+
+    <!-- Navegación -->
+    <nav>
+        <div class="nav-content">
+            <a href="#" class="logo">ACT</a>
+            <ul class="nav-links">
+                <li><a href="#" class="back-link">Volver a Ciencia</a></li>
+                <li><a href="#">Inicio</a></li>
+                <li><a href="#">Arte</a></li>
+                <li><a href="#">Tecnología</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <h1>Física</h1>
+        <p class="subtitle">La ciencia fundamental que estudia la materia, la energía, el espacio y el tiempo, buscando las leyes fundamentales que rigen el universo.</p>
+    </section>
+
+    <!-- Sección de temas deslizable horizontal - 7 TEMAS -->
+    <section class="topics-section">
+        <div class="container">
+            <p class="section-label">Fundamentos de la Física</p>
+            <div class="topics-scroll" id="topicsScroll">
+                <div class="topic-item active" data-topic="0">
+                    <div class="topic-icon">⚙️</div>
+                    <h3>Mecánica Clásica</h3>
+                    <p>Movimiento y fuerzas</p>
+                </div>
+                <div class="topic-item" data-topic="1">
+                    <div class="topic-icon">🌡️</div>
+                    <h3>Termodinámica</h3>
+                    <p>Calor y energía</p>
+                </div>
+                <div class="topic-item" data-topic="2">
+                    <div class="topic-icon">⚡</div>
+                    <h3>Electromagnetismo</h3>
+                    <p>Campos y fuerzas</p>
+                </div>
+                <div class="topic-item" data-topic="3">
+                    <div class="topic-icon">🔭</div>
+                    <h3>Óptica</h3>
+                    <p>Luz y visión</p>
+                </div>
+                <div class="topic-item" data-topic="4">
+                    <div class="topic-icon">🌊</div>
+                    <h3>Ondas y Sonido</h3>
+                    <p>Propagación energía</p>
+                </div>
+                <div class="topic-item" data-topic="5">
+                    <div class="topic-icon">⚛️</div>
+                    <h3>Física Cuántica</h3>
+                    <p>Mundo subatómico</p>
+                </div>
+                <div class="topic-item" data-topic="6">
+                    <div class="topic-icon">🌌</div>
+                    <h3>Relatividad</h3>
+                    <p>Espacio-tiempo</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Layout principal -->
+    <section class="main-layout container">
+        <!-- Rectángulo vertical de contenido -->
+        <div class="content-box" id="contentBox">
+            <div class="content-header">
+                <div class="content-number">01</div>
+                <div class="content-title">
+                    <h2>Mecánica Clásica</h2>
+                    <span>El estudio del movimiento y las fuerzas</span>
+                </div>
+            </div>
+
+            <div class="content-image" id="contentImage">⚙️</div>
+
+            <div class="content-text" id="contentText">
+                <p>La mecánica clásica es la rama de la física que estudia el movimiento de los cuerpos macroscópicos y las fuerzas que actúan sobre ellos. Desarrollada principalmente por Isaac Newton en el siglo XVII, constituye la base de la física moderna y permite explicar fenómenos cotidianos como el vuelo de un avión, la trayectoria de un proyectil o el funcionamiento de las máquinas. [^1^]</p>
+                
+                <h4>Leyes de Newton</h4>
+                <p>El fundamento de la mecánica clásica se establece sobre tres leyes fundamentales: la primera ley (inercia) establece que un cuerpo permanece en reposo o en movimiento rectilíneo uniforme a menos que actúe sobre él una fuerza; la segunda ley relaciona la fuerza neta con la masa y la aceleración (F=ma); y la tercera ley establece que toda acción genera una reacción igual y opuesta. [^2^]</p>
+                
+                <h4>Ramas de la Mecánica</h4>
+                <ul>
+                    <li><strong>Cinemática:</strong> Estudia el movimiento sin considerar sus causas, analizando posición, velocidad y aceleración</li>
+                    <li><strong>Dinámica:</strong> Examina las relaciones entre el movimiento y las fuerzas que lo producen</li>
+                    <li><strong>Estática:</strong> Analiza cuerpos en equilibrio donde la suma de fuerzas es cero</li>
+                    <li><strong>Mecánica de fluidos:</strong> Estudia el comportamiento de líquidos y gases en movimiento</li>
+                </ul>
+
+                <h4>Aplicaciones Modernas</h4>
+                <p>La mecánica clásica es esencial en la ingeniería aeroespacial para el diseño de aeronaves, en la robótica para el control de movimientos, en la biomecánica para entender el movimiento humano, y en la astronomía para calcular órbitas planetarias. Aunque para velocidades cercanas a la luz se requiere la relatividad, la mecánica newtoniana sigue siendo indispensable para la mayoría de las aplicaciones tecnológicas. [^7^]</p>
+            </div>
+        </div>
+
+        <!-- Sidebar con logo arriba y abajo -->
+        <aside class="sidebar">
+            <!-- Logo arriba -->
+            <div class="sidebar-logo">
+                <div class="logo-box">C</div>
+                <p>Arte • Ciencia • Tecnología</p>
+            </div>
+
+            <!-- Cards -->
+            <div class="sidebar-card">
+                <div class="card-icon">🔬</div>
+                <h3>Experimentos Famosos</h3>
+                <p>Descubre los experimentos que revolucionaron la física: desde el péndulo de Foucault hasta la doble rendija.</p>
+            </div>
+
+            <div class="sidebar-card">
+                <div class="card-icon">👨‍🔬</div>
+                <h3>Físicos más Importantes</h3>
+                <p>Conoce a Newton, Einstein, Maxwell, Curie, Feynman y otros científicos que transformaron nuestra comprensión del universo.</p>
+            </div>
+
+            <div class="sidebar-card">
+                <div class="card-icon">🏆</div>
+                <h3>Premio Nobel de Física</h3>
+                <p>Explora los descubrimientos galardonados que han definido el progreso de la física en el último siglo.</p>
+            </div>
+
+            <!-- Logo abajo -->
+            <div class="sidebar-logo">
+                <div class="logo-box">C</div>
+                <p>Explora el conocimiento</p>
+            </div>
+        </aside>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-brand">
+                <div class="footer-logo">C</div>
+                <div>
+                    <h4>ACT Revista Digital</h4>
+                    <p>Arte • Ciencia • Tecnología</p>
+                </div>
+            </div>
+            <div class="footer-links">
+                <a href="#">Sección: Física</a>
+                <a href="#">Explora el conocimiento</a>
+            </div>
+        </div>
+        <div class="copyright">
+            © 2026 ACT Revista Digital. Todos los derechos reservados.
+        </div>
+    </footer>
+
+    <script>
+        // Datos de los 7 temas de física
+        const topicsData = [
+            {
+                number: "01",
+                title: "Mecánica Clásica",
+                subtitle: "El estudio del movimiento y las fuerzas",
+                icon: "⚙️",
+                content: `
+                    <p>La mecánica clásica es la rama de la física que estudia el movimiento de los cuerpos macroscópicos y las fuerzas que actúan sobre ellos. Desarrollada principalmente por Isaac Newton en el siglo XVII, constituye la base de la física moderna y permite explicar fenómenos cotidianos como el vuelo de un avión, la trayectoria de un proyectil o el funcionamiento de las máquinas.</p>
+                    
+                    <h4>Leyes de Newton</h4>
+                    <p>El fundamento de la mecánica clásica se establece sobre tres leyes fundamentales: la primera ley (inercia) establece que un cuerpo permanece en reposo o en movimiento rectilíneo uniforme a menos que actúe sobre él una fuerza; la segunda ley relaciona la fuerza neta con la masa y la aceleración (F=ma); y la tercera ley establece que toda acción genera una reacción igual y opuesta.</p>
+                    
+                    <h4>Ramas de la Mecánica</h4>
+                    <ul>
+                        <li><strong>Cinemática:</strong> Estudia el movimiento sin considerar sus causas, analizando posición, velocidad y aceleración</li>
+                        <li><strong>Dinámica:</strong> Examina las relaciones entre el movimiento y las fuerzas que lo producen</li>
+                        <li><strong>Estática:</strong> Analiza cuerpos en equilibrio donde la suma de fuerzas es cero</li>
+                        <li><strong>Mecánica de fluidos:</strong> Estudia el comportamiento de líquidos y gases en movimiento</li>
+                    </ul>
+
+                    <h4>Aplicaciones Modernas</h4>
+                    <p>La mecánica clásica es esencial en la ingeniería aeroespacial para el diseño de aeronaves, en la robótica para el control de movimientos, en la biomecánica para entender el movimiento humano, y en la astronomía para calcular órbitas planetarias. Aunque para velocidades cercanas a la luz se requiere la relatividad, la mecánica newtoniana sigue siendo indispensable para la mayoría de las aplicaciones tecnológicas.</p>
+                `
+            },
+            {
+                number: "02",
+                title: "Termodinámica",
+                subtitle: "El estudio del calor y la energía",
+                icon: "🌡️",
+                content: `
+                    <p>La termodinámica es la rama de la física que estudia los procesos de transferencia de energía en forma de calor y trabajo, así como las propiedades térmicas de los sistemas macroscópicos. Describe estados de equilibrio térmico y establece los límites de convertir calor en trabajo útil, siendo fundamental para el diseño de motores, refrigeradores y plantas de energía. [^3^]</p>
+                    
+                    <h4>Principios Fundamentales</h4>
+                    <p>La termodinámica se basa en cuatro leyes fundamentales: la ley cero define la temperatura y el equilibrio térmico; la primera ley es el principio de conservación de la energía aplicado a sistemas térmicos; la segunda ley establece que la entropía de un sistema aislado nunca disminuye, determinando la dirección de los procesos naturales; y la tercera ley establece que es imposible alcanzar el cero absoluto en un número finito de pasos.</p>
+                    
+                    <h4>Conceptos Clave</h4>
+                    <ul>
+                        <li><strong>Entropía:</strong> Medida del desorden molecular de un sistema, siempre tiende a aumentar</li>
+                        <li><strong>Entalpía:</strong> Energía total de un sistema incluyendo su presión y volumen</li>
+                        <li><strong>Ciclo de Carnot:</strong> Ciclo termodinámico ideal de máxima eficiencia teórica</li>
+                        <li><strong>Procesos termodinámicos:</strong> Isotérmicos, adiabáticos, isobáricos e isocóricos</li>
+                    </ul>
+
+                    <h4>Aplicaciones Industriales</h4>
+                    <p>La termodinámica es esencial en el diseño de motores de combustión interna, turbinas de vapor, sistemas de refrigeración y aire acondicionado, y en el estudio de la eficiencia energética. También tiene aplicaciones en meteorología, biología (termorregulación) y cosmología (evolución térmica del universo). [^7^]</p>
+                `
+            },
+            {
+                number: "03",
+                title: "Electromagnetismo",
+                subtitle: "La unificación de electricidad y magnetismo",
+                icon: "⚡",
+                content: `
+                    <p>El electromagnetismo es la rama de la física que estudia y unifica los fenómenos eléctricos y magnéticos en una sola teoría coherente. Sus fundamentos fueron establecidos por Michael Faraday y formulados matemáticamente por James Clerk Maxwell en el siglo XIX, resultando en las ecuaciones de Maxwell que describen cómo los campos eléctricos y magnéticos se generan y se influyen mutuamente. [^6^]</p>
+                    
+                    <h4>Ecuaciones de Maxwell</h4>
+                    <p>Estas cuatro ecuaciones fundamentales describen: cómo las cargas eléctricas producen campos eléctricos (ley de Gauss eléctrica); la inexistencia de monopolos magnéticos (ley de Gauss magnética); cómo los campos magnéticos cambiantes inducen campos eléctricos (ley de Faraday); y cómo las corrientes eléctricas y campos eléctricos cambiantes producen campos magnéticos (ley de Ampère-Maxwell). [^9^]</p>
+                    
+                    <h4>Fenómenos Electromagnéticos</h4>
+                    <ul>
+                        <li><strong>Fuerza de Lorentz:</strong> Fuerza ejercida sobre una carga en movimiento dentro de un campo electromagnético</li>
+                        <li><strong>Inducción electromagnética:</strong> Generación de corriente eléctrica por campos magnéticos variables</li>
+                        <li><strong>Ondas electromagnéticas:</strong> Radiación que incluye luz visible, radio, microondas, rayos X y gamma</li>
+                        <li><strong>Espectro electromagnético:</strong> Rango completo de frecuencias de radiación electromagnética</li>
+                    </ul>
+
+                    <h4>Revolución Tecnológica</h4>
+                    <p>El electromagnetismo es la base de la tecnología moderna: generación y distribución de electricidad, comunicaciones inalámbricas, electrónica, radares, resonancia magnética (MRI), y tecnologías láser. La unificación del electromagnetismo con la teoría cuántica dio origen a la electrodinámica cuántica, una de las teorías más precisas de la física. [^3^]</p>
+                `
+            },
+            {
+                number: "04",
+                title: "Óptica",
+                subtitle: "La ciencia de la luz",
+                icon: "🔭",
+                content: `
+                    <p>La óptica es la rama de la física que estudia el comportamiento y las propiedades de la luz, incluyendo su interacción con la materia y la construcción de instrumentos que utilizan o detectan luz. Abarca desde la luz visible hasta radiación infrarroja y ultravioleta, estudiando fenómenos como reflexión, refracción, interferencia, difracción y polarización. [^6^]</p>
+                    
+                    <h4>Naturaleza de la Luz</h4>
+                    <p>La comprensión de la luz evolucionó desde la teoría corpuscular de Newton hasta la teoría ondulatoria de Huygens, culminando en la dualidad onda-partícula del siglo XX. La luz es radiación electromagnética que se propaga en forma de ondas transversales, pero también exhibe propiedades corpusculares mediante fotones. Esta dualidad es fundamental para entender fenómenos ópticos cuánticos.</p>
+                    
+                    <h4>Fenómenos Ópticos</h4>
+                    <ul>
+                        <li><strong>Reflexión:</strong> Cambio de dirección de la luz al incidir sobre una superficie</li>
+                        <li><strong>Refracción:</strong> Desviación de la luz al pasar de un medio a otro de diferente densidad</li>
+                        <li><strong>Interferencia:</strong> Superposición de ondas luminosas produciendo patrones de intensidad</li>
+                        <li><strong>Difracción:</strong> Desviación de la luz al encontrar obstáculos o aberturas</li>
+                        <li><strong>Polarización:</strong> Orientación específica de las oscilaciones del campo eléctrico</li>
+                    </ul>
+
+                    <h4>Instrumentos y Aplicaciones</h4>
+                    <p>La óptica ha permitido el desarrollo de telescopios para la astronomía, microscopios para la biología, lentes correctivas para la oftalmología, fibras ópticas para telecomunicaciones, láseres para medicina e industria, y cámaras fotográficas. La óptica cuántica estudia la interacción luz-materia a nivel individual de fotones y átomos. [^7^]</p>
+                `
+            },
+            {
+                number: "05",
+                title: "Ondas y Sonido",
+                subtitle: "La propagación de la energía vibratoria",
+                icon: "🌊",
+                content: `
+                    <p>El estudio de ondas abarca la propagación de perturbaciones a través de medios materiales o campos, transportando energía sin transportar materia. El sonido es un tipo específico de onda mecánica longitudinal que requiere un medio material para propagarse, mientras que las ondas electromagnéticas pueden propagarse en el vacío. [^4^]</p>
+                    
+                    <h4>Tipos de Ondas</h4>
+                    <p>Las ondas pueden clasificarse según su naturaleza (mecánicas o electromagnéticas), dirección de oscilación (longitudinales o transversales), y dimensionalidad (unidimensionales, bidimensionales o tridimensionales). Las ondas periódicas se caracterizan por su amplitud, longitud de onda, frecuencia, periodo y velocidad de propagación, relacionadas por la ecuación fundamental v = λf.</p>
+                    
+                    <h4>Fenómenos Ondulatorios</h4>
+                    <ul>
+                        <li><strong>Superposición:</strong> Cuando dos ondas se encuentran, su perturbación resultante es la suma algebraica</li>
+                        <li><strong>Ondas estacionarias:</strong> Resultado de la interferencia de dos ondas idénticas que viajan en direcciones opuestas</li>
+                        <li><strong>Efecto Doppler:</strong> Cambio aparente de frecuencia debido al movimiento relativo entre fuente y observador</li>
+                        <li><strong>Resonancia:</strong> Aumento de amplitud cuando la frecuencia de excitación coincide con la frecuencia natural</li>
+                    </ul>
+
+                    <h4>Acústica y Aplicaciones</h4>
+                    <p>La acústica estudia el sonido, sus producción, transmisión y recepción. Aplicaciones incluyen diseño de auditorios, ultrasonido médico, sonar, control de ruido, y música. Las ondas sísmicas permiten estudiar la estructura interna de la Tierra, mientras que las ondas electromagnéticas son fundamentales para todas las comunicaciones modernas. [^4^]</p>
+                `
+            },
+            {
+                number: "06",
+                title: "Física Cuántica",
+                subtitle: "El mundo subatómico y la dualidad onda-partícula",
+                icon: "⚛️",
+                content: `
+                    <p>La física cuántica, o mecánica cuántica, es la teoría fundamental que describe la naturaleza a escalas atómicas y subatómicas. Desarrollada en el siglo XX por Planck, Einstein, Bohr, Heisenberg, Schrödinger y otros, revolucionó la física al introducir conceptos como la cuantización de la energía, la dualidad onda-partícula y el principio de incertidumbre. [^10^]</p>
+                    
+                    <h4>Principios Fundamentales</h4>
+                    <p>La energía se intercambia en paquetes discretos llamados cuantos, no de forma continua. Las partículas subatómicas no tienen trayectorias definidas sino que se describen mediante funciones de onda que dan probabilidades de encontrarlas en ciertas posiciones. El principio de incertidumbre de Heisenberg establece que es imposible conocer simultáneamente con precisión arbitraria la posición y el momento de una partícula. [^3^]</p>
+                    
+                    <h4>Fenómenos Cuánticos</h4>
+                    <ul>
+                        <li><strong>Efecto fotoeléctrico:</strong> Emisión de electrones por materiales al absorber fotones, explicado por Einstein</li>
+                        <li><strong>Efecto túnel:</strong> Penetración de partículas a través de barreras de potencial clásicamente infranqueables</li>
+                        <li><strong>Entrelazamiento cuántico:</strong> Correlación instantánea entre partículas independientemente de la distancia</li>
+                        <li><strong>Superposición cuántica:</strong> Sistema puede existir en múltiples estados simultáneamente hasta su medición</li>
+                    </ul>
+
+                    <h4>Revolución Tecnológica</h4>
+                    <p>La física cuántica es la base de la electrónica moderna (transistores, diodos, chips), láseres, resonancia magnética nuclear, microscopios de efecto túnel, criptografía cuántica y el desarrollo de computadoras cuánticas. También explica la estructura atómica, la tabla periódica y las interacciones químicas fundamentales. [^8^]</p>
+                `
+            },
+            {
+                number: "07",
+                title: "Relatividad",
+                subtitle: "La geometría del espacio-tiempo",
+                icon: "🌌",
+                content: `
+                    <p>La teoría de la relatividad, desarrollada por Albert Einstein, consta de dos teorías que revolucionaron nuestra comprensión del espacio, el tiempo y la gravedad. La relatividad especial (1905) trata sobre la física en ausencia de gravedad, mientras que la relatividad general (1915) es una teoría geométrica de la gravedad que describe cómo la materia curva el espacio-tiempo. [^8^]</p>
+                    
+                    <h4>Relatividad Especial</h4>
+                    <p>Basada en dos postulados: las leyes de la física son idénticas en todos los sistemas de referencia inerciales, y la velocidad de la luz en el vacío es constante e independiente del movimiento de la fuente. Consecuencias sorprendentes incluyen la dilatación del tiempo (los relojes en movimiento van más lentos), la contracción de la longitud (los objetos en movimiento se acortan), y la equivalencia masa-energía (E=mc²). [^5^]</p>
+                    
+                    <h4>Relatividad General</h4>
+                    <ul>
+                        <li><strong>Curvatura del espacio-tiempo:</strong> La materia y energía deforman la geometría del espacio-tiempo</li>
+                        <li><strong>Gravedad como geometría:</strong> Los objetos siguen geodésicas (líneas más rectas posibles) en espacio-tiempo curvo</li>
+                        <li><strong>Lentes gravitacionales:</strong> Desviación de la luz por campos gravitatorios masivos</li>
+                        <li><strong>Ondas gravitacionales:</strong> Ondas en el tejido del espacio-tiempo predichas por Einstein y detectadas en 2015</li>
+                    </ul>
+
+                    <h4>Cosmología y Agujeros Negros</h4>
+                    <p>La relatividad general predice la existencia de agujeros negros (regiones donde la gravedad es tan intensa que nada puede escapar), la expansión del universo, y el Big Bang como origen del cosmos. Es esencial para el GPS (correcciones relativistas), la astronomía de altas energías y la comprensión de la evolución del universo a gran escala. [^10^]</p>
+                `
+            }
+        ];
+
+        // Generar estrellas estáticas
+        function createStars() {
+            const starsContainer = document.getElementById('stars');
+            const starCount = 30;
+            
+            for (let i = 0; i < starCount; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.opacity = Math.random() * 0.5 + 0.3;
+                starsContainer.appendChild(star);
+            }
+        }
+
+        // Actualizar contenido del tema
+        function updateTopic(index) {
+            const data = topicsData[index];
+            
+            // Actualizar número y título
+            document.querySelector('.content-number').textContent = data.number;
+            document.querySelector('.content-title h2').textContent = data.title;
+            document.querySelector('.content-title span').textContent = data.subtitle;
+            
+            // Actualizar imagen/ícono
+            document.getElementById('contentImage').textContent = data.icon;
+            
+            // Actualizar texto
+            document.getElementById('contentText').innerHTML = data.content;
+            
+            // Actualizar clase activa en los items
+            document.querySelectorAll('.topic-item').forEach((item, i) => {
+                if (i === index) {
+                    item.classList.add('active');
+                } else {
+                    item.classList.remove('active');
+                }
+            });
+        }
+
+        // Inicializar interacciones
+        function initInteractions() {
+            const topicItems = document.querySelectorAll('.topic-item');
+            
+            topicItems.forEach((item, index) => {
+                item.addEventListener('click', () => {
+                    updateTopic(index);
+                });
+            });
+        }
+
+        // Inicializar al cargar
+        window.addEventListener('load', () => {
+            createStars();
+            initInteractions();
+        });
+    </script>
+</body>
+</html>

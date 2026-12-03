@@ -1,0 +1,1311 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta http-equiv="content-type" content="text/html; charset=UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ACT - Tecnología</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&amp;family=Inter:wght@300;400;500;600&amp;display=swap"
+      rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-dark: #1a1505;
+            --bg-card: rgba(40, 35, 10, 0.7);
+            --accent: #facc15;
+            --accent-glow: rgba(250, 204, 21, 0.3);
+            --text-primary: #fefce8;
+            --text-secondary: #fde047;
+            --border: rgba(250, 204, 21, 0.2);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* Fondo estático con gradiente amarillo/dorado */
+        .bg-static {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: radial-gradient(ellipse at bottom, #29220a 0%, #0f0c02 100%);
+        }
+
+        /* Partículas simples */
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .star {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: rgba(250, 204, 21, 0.6);
+            border-radius: 50%;
+            box-shadow: 0 0 4px rgba(250, 204, 21, 0.8);
+        }
+
+        /* Navegación */
+        nav {
+            position: relative;
+            width: 100%;
+            padding: 1.5rem 5%;
+            background: rgba(26, 21, 5, 0.9);
+            border-bottom: 1px solid var(--border);
+            z-index: 100;
+        }
+
+        .nav-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--accent);
+        }
+
+        /* Contenedor principal */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            position: relative;
+            padding: 4rem 0;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1.5rem;
+            background: rgba(250, 204, 21, 0.1);
+            border: 1px solid var(--border);
+            border-radius: 50px;
+            font-size: 0.85rem;
+            color: var(--accent);
+            margin-bottom: 2rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .badge::before {
+            content: "✦";
+        }
+
+        .hero-title {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(3rem, 8vw, 6rem);
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: var(--text-primary);
+            position: relative;
+            display: inline-block;
+        }
+
+        .hero-title::after {
+            content: 'TECNOLOGÍA';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background: linear-gradient(135deg, #fefce8 0%, #facc15 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            font-size: 1.25rem;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin-bottom: 3rem;
+        }
+
+        /* Intro Card */
+        .intro-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 3rem;
+            max-width: 800px;
+            margin: 0 auto;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .intro-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(250, 204, 21, 0.1) 0%, transparent 70%);
+            animation: rotate 30s linear infinite;
+        }
+
+        @keyframes rotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .intro-card > * {
+            position: relative;
+            z-index: 1;
+        }
+
+        .section-icon {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.75rem;
+            margin-bottom: 1.5rem;
+            color: var(--text-primary);
+        }
+
+        .intro-text {
+            color: var(--text-secondary);
+            line-height: 1.8;
+            font-size: 1.05rem;
+        }
+
+        .intro-text p {
+            margin-bottom: 1rem;
+        }
+
+        /* Secciones de módulos */
+        .section {
+            padding: 6rem 0;
+            position: relative;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+
+        .module-badge {
+            display: inline-block;
+            padding: 0.5rem 1.5rem;
+            background: rgba(250, 204, 21, 0.1);
+            border: 1px solid var(--border);
+            border-radius: 50px;
+            font-size: 0.8rem;
+            color: var(--accent);
+            margin-bottom: 1.5rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .section-title {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            margin-bottom: 1rem;
+            color: var(--text-primary);
+        }
+
+        .section-title span {
+            color: var(--accent);
+        }
+
+        .section-desc {
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto;
+            font-size: 1.1rem;
+        }
+
+        /* Layout de dos columnas para Historia de la Tecnología */
+        .history-layout {
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            gap: 2rem;
+            align-items: start;
+        }
+
+        .timeline-nav {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .timeline-item {
+            padding: 1.25rem;
+            background: var(--bg-card);
+            border: 1px solid transparent;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .timeline-item:hover, .timeline-item.active {
+            border-color: var(--border);
+            background: rgba(250, 204, 21, 0.1);
+        }
+
+        .timeline-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(250, 204, 21, 0.1);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .timeline-content h3 {
+            font-size: 0.95rem;
+            margin-bottom: 0.25rem;
+            color: var(--text-primary);
+        }
+
+        .timeline-content p {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .content-display {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 2.5rem;
+            min-height: 400px;
+            position: relative;
+        }
+
+        .period-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .period-number {
+            width: 50px;
+            height: 50px;
+            background: var(--accent);
+            color: var(--bg-dark);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.25rem;
+        }
+
+        .period-title h3 {
+            font-size: 1.5rem;
+            margin-bottom: 0.25rem;
+            color: var(--text-primary);
+        }
+
+        .period-title span {
+            color: var(--accent);
+            font-size: 0.9rem;
+        }
+
+        .period-description {
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+            line-height: 1.6;
+        }
+
+        .topics-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .topic-card {
+            padding: 1.25rem;
+            background: rgba(40, 35, 10, 0.8);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            transition: all 0.3s;
+            cursor: pointer;
+            color: var(--text-secondary);
+        }
+
+        .topic-card:hover {
+            transform: translateX(5px);
+            border-color: var(--accent);
+            background: rgba(250, 204, 21, 0.1);
+        }
+
+        .topic-card::before {
+            content: "→";
+            color: var(--accent);
+        }
+
+        /* Vista de tema detallado */
+        .topic-detail-view {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .topic-detail-view.active {
+            display: block;
+        }
+
+        .topics-overview {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .topics-overview.hidden {
+            display: none;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .back-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.25rem;
+            background: rgba(250, 204, 21, 0.1);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--accent);
+            cursor: pointer;
+            font-size: 0.9rem;
+            margin-bottom: 1.5rem;
+            transition: all 0.3s;
+        }
+
+        .back-button:hover {
+            background: rgba(250, 204, 21, 0.2);
+            transform: translateX(-3px);
+        }
+
+        .back-button::before {
+            content: "←";
+        }
+
+        .topic-detail-content h4 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            color: var(--text-primary);
+            margin-bottom: 1rem;
+        }
+
+        .topic-detail-content p {
+            color: var(--text-secondary);
+            line-height: 1.8;
+            margin-bottom: 1.5rem;
+        }
+
+        .topic-detail-content ul {
+            list-style: none;
+            color: var(--text-secondary);
+        }
+
+        .topic-detail-content ul li {
+            padding: 0.5rem 0;
+            padding-left: 1.5rem;
+            position: relative;
+        }
+
+        .topic-detail-content ul li::before {
+            content: "•";
+            color: var(--accent);
+            position: absolute;
+            left: 0;
+            font-size: 1.2rem;
+        }
+
+        /* Grid de Áreas Tecnológicas */
+        .tech-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .tech-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 2rem;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s;
+        }
+
+        .tech-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent);
+            box-shadow: 0 20px 40px -15px rgba(250, 204, 21, 0.2);
+        }
+
+        .tech-icon {
+            position: absolute;
+            top: 1.5rem;
+            right: 1.5rem;
+            width: 48px;
+            height: 48px;
+            background: rgba(250, 204, 21, 0.1);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .tech-card h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            margin: 0 0 1rem 0;
+            padding-right: 60px;
+            color: var(--text-primary);
+        }
+
+        .tech-card p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .tech-features {
+            list-style: none;
+        }
+
+        .tech-features li {
+            padding: 0.5rem 0;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .tech-features li::before {
+            content: "•";
+            color: var(--accent);
+            font-size: 1.2rem;
+        }
+
+        /* Grid de Ética y Futuro */
+        .ethics-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+            margin-top: 3rem;
+        }
+
+        .ethics-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 2rem;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .ethics-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent);
+            box-shadow: 0 20px 40px -15px rgba(250, 204, 21, 0.2);
+        }
+
+        .ethics-card .eth-icon {
+            width: 50px;
+            height: 50px;
+            background: rgba(250, 204, 21, 0.1);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .ethics-card h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.25rem;
+            margin-bottom: 0.75rem;
+            color: var(--text-primary);
+        }
+
+        .ethics-card p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        .ethics-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-top: 1rem;
+            color: var(--accent);
+            font-size: 0.85rem;
+            text-decoration: none;
+            transition: gap 0.3s;
+        }
+
+        .ethics-link:hover {
+            gap: 0.75rem;
+        }
+
+        .ethics-link::after {
+            content: "→";
+        }
+
+        /* Footer */
+        footer {
+            background: rgba(15, 12, 2, 0.8);
+            border-top: 1px solid var(--border);
+            padding: 3rem 0;
+            margin-top: 6rem;
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .footer-brand {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .footer-logo {
+            width: 40px;
+            height: 40px;
+            background: var(--accent);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: var(--bg-dark);
+        }
+
+        .footer-brand div h4 {
+            font-size: 1rem;
+            margin-bottom: 0.25rem;
+            color: var(--text-primary);
+        }
+
+        .footer-brand div p {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .footer-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.3s;
+        }
+
+        .footer-links a:hover {
+            color: var(--accent);
+        }
+
+        .copyright {
+            text-align: center;
+            padding-top: 2rem;
+            margin-top: 2rem;
+            border-top: 1px solid var(--border);
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 968px) {
+            .history-layout {
+                grid-template-columns: 1fr;
+            }
+            
+            .timeline-nav {
+                flex-direction: row;
+                overflow-x: auto;
+                padding-bottom: 1rem;
+            }
+            
+            .timeline-item {
+                min-width: 200px;
+            }
+            
+            .topics-grid, .ethics-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .tech-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .nav-links {
+                display: none;
+            }
+            
+            .intro-card {
+                padding: 2rem 1.5rem;
+            }
+            
+            .footer-content {
+                flex-direction: column;
+                gap: 2rem;
+                text-align: center;
+            }
+        }
+    </style>
+  </head>
+  <body>
+    <!-- Fondo estático -->
+    <div class="bg-static"></div>
+    <div class="stars" id="stars"></div>
+    <!-- Navegación -->
+    <nav>
+      <div class="nav-content"> <a href="#" class="logo">ACT</a>
+        <ul class="nav-links">
+          <li><a href="#">Inicio</a></li>
+          <li><a href="#">Arte</a></li>
+          <li><a href="#">Ciencia</a></li>
+          <li><a href="#">Tecnología</a></li>
+          <li><a href="#">Nosotros</a></li>
+        </ul>
+      </div>
+    </nav>
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="badge">Explora el Conocimiento</div>
+      <h1 class="hero-title">TECNOLOGÍA</h1>
+      <p class="subtitle">La aplicación práctica del conocimiento para
+        transformar el mundo y mejorar la condición humana</p>
+      <div class="intro-card">
+        <div class="section-icon">⚡</div>
+        <h2>¿Qué es la Tecnología?</h2>
+        <div class="intro-text">
+          <p>La tecnología es el conjunto de conocimientos, técnicas y
+            herramientas que permiten al ser humano transformar el entorno para
+            satisfacer sus necesidades. Desde el primer utensilio de piedra
+            hasta la inteligencia artificial, la tecnología ha sido el motor del
+            desarrollo humano, extendiendo nuestras capacidades físicas y
+            cognitivas más allá de los límites biológicos.</p>
+          <p>A diferencia de la ciencia, que busca comprender la naturaleza, la
+            tecnología busca intervenir en ella. Sin embargo, ambas se alimentan
+            mutuamente: los avances científicos habilitan nuevas tecnologías, y
+            estas a su vez permiten nuevos descubrimientos. En la era digital,
+            la tecnología evoluciona exponencialmente, redefiniendo la sociedad,
+            la economía y la propia naturaleza humana.</p>
+        </div>
+      </div>
+    </section>
+    <!-- Módulo 1: Historia de la Tecnología -->
+    <section class="section">
+      <div class="container">
+        <div class="section-header">
+          <div class="module-badge">✦ Módulo 1</div>
+          <h2 class="section-title">Historia de la <span>Tecnología</span></h2>
+          <p class="section-desc">La evolución de las herramientas humanas desde
+            la prehistoria hasta la era digital, pasando por las revoluciones
+            industriales y la computación.</p>
+        </div>
+        <div class="history-layout">
+          <div class="timeline-nav" id="timelineNav">
+            <div class="timeline-item active" data-period="0">
+              <div class="timeline-icon">🪨</div>
+              <div class="timeline-content">
+                <h3>Tecnologías Primitivas</h3>
+                <p>2,500,000 - 3000 a.C.</p>
+              </div>
+            </div>
+            <div class="timeline-item" data-period="1">
+              <div class="timeline-icon">🏛️</div>
+              <div class="timeline-content">
+                <h3>Antigüedad Clásica</h3>
+                <p>3000 a.C. - 500 d.C.</p>
+              </div>
+            </div>
+            <div class="timeline-item" data-period="2">
+              <div class="timeline-icon">⚙️</div>
+              <div class="timeline-content">
+                <h3>Edad Media y Renacimiento</h3>
+                <p>500 - 1700 d.C.</p>
+              </div>
+            </div>
+            <div class="timeline-item" data-period="3">
+              <div class="timeline-icon">🏭</div>
+              <div class="timeline-content">
+                <h3>Primera Revolución Industrial</h3>
+                <p>1760 - 1840 d.C.</p>
+              </div>
+            </div>
+            <div class="timeline-item" data-period="4">
+              <div class="timeline-icon">🔌</div>
+              <div class="timeline-content">
+                <h3>Segunda Revolución Industrial</h3>
+                <p>1870 - 1914 d.C.</p>
+              </div>
+            </div>
+            <div class="timeline-item" data-period="5">
+              <div class="timeline-icon">💻</div>
+              <div class="timeline-content">
+                <h3>Era Digital</h3>
+                <p>1945 - 2000 d.C.</p>
+              </div>
+            </div>
+            <div class="timeline-item" data-period="6">
+              <div class="timeline-icon">🤖</div>
+              <div class="timeline-content">
+                <h3>Era de la Inteligencia</h3>
+                <p>2000 - Presente</p>
+              </div>
+            </div>
+          </div>
+          <div class="content-display" id="contentDisplay">
+            <!-- Vista general del periodo -->
+            <div class="topics-overview" id="topicsOverview">
+              <div class="period-header">
+                <div class="period-number" id="periodNumber">1</div>
+                <div class="period-title">
+                  <h3 id="periodTitle">Tecnologías Primitivas</h3>
+                  <span id="periodDate">2,500,000 - 3000 a.C.</span> </div>
+              </div>
+              <p class="period-description" id="periodDescription"> Los orígenes
+                de la tecnología humana desde los primeros utensilios líticos
+                hasta la revolución agrícola. </p>
+              <div class="topics-grid" id="topicsGrid"></div>
+            </div>
+            <!-- Vista detallada del tema -->
+            <div class="topic-detail-view" id="topicDetailView"> <button class="back-button"
+                id="backButton">Volver a los temas</button>
+              <div class="topic-detail-content" id="topicDetailContent"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- Módulo 2: Áreas Tecnológicas -->
+    <section class="section">
+      <div class="container">
+        <div class="section-header">
+          <div class="module-badge">✦ Módulo 2</div>
+          <h2 class="section-title">Áreas <span>Tecnológicas</span></h2>
+          <p class="section-desc">Los grandes dominios tecnológicos que
+            transforman la sociedad y definen la era contemporánea.</p>
+        </div>
+        <div class="tech-grid">
+          <!-- Fila 1 -->
+          <div class="tech-card">
+            <div class="tech-icon">💻</div>
+            <h3>Tecnologías de la Información</h3>
+            <p>Hardware, software, redes y sistemas que procesan, almacenan y
+              transmiten información digital.</p>
+            <ul class="tech-features">
+              <li>Computación y procesadores</li>
+              <li>Almacenamiento en la nube</li>
+              <li>Ciberseguridad</li>
+              <li>Internet de las cosas (IoT)</li>
+            </ul>
+          </div>
+          <div class="tech-card">
+            <div class="tech-icon">🤖</div>
+            <h3>Inteligencia Artificial</h3>
+            <p>Sistemas capaces de aprender, razonar y tomar decisiones,
+              imitando funciones cognitivas humanas.</p>
+            <ul class="tech-features">
+              <li>Aprendizaje automático</li>
+              <li>Procesamiento del lenguaje</li>
+              <li>Visión por computadora</li>
+              <li>Robótica autónoma</li>
+            </ul>
+          </div>
+          <!-- Fila 2 -->
+          <div class="tech-card">
+            <div class="tech-icon">🧬</div>
+            <h3>Biotecnología</h3>
+            <p>Aplicación de procesos biológicos para desarrollar productos y
+              tecnologías que mejoran la vida.</p>
+            <ul class="tech-features">
+              <li>Ingeniería genética</li>
+              <li>Bioinformática</li>
+              <li>Medicina regenerativa</li>
+              <li>Agricultura transgénica</li>
+            </ul>
+          </div>
+          <div class="tech-card">
+            <div class="tech-icon">⚡</div>
+            <h3>Energía y Sostenibilidad</h3>
+            <p>Tecnologías para generar, almacenar y distribuir energía de forma
+              eficiente y respetuosa con el medio ambiente.</p>
+            <ul class="tech-features">
+              <li>Energías renovables</li>
+              <li>Almacenamiento de baterías</li>
+              <li>Redes inteligentes</li>
+              <li>Economía circular</li>
+            </ul>
+          </div>
+          <!-- Fila 3 -->
+          <div class="tech-card">
+            <div class="tech-icon">🚀</div>
+            <h3>Tecnología Espacial</h3>
+            <p>Desarrollo de vehículos, satélites y sistemas para la exploración
+              y utilización del espacio exterior.</p>
+            <ul class="tech-features">
+              <li>Lanzadores reutilizables</li>
+              <li>Satélites de comunicación</li>
+              <li>Exploración planetaria</li>
+              <li>Turismo espacial</li>
+            </ul>
+          </div>
+          <div class="tech-card">
+            <div class="tech-icon">🏭</div>
+            <h3>Manufactura Avanzada</h3>
+            <p>Nuevas formas de producción industrial que integran
+              digitalización, automatización y personalización.</p>
+            <ul class="tech-features">
+              <li>Impresión 3D aditiva</li>
+              <li>Industria 4.0</li>
+              <li>Gemelos digitales</li>
+              <li>Cadena de suministro inteligente</li>
+            </ul>
+          </div>
+          <!-- Fila 4 -->
+          <div class="tech-card">
+            <div class="tech-icon">🌐</div>
+            <h3>Telecomunicaciones</h3>
+            <p>Infraestructuras y protocolos para la transmisión instantánea de
+              información a escala global.</p>
+            <ul class="tech-features">
+              <li>Redes 5G y 6G</li>
+              <li>Fibra óptica</li>
+              <li>Comunicaciones por satélite</li>
+              <li>Realidad extendida (XR)</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- Módulo 3: Ética y Futuro de la Tecnología -->
+    <section class="section">
+      <div class="container">
+        <div class="section-header">
+          <div class="module-badge">✦ Módulo 3</div>
+          <h2 class="section-title">Ética y Futuro de la <span>Tecnología</span></h2>
+          <p class="section-desc">Los desafíos morales, sociales y filosóficos
+            que plantea el desarrollo tecnológico exponencial.</p>
+        </div>
+        <div class="ethics-grid">
+          <div class="ethics-card">
+            <div class="eth-icon">⚖️</div>
+            <h3>Privacidad y Vigilancia</h3>
+            <p>El equilibrio entre la seguridad colectiva y el derecho a la
+              privacidad individual en un mundo de datos masivos y
+              reconocimiento facial.</p>
+            <a href="#" class="ethics-link">Explorar tema</a> </div>
+          <div class="ethics-card">
+            <div class="eth-icon">👔</div>
+            <h3>Automatización y Empleo</h3>
+            <p>La revolución de los robots y la IA en el mercado laboral:
+              ¿destrucción creativa o crisis estructural del trabajo?</p>
+            <a href="#" class="ethics-link">Explorar tema</a> </div>
+          <div class="ethics-card">
+            <div class="eth-icon">🧬</div>
+            <h3>Humanidad Mejorada</h3>
+            <p>Implantes, prótesis avanzadas y edición genética: ¿dónde termina
+              la terapia y dónde comienza la mejora? ¿Qué significa ser humano?</p>
+            <a href="#" class="ethics-link">Explorar tema</a> </div>
+          <div class="ethics-card">
+            <div class="eth-icon">🌍</div>
+            <h3>Tecnología y Planeta</h3>
+            <p>La huella ecológica de la digitalización y el potencial de la
+              tecnología verde para mitigar el cambio climático.</p>
+            <a href="#" class="ethics-link">Explorar tema</a> </div>
+        </div>
+      </div>
+    </section>
+    <!-- Footer -->
+    <footer>
+      <div class="footer-content">
+        <div class="footer-brand">
+          <div class="footer-logo">A</div>
+          <div>
+            <h4>ACT Revista Digital</h4>
+            <p>Arte • Ciencia • Tecnología</p>
+          </div>
+        </div>
+        <div class="footer-links"> <a href="#">Sección: Tecnología</a> <a href="#">Explora
+            el conocimiento</a> </div>
+      </div>
+      <div class="copyright"> © 2026 ACT Revista Digital. Todos los derechos
+        reservados. </div>
+    </footer>
+    <script>
+        // Datos completos de la Historia de la Tecnología con temas detallados
+        const periodsData = [
+            {
+                number: "1",
+                title: "Tecnologías Primitivas",
+                date: "2,500,000 - 3000 a.C.",
+                description: "Los orígenes de la tecnología humana desde los primeros utensilios líticos hasta la revolución agrícola. El dominio del fuego, la agricultura y la metalurgia transforman a los cazadores-recolectores en civilizaciones sedentarias.",
+                topics: [
+                    {
+                        title: "Utensilios líticos y dominio del fuego",
+                        content: "Los primeros homínidos fabrican herramientas de piedra hace 2.5 millones de años (Olduvayense). El dominio del fuego, hace 400,000 años, transforma la alimentación (cocción), la protección y el desarrollo social. Las técnicas de talla evolucionan desde simples cantos rodados hasta bifaces simétricos y hojas de obsidiana.",
+                        points: ["Industria lítica olduvayense y achelense", "El fuego: cocción y protección", "Técnica Levallois", "Herramientas especializadas"]
+                    },
+                    {
+                        title: "Revolución neolítica: agricultura y ganadería",
+                        content: "Hace 12,000 años, el cambio climático postglacial permite la domesticación de plantas (trigo, arroz, maíz) y animales (ovejas, cabras, vacas). La agricultura genera excedentes alimentarios, permitiendo asentamientos permanentes, división del trabajo y jerarquías sociales complejas.",
+                        points: ["Domesticación de especies", "Irrigación y control del agua", "Almacenamiento de granos", "Primeras ciudades (Jericó, Çatalhöyük)"]
+                    },
+                    {
+                        title: "Metalurgia: del cobre al bronce",
+                        content: "La metalurgia revoluciona la fabricación de herramientas y armas. El cobre (5000 a.C.) es demasiado blando; la aleación con estaño produce bronce (3000 a.C.), más duro y durable. La minería, la fundición y el trabajo del metal requieren especialización y comercio de materias primas.",
+                        points: ["Fundición del cobre nativo", "Aleación cobre-estaño", "Técnicas de moldeo", "Comercio de minerales"]
+                    },
+                    {
+                        title: "Rueda, escritura y transporte",
+                        content: "La rueda (3500 a.C. en Mesopotamia) revoluciona el transporte y la mecanización (tornos, molinos). La escritura cuneiforme y jeroglífica permiten la administración, el comercio y la transmisión del conocimiento. Las velas y los primeros barcos fluviales expanden el comercio.",
+                        points: ["Invención de la rueda", "Escritura y registro", "Carros y transporte terrestre", "Navegación fluvial y costera"]
+                    }
+                ]
+            },
+            {
+                number: "2",
+                title: "Antigüedad Clásica",
+                date: "3000 a.C. - 500 d.C.",
+                description: "Las grandes civilizaciones del Mediterráneo y Oriente desarrollan ingeniería monumental, mecanismos complejos y técnicas de construcción que perdurarán milenios.",
+                topics: [
+                    {
+                        title: "Ingeniería hidráulica egipcia y romana",
+                        content: "Los egipcios desarrollan sistemas sofisticados de irrigación, norias y el Shadoof para elevar agua. Los romanos perfeccionan los acueductos, algunos de 50 km de longitud con pendientes calculadas al milímetro. Las cloacas maximas drenan Roma desde el siglo VI a.C.",
+                        points: ["Acueductos romanos", "Cloacas y saneamiento", "Presas y embalses", "Molinos hidráulicos"]
+                    },
+                    {
+                        title: "Arquitectura monumental",
+                        content: "Las pirámides de Egipto demuestran conocimientos avanzados de geometría, logística y organización del trabajo. Los griegos perfeccionan el orden arquitectónico y la construcción con mármol. Los romanos inventan el hormigón (opus caementicium) y las bóvedas, permitiendo el Coliseo y los Panteones.",
+                        points: ["Técnicas de construcción egipcias", "Órdenes arquitectónicos griegos", "Hormigón romano", "Arcos, bóvedas y cúpulas"]
+                    },
+                    {
+                        title: "Mecanismos antiguos",
+                        content: "El Mecanismo de Anticitera (100 a.C.), una computadora astronómica de engranajes, demuestra la sofisticación técnica griega. Herón de Alejandría inventa la eolípila (primera turbina de vapor), puertas automáticas y teatros con efectos especiales mecanizados.",
+                        points: ["Mecanismo de Anticitera", "Máquinas de Herón", "Engranajes y diferenciales", "Automatismos teatrales"]
+                    },
+                    {
+                        title: "Navegación y cartografía",
+                        content: "Los fenicios navegan por el Mediterráneo y el Atlántico. Eratóstenes calcula la circunferencia terrestre. Ptolomeo compila el Almagesto y la Geografía. La brújula china llega a Europa. Los romanos construyen barcos de 1000 toneladas para el comercio de grano.",
+                        points: ["Navegación astronómica", "Cartografía ptolomaica", "Construcción naval", "Puertos y faros (Alejandría)"]
+                    }
+                ]
+            },
+            {
+                number: "3",
+                title: "Edad Media y Renacimiento",
+                date: "500 - 1700 d.C.",
+                description: "Innovaciones cruciales como la brújula, la pólvora, el papel y la imprenta transforman el mundo. Los molinos de viento y agua mecanizan la producción europea.",
+                topics: [
+                    {
+                        title: "Las tres grandes invenciones chinas",
+                        content: "China desarrolla la pólvora (siglo IX), la brújula (XI) y el papel (II a.C., perfeccionado por Cai Lun). La imprenta de tipos móviles de Bi Sheng (1040) precede a Gutenberg en 400 años. Estas tecnologías llegan a Europa por la Ruta de la Seda y revolucionan guerra, navegación y comunicación.",
+                        points: ["Pólvora: de fuegos artificiales a armas", "Brújula magnética", "Papel y fabricación", "Imprenta de tipos móviles"]
+                    },
+                    {
+                        title: "Mecanización medieval: molinos y relojes",
+                        content: "Europa desarrolla molinos de agua para moler grano, aserrar madera, martillar hierro y hilar lana. Los molinos de viento se expanden desde Persia hacia Europa. Los relojes mecánicos (siglo XIV) introducen la medición precisa del tiempo y los engranajes complejos.",
+                        points: ["Molinos de agua multifuncionales", "Molinos de viento europeos", "Relojes mecánicos de peso", "Gremios de ingeniería"]
+                    },
+                    {
+                        title: "Navegación de altura y carabelas",
+                        content: "La brújula, la carabela portuguesa (velas latinas y redondas), el astrolabio y la carta de marear permiten la navegación oceánica. El descubrimiento de América (1492) es un logro tecnológico tanto como político. Los intercambios columbinos transfieren cultivos y tecnologías entre continentes.",
+                        points: ["Carabela: diseño revolucionario", "Astrolabio y cuadrante", "Cartografía portulana", "Tecnología naval del siglo XV"]
+                    },
+                    {
+                        title: "La imprenta de Gutenberg",
+                        content: "Hacia 1440, Gutenberg combina prensas de vino, tipos móviles de metal (aleación plomo-estaño-antimonio) y tinta oleosa. La Biblia de 42 líneas (1455) inicia la era de la comunicación de masas. La imprenta acelera la Reforma, el Renacimiento científico y la alfabetización.",
+                        points: ["Tipos móviles metálicos", "Prensa de tornillo", "Tinta oleosa", "Impacto social de la imprenta"]
+                    }
+                ]
+            },
+            {
+                number: "4",
+                title: "Primera Revolución Industrial",
+                date: "1760 - 1840 d.C.",
+                description: "La máquina de vapor, la mecanización textil y la fabricación en serie transforman la economía agraria en industrial. Nace la fábrica moderna.",
+                topics: [
+                    {
+                        title: "La máquina de vapor de Watt",
+                        content: "Newcomen inventa la primera máquina de vapor atmosférica (1712) para bombear agua de minas. Watt mejora radicalmente el diseño (1769) con el condensador separado, el movimiento rotativo y el regulador centrífugo. La máquina de vapor se aplica a fábricas, barcos y ferrocarriles.",
+                        points: ["Máquina de Newcomen", "Mejoras de James Watt", "Movimiento rotativo", "Aplicaciones industriales"]
+                    },
+                    {
+                        title: "Mecanización textil",
+                        content: "La hiladora Jenny (Hargreaves, 1764), el water frame (Arkwright, 1769) y la self-acting mule (Crompton, 1779) multiplican la productividad del hilado. La power loom (Cartwright, 1785) mecaniza el tejido. Las primeras fábricas concentran maquinaria y obreros, cambiando el modo de producción.",
+                        points: ["Spinning Jenny", "Water frame y fábricas", "Power loom", "Sistema fabril"]
+                    },
+                    {
+                        title: "Hierro, carbón y acero",
+                        content: "Darby funde hierro con coque de carbón (1709), liberando la metalurgia de la dependencia del carbón vegetal. Cort desarrolla el pudelado para hierro forjado. Bessemer (1856) y Siemens-Martin permiten producir acero barato masivamente. Puentes, barcos y rascacielos de acero transforman la infraestructura.",
+                        points: ["Alto horno de coque", "Pudelado de Cort", "Proceso Bessemer", "Estructuras de hierro (Crystal Palace)"]
+                    },
+                    {
+                        title: "Ferrocarril y revolución del transporte",
+                        content: "Stephenson construye la locomotora Rocket (1829) y la línea Liverpool-Manchester (1830). Los ferrocarriles reducen drásticamente costos y tiempos de transporte, creando mercados nacionales. La telegrafía eléctrica (Morse, 1837) permite la comunicación instantánea a distancia.",
+                        points: ["Locomotoras de vapor", "Construcción de vías", "Telegrafía eléctrica", "Sincronización horaria"]
+                    }
+                ]
+            },
+            {
+                number: "5",
+                title: "Segunda Revolución Industrial",
+                date: "1870 - 1914 d.C.",
+                description: "Electricidad, química sintética, motor de explosión y producción en cadena. La ciencia se aplica sistemáticamente a la industria.",
+                topics: [
+                    {
+                        title: "Electricidad: generación y distribución",
+                        content: "Gramme inventa la dinamo (1871). Edison desarrolla la lámpara incandescente y el sistema de distribución DC (1882). Tesla y Westinghouse imponen la corriente alterna (AC), permitiendo transporte eficiente a larga distancia. Las ciudades se electrifican; la industria se motoriza.",
+                        points: ["Dinamo de Gramme", "Guerra de las corrientes (AC vs DC)", "Turbinas hidroeléctricas", "Electrificación urbana"]
+                    },
+                    {
+                        title: "Motor de explosión y automóvil",
+                        content: "Otto inventa el motor de cuatro tiempos (1876). Daimler y Benz adaptan el motor de gasolina a vehículos (1885-86). Ford introduce la cadena de montaje móvil (1913), reduciendo el tiempo de fabricación de un Model T de 12 horas a 93 minutos. El automóvil democratiza el transporte individual.",
+                        points: ["Motor de cuatro tiempos", "Primeros automóviles", "Cadena de montaje Ford", "Impacto socioeconómico"]
+                    },
+                    {
+                        title: "Química sintética y materiales nuevos",
+                        content: "Perkin sintetiza la mauveína, primer tinte artificial (1856). Haber-Bosch sintetiza amoníaco para fertilizantes (1913), multiplicando la producción agrícola. Baekeland inventa la baquelita (1907), primer plástico sintético. La química orgánica crea medicinas, explosivos y materiales nuevos.",
+                        points: ["Tintes sintéticos", "Proceso Haber-Bosch", "Plásticos y baquelita", "Farmacéutica sintética"]
+                    },
+                    {
+                        title: "Teléfono, radio y comunicaciones",
+                        content: "Bell patenta el teléfono (1876). Marconi transmite señales de radio a través del Atlántico (1901). El cinematógrafo (Lumière, 1895) y el fonógrafo (Edison) crean nuevas industrias del entretenimiento. La comunicación de masas nace.",
+                        points: ["Teléfono de Bell", "Radio de Marconi", "Cinematógrafo Lumière", "Industrias culturales"]
+                    }
+                ]
+            },
+            {
+                number: "6",
+                title: "Era Digital",
+                date: "1945 - 2000 d.C.",
+                description: "El transistor, el microprocesador y la computación personal revolucionan el procesamiento de información. Internet conecta globalmente el conocimiento.",
+                topics: [
+                    {
+                        title: "Del transistor al microprocesador",
+                        content: "Bardeen, Brattain y Shockley inventan el transistor (1947), reemplazando bulbos voluminosos y poco confiables. Kilby y Noyce desarrollan el circuito integrado (1958). Intel lanza el microprocesador 4004 (1971), poniendo toda una CPU en un solo chip. La Ley de Moore predice la duplicación de transistores cada dos años.",
+                        points: ["Invención del transistor", "Circuito integrado", "Microprocesador Intel 4004", "Ley de Moore"]
+                    },
+                    {
+                        title: "Computación personal y software",
+                        content: "Altair 8800 (1975) inicia la era micro. Apple II (1977) y IBM PC (1981) popularizan la computación personal. Microsoft DOS y Windows dominan el software. Jobs y Wozniak, Gates y Allen, crean imperios tecnológicos. La interfaz gráfica (Xerox, Apple) hace accesibles las computadoras.",
+                        points: ["Altair y computación personal", "Apple vs IBM", "Microsoft y el software", "Interfaz gráfica de usuario"]
+                    },
+                    {
+                        title: "Internet y la red de redes",
+                        content: "ARPANET (1969) conecta universidades estadounidenses. TCP/IP (1983) estandariza la comunicación. Tim Berners-Lee inventa la World Wide Web (1989) en el CERN. Mosaic (1993) populariza la navegación web. Amazon (1994) y Google (1998) transforman comercio y búsqueda de información.",
+                        points: ["Orígenes de ARPANET", "Protocolo TCP/IP", "World Wide Web", "Navegadores y motores de búsqueda"]
+                    },
+                    {
+                        title: "Telefonía móvil y globalización",
+                        content: "Motorola DynaTAC (1983) es el primer teléfono celular comercial. GSM (1991) estandariza la telefonía digital europea. SMS, MMS y los primeros datos móviles aparecen. Los satélites de comunicación (Intelsat, 1965) permiten transmisiones globales en tiempo real.",
+                        points: ["Primeros teléfonos móviles", "Estándar GSM", "Satélites de comunicación", "Fibra óptica transoceánica"]
+                    }
+                ]
+            },
+            {
+                number: "7",
+                title: "Era de la Inteligencia",
+                date: "2000 - Presente",
+                description: "La inteligencia artificial, la biotecnología, la energía renovable y las tecnologías exponenciales redefinen lo humano. La convergencia NBIC (Nano-Bio-Info-Cogno) promete transformaciones radicales.",
+                topics: [
+                    {
+                        title: "Inteligencia artificial y machine learning",
+                        content: "Deep Blue vence a Kasparov (1997). Watson gana Jeopardy! (2011). AlphaGo derrota a Lee Sedol (2016). Los deep learning (redes neuronales profundas) revolucionan visión por computadora, NLP y conducción autónoma. GPT y LLMs generan lenguaje humano. La IA se integra en todos los sectores productivos.",
+                        points: ["Deep learning y redes neuronales", "Procesamiento del lenguaje natural", "Visión por computadora", "Conducción autónoma"]
+                    },
+                    {
+                        title: "Smartphones y computación ubicua",
+                        content: "El iPhone (2007) redefine el teléfono como computadora de bolsillo con pantalla táctil. Android democratiza los smartphones. Las apps transforman industrias enteras (Uber, Airbnb). La computación en la nube (AWS, 2006) permite escalar servicios globalmente. El IoT conecta billones de dispositivos.",
+                        points: ["Revolución del iPhone", "Ecosistemas de apps", "Computación en la nube", "Internet de las cosas"]
+                    },
+                    {
+                        title: "Energías renovables y almacenamiento",
+                        content: "El costo de paneles solares cae un 99% desde 1977. Las turbinas eólicas escalan a gigantes offshore. Las baterías de ion-litio (commercializadas por Sony, 1991) permiten vehículos eléctricos viables (Tesla, 2008) y almacenamiento grid-scale. La transición energética acelera.",
+                        points: ["Fotovoltaica de silicio", "Eólica offshore", "Baterías de ion-litio", "Vehículos eléctricos"]
+                    },
+                    {
+                        title: "Biotecnología y edición genética",
+                        content: "El Proyecto Genoma Humano se completa (2003). CRISPR-Cas9 (2012) permite editar genes con precisión y bajo costo. La síntesis de genomas y la biología sintética crean organismos artificiales. La medicina personalizada y la terapia génica tratan enfermedades antes incurables.",
+                        points: ["Secuenciación masiva", "CRISPR-Cas9", "Biología sintética", "Terapia génica"]
+                    }
+                ]
+            }
+        ];
+
+        // Variables de estado
+        let currentPeriod = 0;
+        let currentView = 'overview';
+
+        // Generar estrellas estáticas
+        function createStars() {
+            const starsContainer = document.getElementById('stars');
+            const starCount = 30;
+            
+            for (let i = 0; i < starCount; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.opacity = Math.random() * 0.5 + 0.3;
+                starsContainer.appendChild(star);
+            }
+        }
+
+        // Mostrar vista general del periodo
+        function showOverview() {
+            document.getElementById('topicsOverview').classList.remove('hidden');
+            document.getElementById('topicDetailView').classList.remove('active');
+            currentView = 'overview';
+        }
+
+        // Mostrar detalle de un tema específico
+        function showTopicDetail(topicIndex) {
+            const topic = periodsData[currentPeriod].topics[topicIndex];
+            
+            const detailContent = document.getElementById('topicDetailContent');
+            detailContent.innerHTML = `
+                <h4>${topic.title}</h4>
+                <p>${topic.content}</p>
+                <ul>
+                    ${topic.points.map(point => `<li>${point}</li>`).join('')}
+                </ul>
+            `;
+            
+            document.getElementById('topicsOverview').classList.add('hidden');
+            document.getElementById('topicDetailView').classList.add('active');
+            currentView = 'topic';
+        }
+
+        // Actualizar contenido del periodo
+        function updatePeriod(index) {
+            currentPeriod = index;
+            const data = periodsData[index];
+            
+            document.getElementById('periodNumber').textContent = data.number;
+            document.getElementById('periodTitle').textContent = data.title;
+            document.getElementById('periodDate').textContent = data.date;
+            document.getElementById('periodDescription').textContent = data.description;
+            
+            const topicsGrid = document.getElementById('topicsGrid');
+            topicsGrid.innerHTML = '';
+            data.topics.forEach((topic, i) => {
+                const topicCard = document.createElement('div');
+                topicCard.className = 'topic-card';
+                topicCard.textContent = topic.title;
+                topicCard.addEventListener('click', () => showTopicDetail(i));
+                topicsGrid.appendChild(topicCard);
+            });
+            
+            document.querySelectorAll('.timeline-item').forEach((item, i) => {
+                if (i === index) {
+                    item.classList.add('active');
+                } else {
+                    item.classList.remove('active');
+                }
+            });
+            
+            showOverview();
+        }
+
+        // Inicializar interacciones del timeline
+        function initTimeline() {
+            const timelineItems = document.querySelectorAll('.timeline-item');
+            
+            timelineItems.forEach((item, index) => {
+                item.addEventListener('click', () => {
+                    updatePeriod(index);
+                });
+            });
+            
+            document.getElementById('backButton').addEventListener('click', showOverview);
+        }
+
+        // Inicializar al cargar
+        window.addEventListener('load', () => {
+            createStars();
+            initTimeline();
+            updatePeriod(0);
+        });
+    </script>
+  </body>
+</html>

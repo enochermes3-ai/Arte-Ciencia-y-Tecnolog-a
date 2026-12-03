@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta http-equiv="content-type" content="text/html; charset=UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ACT - Pinturas Más Famosas</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&amp;family=Inter:wght@300;400;500;600&amp;display=swap"
+
+      rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-dark: #0a0f1a;
+            --bg-card: rgba(15, 23, 42, 0.6);
+            --accent: #60a5fa;
+            --accent-glow: rgba(96, 165, 250, 0.3);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --border: rgba(96, 165, 250, 0.2);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        .bg-static {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: radial-gradient(ellipse at bottom, #0f172a 0%, #020617 100%);
+        }
+
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .star {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: rgba(96, 165, 250, 0.6);
+            border-radius: 50%;
+            box-shadow: 0 0 4px rgba(96, 165, 250, 0.8);
+        }
+
+        nav {
+            position: relative;
+            width: 100%;
+            padding: 1.5rem 5%;
+            background: rgba(10, 15, 26, 0.9);
+            border-bottom: 1px solid var(--border);
+            z-index: 100;
+        }
+
+        .nav-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--accent);
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--accent);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: gap 0.3s;
+        }
+
+        .back-link:hover {
+            gap: 0.75rem;
+        }
+
+        .back-link::before {
+            content: "←";
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        .hero {
+            padding: 3rem 0 2rem;
+            text-align: center;
+        }
+
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(3rem, 8vw, 5rem);
+            font-weight: 700;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, #f8fafc 0%, #60a5fa 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .paintings-section {
+            margin-bottom: 3rem;
+            position: relative;
+        }
+
+        .section-label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-align: center;
+        }
+
+        .paintings-scroll {
+            display: flex;
+            gap: 1rem;
+            overflow-x: auto;
+            padding: 1rem 2rem 2rem;
+            scrollbar-width: thin;
+            scrollbar-color: var(--accent) var(--bg-card);
+            background: rgba(10, 15, 26, 0.5);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .paintings-scroll::-webkit-scrollbar {
+            height: 8px;
+        }
+
+        .paintings-scroll::-webkit-scrollbar-track {
+            background: var(--bg-card);
+            border-radius: 4px;
+        }
+
+        .paintings-scroll::-webkit-scrollbar-thumb {
+            background: var(--accent);
+            border-radius: 4px;
+        }
+
+        .painting-item {
+            flex: 0 0 auto;
+            width: 140px;
+            padding: 0.75rem;
+            background: var(--bg-card);
+            border: 2px solid transparent;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+
+        .painting-item:hover, .painting-item.active {
+            border-color: var(--accent);
+            background: rgba(96, 165, 250, 0.15);
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(96, 165, 250, 0.2);
+        }
+
+        .painting-thumb {
+            width: 100%;
+            height: 90px;
+            object-fit: cover;
+            border-radius: 10px;
+            margin-bottom: 0.75rem;
+            border: 1px solid var(--border);
+        }
+
+        .painting-item h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 0.8rem;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+            line-height: 1.2;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .painting-item p {
+            font-size: 0.65rem;
+            color: var(--accent);
+            font-weight: 500;
+        }
+
+        .main-layout {
+            display: grid;
+            grid-template-columns: 1fr 320px;
+            gap: 2rem;
+            margin-bottom: 4rem;
+        }
+
+        .content-box {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 3rem;
+            min-height: 700px;
+        }
+
+        .content-header {
+            margin-bottom: 2rem;
+        }
+
+        .content-title h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.2rem;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+            line-height: 1.2;
+        }
+
+        .content-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .meta-item {
+            background: rgba(96, 165, 250, 0.1);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+        }
+
+        .meta-label {
+            color: var(--text-secondary);
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .meta-value {
+            color: var(--accent);
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .content-image {
+            width: 100%;
+            max-height: 350px;
+            object-fit: contain;
+            border-radius: 16px;
+            margin-bottom: 2rem;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--border);
+        }
+
+        .content-text {
+            color: var(--text-secondary);
+            line-height: 1.9;
+            font-size: 1rem;
+        }
+
+        .content-text p {
+            margin-bottom: 1.5rem;
+            text-align: justify;
+        }
+
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .sidebar-logo {
+            text-align: center;
+            padding: 1rem;
+        }
+
+        .sidebar-logo .logo-box {
+            width: 80px;
+            height: 80px;
+            background: var(--accent);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto;
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--bg-dark);
+            position: relative;
+        }
+
+        .sidebar-logo .logo-box::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 15px;
+            background: rgba(96, 165, 250, 0.6);
+            border-radius: 0 0 10px 10px;
+            clip-path: polygon(0 0, 100% 0, 85% 100%, 15% 100%);
+        }
+
+        .sidebar-logo p {
+            margin-top: 1.5rem;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        .sidebar-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .sidebar-card:hover {
+            border-color: var(--accent);
+            background: rgba(96, 165, 250, 0.1);
+            transform: translateY(-3px);
+        }
+
+        .sidebar-card .card-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(96, 165, 250, 0.1);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            margin-bottom: 1rem;
+        }
+
+        .sidebar-card h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.1rem;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .sidebar-card p {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        footer {
+            background: rgba(2, 6, 23, 0.8);
+            border-top: 1px solid var(--border);
+            padding: 3rem 0;
+            margin-top: 4rem;
+        }
+
+        .footer-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .footer-brand {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .footer-logo {
+            width: 40px;
+            height: 40px;
+            background: var(--accent);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: var(--bg-dark);
+        }
+
+        .footer-brand div h4 {
+            font-size: 1rem;
+            margin-bottom: 0.25rem;
+            color: var(--text-primary);
+        }
+
+        .footer-brand div p {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .footer-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.3s;
+        }
+
+        .footer-links a:hover {
+            color: var(--accent);
+        }
+
+        .copyright {
+            text-align: center;
+            padding-top: 2rem;
+            margin-top: 2rem;
+            border-top: 1px solid var(--border);
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        @media (max-width: 968px) {
+            .main-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                flex-direction: row;
+                overflow-x: auto;
+                align-items: flex-start;
+            }
+
+            .sidebar-logo {
+                display: none;
+            }
+
+            .sidebar-card {
+                min-width: 250px;
+            }
+
+            .content-box {
+                min-height: auto;
+            }
+
+            .paintings-scroll {
+                padding: 1rem;
+            }
+
+            .painting-item {
+                width: 130px;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .nav-links {
+                display: none;
+            }
+
+            .content-box {
+                padding: 2rem 1.5rem;
+            }
+
+            .footer-content {
+                flex-direction: column;
+                gap: 2rem;
+                text-align: center;
+            }
+
+            .content-title h2 {
+                font-size: 1.6rem;
+            }
+        }
+    </style>
+  </head>
+  <body>
+    <div class="bg-static"></div>
+    <div class="stars" id="stars"></div>
+    <nav>
+      <div class="nav-content"> <a href="#" class="logo">ACT</a>
+        <ul class="nav-links">
+          <li><a href="#" class="back-link">Volver a Arte</a></li>
+          <li><a href="#">Inicio</a></li>
+          <li><a href="#">Ciencia</a></li>
+          <li><a href="#">Tecnología</a></li>
+        </ul>
+      </div>
+    </nav>
+    <section class="hero">
+      <h1>Pinturas Más Famosas</h1>
+      <p class="subtitle">Un recorrido cronológico por las 50 obras maestras que
+        definieron la historia del arte, desde las cuevas prehistóricas hasta el
+        siglo XX.</p>
+    </section>
+    <section class="paintings-section">
+      <p class="section-label">Selecciona una obra maestra</p>
+      <div class="paintings-scroll" id="paintingsScroll"></div>
+    </section>
+    <section class="main-layout container">
+      <div class="content-box" id="contentBox">
+        <div class="content-header">
+          <div class="content-title">
+            <h2 id="paintingTitle">Cargando...</h2>
+            <div class="content-meta" id="paintingMeta"></div>
+          </div>
+        </div>
+        <img id="paintingImage" src="" alt="" class="content-image">
+        <div class="content-text" id="paintingDescription"></div>
+      </div>
+      <aside class="sidebar">
+        <div class="sidebar-logo">
+          <div class="logo-box">A</div>
+          <p>Arte • Ciencia • Tecnología</p>
+        </div>
+        <div class="sidebar-card">
+          <div class="card-icon">🎨</div>
+          <h3>Fundamentos de Pintura</h3>
+          <p>Aprende sobre color, composición, perspectiva y las técnicas que
+            usaron los grandes maestros.</p>
+        </div>
+        <div class="sidebar-card">
+          <div class="card-icon">👨‍🎨</div>
+          <h3>Pintores más Famosos</h3>
+          <p>Conoce las vidas y obras de los grandes maestros: Leonardo, Van
+            Gogh, Picasso, Frida Kahlo y más.</p>
+        </div>
+        <div class="sidebar-card">
+          <div class="card-icon">🎭</div>
+          <h3>Estilos de Pintura</h3>
+          <p>Explora los movimientos artísticos que definieron épocas:
+            Renacimiento, Barroco, Impresionismo, Cubismo.</p>
+        </div>
+        <div class="sidebar-logo">
+          <div class="logo-box">A</div>
+          <p>Explora el conocimiento</p>
+        </div>
+      </aside>
+    </section>
+    <footer>
+      <div class="footer-content">
+        <div class="footer-brand">
+          <div class="footer-logo">A</div>
+          <div>
+            <h4>ACT Revista Digital</h4>
+            <p>Arte • Ciencia • Tecnología</p>
+          </div>
+        </div>
+        <div class="footer-links"> <a href="#">Sección: Pintura</a> <a href="#">Explora
+            el conocimiento</a> </div>
+      </div>
+      <div class="copyright"> © 2026 ACT Revista Digital. Todos los derechos
+        reservados. </div>
+    </footer>
+    <script>
+        const paintingsData = [
+            {
+                id: 1,
+                title: "Caballos de Chauvet",
+                year: "c. 32,000 a.C.",
+                style: "Arte Rupestre Paleolítico",
+                author: "Desconocido (Pueblo Auriñaciense)",
+                location: "Cueva de Chauvet-Pont d'Arc, Francia",
+                image: "1Cabballos de Cauvet.jpg",
+                description: "Estas pinturas rupestres son algunas de las más antiguas conocidas, datadas entre 32,000 y 30,000 años atrás. Descubiertas en 1994 en la Cueva de Chauvet en el sur de Francia, muestran caballos, rinocerontes, leones y otros animales con una técnica sorprendentemente sofisticada. Los artistas utilizaron carbón y ocre para crear sombreados tridimensionales, demostrando un dominio del realismo que no se volvería a ver hasta miles de años después. La cueva está cerrada al público para su preservación, pero su réplica está disponible en el museo local."
+            },
+            {
+                id: 2,
+                title: "Bisontes de Altamira",
+                year: "c. 14,000 a.C.",
+                style: "Arte Rupestre del Magdaleniense",
+                author: "Desconocido",
+                location: "Cueva de Altamira, Cantabria, España",
+                image: "2bisontes de altamira.jpg",
+                description: "El 'Sistino de la Prehistoria', este techo policromo muestra bisontes pintados con ocre rojo y negro sobre las protuberancias naturales de la roca para crear efecto tridimensional. Descubierta en 1879 por Marcelino Sanz de Sautuola y su hija María, estas pinturas del Paleolítico Superior revolucionaron la comprensión del arte prehistórico. Los bisontes muestran una anatomía precisa y dinamismo que evidencia la observación directa de estos animales por parte de los cazadores recolectores. Actualmente se encuentra en la Cueva de Altamira, Cantabria, España."
+            },
+            {
+                id: 3,
+                title: "Bisontes de Lascaux",
+                year: "c. 17,000 a.C.",
+                style: "Arte Rupestre del Magdaleniense",
+                author: "Desconocido",
+                location: "Cueva de Lascaux, Dordoña, Francia",
+                image: "3Bisontes de lascaux.jpg",
+                description: "Conocida como la 'Capilla Sixtina de la Prehistoria', la cueva de Lascaux contiene más de 2,000 figuras. El Gran Toro es una de las imágenes más impresionantes, con 5.5 metros de longitud. Descubierta en 1940 por cuatro adolescentes, muestra una técnica avanzada usando pigmentos minerales mezclados con grasa animal. Las pinturas incluyen caballos, ciervos, aurochs y figuras geométricas misteriosas que podrían representar constelaciones o tener significado ritual. Se encuentra en la Cueva de Lascaux, Dordoña, Francia."
+            },
+            {
+                id: 4,
+                title: "Pinturas de la Tumba de Nebamun",
+                year: "c. 1350 a.C.",
+                style: "Arte Egipcio del Imperio Nuevo",
+                author: "Desconocido (Artista de la XVIII Dinastía)",
+                location: "Museo Británico, Londres",
+                image: "4Pinturas de la tumba de nebaum.jpg",
+                description: "Estos fragmentos de frescos provienen de la tumba del escriba Nebamun en Tebas. Muestran escenas de caza en los pantanos, banquetes y ofrendas a los dioses. El estilo egipcio característico presenta figuras en perfil con ojos frontales, jerarquía de escala (tamaño según importancia) y colores planos vibrantes. La técnica de pintura al fresco sobre yeso permite una conservación notable de los pigmentos minerales, revelando la vida cotidiana y religiosa del antiguo Egipto. Actualmente en el Museo Británico, Londres."
+            },
+            {
+                id: 5,
+                title: "Fresco del Salto del Toro",
+                year: "c. 1450 a.C.",
+                style: "Arte Minoico",
+                author: "Desconocido",
+                location: "Palacio de Knossos, Creta, Grecia",
+                image: "5Pinturas de la tumba de nebaum.jpg",
+                description: "Este fresco del Palacio de Knossos representa el ritual del salto del toro, una práctica religiosa o deportiva minoica. Muestra a una mujer sujetando los cuernos del toro mientras un hombre salta sobre su espalda. El estilo minoico se distingue por su naturalismo fluido, colores vibrantes y movimiento dinámico, contrastando con el rigor geométrico del arte egipcio contemporáneo. La figura femenina con piel blanca y el hombre con piel roja sigue convenciones artísticas de la época. Ubicado en el Palacio de Knossos, Creta, Grecia."
+            },
+            {
+                id: 6,
+                title: "Vaso de Aquiles y Ayax",
+                year: "c. 540 a.C.",
+                style: "Cerámica de Figuras Negras Griega",
+                author: "Exequias",
+                location: "Museo Vaticano, Roma",
+                image: "6vaso de aquiles y ajax.jpg",
+                description: "Este ánfora ática muestra a los héroes Aquiles y Ayax jugando a los dados durante un descanso en la Guerra de Troya. Exequias, uno de los más grandes ceramistas griegos, utiliza la técnica de figuras negras sobre fondo rojo anaranjado. La escena captura un momento de intimidad entre guerreros, con sus nombres inscritos sobre sus cabezas. Los detalles incisos revelan la armadura y expresiones, demostrando la sofisticación narrativa del arte griego arcaico. Se encuentra en el Museo Vaticano, Roma."
+            },
+            {
+                id: 7,
+                title: "Mosaico de la Virgen y el Niño",
+                year: "c. 900 d.C.",
+                style: "Arte Bizantino",
+                author: "Desconocido",
+                location: "Hagia Sophia, Estambul, Turquía",
+                image: "7mosaico de la virgen y el niño.jpg",
+                description: "Este mosaico bizantino en la Hagia Sophia muestra a la Virgen María con el Niño Jesús en el centro, flanqueada por el Emperador Constantino IX y la Emperatriz Zoe. El uso del fondo dorado representa la luz divina y el cielo celestial. La técnica de mosaico con teselas de vidrio y oro crea un brillo etéreo que cambia según la luz. El estilo bizantino se caracteriza por figuras hieráticas, expresiones solemnes y simbolismo religioso, influyendo en el arte medieval europeo durante siglos. Ubicado en la Hagia Sophia, Estambul, Turquía."
+            },
+            {
+                id: 8,
+                title: "Lamentación sobre Cristo Muerto",
+                year: "1305",
+                style: "Proto-Renacimiento",
+                author: "Giotto di Bondone",
+                location: "Capilla Scrovegni, Padua, Italia",
+                image: "8Giotto-Lamentación-sobre-Cristo-muerto-hacia-1305-e1531232511723.jpg",
+                description: "Giotto revolucionó la pintura occidental al introducir el naturalismo y la emoción humana. Esta escena del ciclo de la Capilla Scrovegni muestra el momento del luto sobre el cuerpo de Cristo. Por primera vez en la historia del arte, las figuras tienen peso tridimensional, expresiones genuinas de dolor y se ubican en un espacio pictórico coherente. El uso del color azul ultramar y la composición dramática marcan el inicio del Renacimiento italiano, alejándose del estilo plano y simbólico bizantino. Se encuentra en la Capilla Scrovegni, Padua, Italia."
+            },
+            {
+                id: 9,
+                title: "Retrato de los Arnolfini",
+                year: "1434",
+                style: "Renacimiento Flamenco",
+                author: "Jan van Eyck",
+                location: "National Gallery, Londres",
+                image: "9matrimonio de arnolfini.jpg",
+                description: "Esta obra maestra del Renacimiento nórdico muestra a Giovanni Arnolfini y su esposa en su hogar brugense. Van Eyck demuestra una precisión fotográfica en los detalles: desde el reflejo en el espejo convexo hasta las texturas de la tela y el pelaje. El espejo de fondo, firmado por el artista como testigo, contiene miniaturas de la escena desde atrás. La pintura simboliza el matrimonio, la fertilidad y la riqueza mercantil de la burguesía flamenca, utilizando la novedosa técnica del óleo sobre tabla. En la National Gallery, Londres."
+            },
+            {
+                id: 10,
+                title: "El Nacimiento de Venus",
+                year: "1485",
+                style: "Renacimiento Italiano",
+                author: "Sandro Botticelli",
+                location: "Galería Uffizi, Florencia",
+                image: "10el nacimiento de venus.jpg",
+                description: "Botticelli representa el nacimiento de la diosa del amor desde las aguas del mar, flotando sobre una concha hacia la orilla. Zephyr sopla viento desde la izquierda mientras una Horas la espera con un manto. La figura de Venus sigue el canon de belleza neoplatónica: cuello alargado, hombros caídos y expresión serena. Aunque pintada al temple sobre lienzo, la obra muestra la influencia del arte clásico y la mitología pagana en el Renacimiento florentino, encargada por la familia Médici. Galería Uffizi, Florencia."
+            },
+            {
+                id: 11,
+                title: "La Última Cena",
+                year: "1498",
+                style: "Renacimiento Alto",
+                author: "Leonardo da Vinci",
+                location: "Convento de Santa Maria delle Grazie, Milán",
+                image: "11la ultima cena.jpg",
+                description: "Leonardo revolucionó el tratamiento de este tema religioso al capturar el momento exacto en que Jesús anuncia que será traicionado. La composición utiliza la perspectiva lineal con Jesús en el centro como punto focal. Cada apóstol reacciona de manera individual y psicológicamente coherente. Leonardo experimentó con técnica de temple y óleo sobre yeso, lo que desafortunadamente causó deterioro prematuro. El mural es un hito del Renacimiento por su tratamiento psicológico y matemático del espacio. Convento de Santa Maria delle Grazie, Milán."
+            },
+            {
+                id: 12,
+                title: "La Creación de Adán",
+                year: "1512",
+                style: "Renacimiento Alto",
+                author: "Michelangelo Buonarroti",
+                location: "Capilla Sixtina, Vaticano",
+                image: "12el nacimiento de adán.jpg",
+                description: "Parte del ciclo del techo de la Capilla Sixtina, este fresco muestra el momento bíblico en que Dios da vida a Adán. La composición diagonal de las figuras crea tensión dramática, con los dedos casi tocándose en el centro. La representación de Dios envuelto en un manto rojo rodeado de figuras ha sido interpretada como el cerebro humano o el útero. Michelangelo demuestra su dominio de la anatomía y la composición dinámica, creando una de las imágenes más reproducidas de la historia del arte. Capilla Sixtina, Vaticano."
+            },
+            {
+                id: 13,
+                title: "La Mona Lisa",
+                year: "1503-1519",
+                style: "Renacimiento Alto",
+                author: "Leonardo da Vinci",
+                location: "Museo del Louvre, París",
+                image: "13 la mona lisa.jpg",
+                description: "El retrato de Lisa Gherardini, esposa de Francesco del Giocondo, es la pintura más famosa del mundo. Leonardo utilizó la técnica del sfumato (degradados suaves sin líneas duras) para crear la enigmática sonrisa y la mirada que parece seguir al espectador. El paisaje de fondo con puentes y rocas irregulares refleja la teoría leonardesca de la naturaleza viva. Robada en 1911 por un trabajador italiano, su recuperación la convirtió en icono cultural universal y símbolo del Renacimiento. Museo del Louvre, París."
+            },
+            {
+                id: 14,
+                title: "La Escuela de Atenas",
+                year: "1509-1511",
+                style: "Renacimiento Alto",
+                author: "Rafael Sanzio",
+                location: "Palacios Vaticanos, Roma",
+                image: "14la escuela de atenas.jpg",
+                description: "Este fresco en las Stanze Vaticane representa la congregación de los grandes filósofos griegos en una arquitectura idealizada inspirada en Bramante. Platón (con rasgos de Leonardo) señala hacia arriba mientras Aristóteles gesticula hacia la tierra. Rafael incluye autorretratos y retratos de sus contemporáneos como Miguel Ángel (como Heráclito). La obra simboliza la síntesis del conocimiento clásico y cristiano, siendo una de las representaciones más perfectas de la armonía renacentista. Palacios Vaticanos, Roma."
+            },
+            {
+                id: 15,
+                title: "El Jardín de las Delicias",
+                year: "1500-1505",
+                style: "Renacimiento Nórdico",
+                author: "El Bosco (Hieronymus Bosch)",
+                location: "Museo del Prado, Madrid",
+                image: "15El jardin de las deliciias.jpg",
+                description: "Tríptico que muestra la Creación en el panel izquierdo, el jardín terrenal con escenas de pecado en el centro, y el Infierno a la derecha. El Bosco crea un mundo surrealista lleno de criaturas híbridas, instrumentos musicales torturadores y simbolismo moral complejo. Adquirido por Felipe II para El Escorial, la obra desafía interpretación única, sugiriendo advertencias contra la lujuria y el pecado. Su imaginación visionaria anticipa el surrealismo siglos antes de su tiempo. Museo del Prado, Madrid."
+            },
+            {
+                id: 16,
+                title: "Venus de Urbino",
+                year: "1538",
+                style: "Manierismo",
+                author: "Tiziano Vecellio",
+                location: "Galería Uffizi, Florencia",
+                image: "16 venus de urbino.jpg",
+                description: "Tiziano revolucionó el desnudo femenino con esta Venus recostada en un lecho, mirando directamente al espectador con una sensualidad desafiante. A diferencia de la Venus pudorosa de Botticelli, esta figura es terrenal y consciente de su sexualidad. La paleta rica en rojos y blancos, y el tratamiento de la piel con pinceladas suaves, demuestran la maestría veneciana en el color. La obra influyó en la tradición del desnudo reclinado durante siglos, desde Velázquez hasta Manet. Galería Uffizi, Florencia."
+            },
+            {
+                id: 17,
+                title: "La Vocación de San Mateo",
+                year: "1600",
+                style: "Barroco",
+                author: "Caravaggio",
+                location: "Iglesia de San Luis de los Franceses, Roma",
+                image: "17 la vocasión de san mateo.jpg",
+                description: "Caravaggio introduce el tenebrismo y el realismo radical en la pintura religiosa. La escena muestra a Cristo llamando a Mateo (el contador sentado en la mesa) entre rufianes y prostitutas en una taberna romana. El rayo de luz que entra desde la derecha ilumina las manos de Cristo (reminiscentes de Adán en la Capilla Sixtina) y la sorpresa de Mateo. La naturalización de lo sagrado en ambientes cotidianos revolucionó el arte barroco y causó escándalo en su época. Iglesia de San Luis de los Franceses, Roma."
+            },
+            {
+                id: 18,
+                title: "Las Meninas",
+                year: "1656",
+                style: "Barroco Español",
+                author: "Diego Velázquez",
+                location: "Museo del Prado, Madrid",
+                image: "18 las meninas.jpg",
+                description: "Considerada una de las obras más importantes de la pintura occidental, Las Meninas muestra a la Infanta Margarita Teresa con sus damas de compañía, mientras Velázquez se pinta trabajando en un gran lienzo. En el espejo del fondo se reflejan los Reyes Católicos. La compleja relación entre el espectador, los personajes pintados y el espacio real crea un juego de miradas infinito. Velázquez demuestra su libertad creativa y estatus como pintor del rey mediante esta metapintura barroca. Museo del Prado, Madrid."
+            },
+            {
+                id: 19,
+                title: "La Ronda de Noche",
+                year: "1642",
+                style: "Barroco Holandés",
+                author: "Rembrandt van Rijn",
+                location: "Rijksmuseum, Ámsterdam",
+                image: "19 la ronda de noche.jpg",
+                description: "Originalmente titulada 'La compañía del capitán Frans Banning Cocq', muestra a una milicia civil en movimiento, saliendo de su cuartel. Rembrandt revolucionó el retrato colectivo al crear una escena narrativa dinámica en lugar de una fila de rostros estáticos. El uso dramático de la luz (claroscuro) guía la vista hacia el capitán y su teniente. Recortada en 1715 para moverla de lugar, la pintura muestra la democratización del arte en la República Holandesa. Rijksmuseum, Ámsterdam."
+            },
+            {
+                id: 20,
+                title: "La Joven de la Perla",
+                year: "1665",
+                style: "Barroco Holandés",
+                author: "Johannes Vermeer",
+                location: "Mauritshuis, La Haya",
+                image: "20 la joven de la perla.jpg",
+                description: "Conocida como la 'Mona Lisa del Norte', este 'tronie' (estudio de expresión) muestra a una joven con turbante oriental y un pendiente de perla que captura la luz. Vermeer utiliza su característica técnica de puntos de luz (puntillismo óptico) y el fondo oscuro para crear intimidad. La mirada de la modelo, girando hacia el espectador, sugiere un momento interrumpido. La perla, pintada con dos pinceladas de blanco y reflejo, demuestra la maestría de Vermeer en capturar la luz natural. Mauritshuis, La Haya."
+            },
+            {
+                id: 21,
+                title: "La Gran Ola de Kanagawa",
+                year: "1831",
+                style: "Ukiyo-e Japonés",
+                author: "Katsushika Hokusai",
+                location: "Museo Metropolitano de Arte, Nueva York",
+                image: "21 la gran ola de kanagawua.jpg",
+                description: "Parte de la serie 'Treinta y seis vistas del Monte Fuji', esta estampa de madera muestra una ola gigante a punto de tragarse a pescadores mientras el Monte Fuji permanece sereno al fondo. Hokusai combina perspectiva occidental con tradición japonesa, creando una imagen de poder natural que trasciende culturas. La ola, con sus garras de espuma, se convirtió en icono global del arte japonés e influyó en el Impresionismo y el Japonisme europeo del siglo XIX. Museo Metropolitano de Arte, Nueva York."
+            },
+            {
+                id: 22,
+                title: "La Libertad Guiando al Pueblo",
+                year: "1830",
+                style: "Romanticismo",
+                author: "Eugène Delacroix",
+                location: "Museo del Louvre, París",
+                image: "22 la libertad guiando al pueblo.jpg",
+                description: "Delacroix pintó esta obra para conmemorar las Revoluciones de 1830 en Francia. La alegoría de la Libertad, con el pecho desnudo y la bandera tricolor, lidera a una multitud de clases sociales sobre las barricadas. El romanticismo se manifiesta en el color vibrante, la composición dinámica y la carga emocional. La figura de Libertad se convirtió en símbolo de la República Francesa y de los movimientos revolucionarios mundiales. Museo del Louvre, París."
+            },
+            {
+                id: 23,
+                title: "Impresión, Sol Naciente",
+                year: "1872",
+                style: "Impresionismo",
+                author: "Claude Monet",
+                location: "Musée Marmottan Monet, París",
+                image: "23 impresión sol naciente.jpg",
+                description: "Esta pintura del puerto de Le Havre dio nombre al movimiento impresionista cuando el crítico Louis Leroy la utilizó para burlarse de la exposición de 1874. Monet captura la luz matutina con pinceladas rápidas y colores puros, priorizando la sensación atmosférica sobre el detalle. El sol naranja emerge de la niebla azulada, reflejándose en el agua con trazos naranjas. La obra representa la ruptura con la academia y la nueva forma de ver la naturaleza como fenómeno efímero de luz y color. Musée Marmottan Monet, París."
+            },
+            {
+                id: 24,
+                title: "La Noche Estrellada",
+                year: "1889",
+                style: "Post-Impresionismo",
+                author: "Vincent van Gogh",
+                location: "MoMA, Nueva York",
+                image: "24 la noche estrellada.jpg",
+                description: "Pintada desde la ventana del asilo de Saint-Rémy-de-Provence, muestra el cielo nocturno en espiral sobre el pueblo de Saint-Rémy. Van Gogh utiliza pinceladas expresivas y colores intensos para transmitir emoción más que realidad visual. Los cipreses en primer plano como llamas negras, la luna y las estrellas con halos de luz amarilla, crean un paisaje interior de angustia y asombro. La obra anticipa el expresionismo del siglo XX y se convirtió en símbolo del genio artístico atormentado. MoMA, Nueva York."
+            },
+            {
+                id: 25,
+                title: "Los Girasoles",
+                year: "1888",
+                style: "Post-Impresionismo",
+                author: "Vincent van Gogh",
+                location: "National Gallery, Londres",
+                image: "25 lo sgirasoles.jpg",
+                description: "Parte de una serie pintada para decorar el cuarto de Paul Gauguin en Arles, estos girasoles en un jarrón muestran la fascinación de Van Gogh por el color amarillo y la naturaleza. La pintura utiliza la técnica del impasto (pinceladas gruesas) creando textura tridimensional. Los girasoles en diferentes etapas de vida (desde el botón hasta la marchitez) simbolizan el ciclo vital. La obra representa la búsqueda de Van Gogh por la emoción a través del color puro y la forma expresiva. National Gallery, Londres."
+            },
+            {
+                id: 26,
+                title: "El Grito",
+                year: "1893",
+                style: "Expresionismo",
+                author: "Edvard Munch",
+                location: "Galería Nacional, Oslo",
+                image: "26 el grito.jpg",
+                description: "Munch describe la inspiración: 'Caminaba al atardecer con dos amigos... de repente el cielo se volvió rojo sangre... me detuve, cansado, apoyándome en la baranda... y sentí un grito infinito pasar por la naturaleza'. La figura andrógina con la boca abierta en un rictus de angustia, sobre un puente con líneas ondulantes, se convirtió en el icono del ansiedad moderna. La técnica mixta de óleo, temple y pastel sobre cartón crea una superficie agitada que refuerza la sensación de pánico existencial. Galería Nacional, Oslo."
+            },
+            {
+                id: 27,
+                title: "El Beso",
+                year: "1908",
+                style: "Art Nouveau / Simbolismo",
+                author: "Gustav Klimt",
+                location: "Galería Belvedere, Viena",
+                image: "27 el beso.jpg",
+                description: "Pintada durante el 'Período Dorado' de Klimt, muestra a una pareja abrazándose sobre un prado de flores. El hombre viste un manto geométrico negro y dorado mientras la mujer está envuelta en motivos orgánicos circulares. La técnica de hoja de oro real sobre lienzo recuerda a los mosaicos bizantinos. La obra simboliza la unión de lo espiritual y lo erótico, siendo una de las representaciones más populares del amor en el arte. Galería Belvedere, Viena."
+            },
+            {
+                id: 28,
+                title: "Composición VII",
+                year: "1913",
+                style: "Expresionismo Abstracto",
+                author: "Wassily Kandinsky",
+                location: "Museo Estatal Tretyakov, Moscú",
+                image: "28 Composición vii.jpg",
+                description: "Considerada la obra maestra de Kandinsky y una de las pinturas abstractas más complejas jamás creadas. Formas geométricas y biológicas flotan en un espacio sin gravedad, creando una sinfonía visual de colores. Kandinsky buscaba la 'necesidad interior' a través de la pintura pura, sin referencias al mundo visible. La obra anticipa el caos y la energía del siglo XX, influyendo en el arte abstracto posterior. Museo Estatal Tretyakov, Moscú."
+            },
+            {
+                id: 29,
+                title: "Las Señoritas de Avignon",
+                year: "1907",
+                style: "Cubismo",
+                author: "Pablo Picasso",
+                location: "MoMA, Nueva York",
+                image: "29les-demoiselles-d-avignon-1907.jpg",
+                description: "Esta pintura marcó el nacimiento del cubismo y la ruptura definitiva con la perspectiva renacentista. Picasso representa a cinco prostitutas en un burdel de Barcelona con cuerpos fragmentados, rostros que recuerdan máscaras africanas y iberas, y múltiples puntos de vista simultáneos. La figura central parece abrir una cortina sobre la escena. La desaparición del espacio tridimensional coherente y la violencia formal causaron escándalo, pero abrieron nuevas posibilidades para el arte del siglo XX. MoMA, Nueva York."
+            },
+            {
+                id: 30,
+                title: "La Persistencia de la Memoria",
+                year: "1931",
+                style: "Surrealismo",
+                author: "Salvador Dalí",
+                location: "MoMA, Nueva York",
+                image: "30la-persistencia-de-la-memoria-cuadro-salvador-dali-1024x740.jpg",
+                description: "Dalí pintó este paisaje onírico de su tierra natal catalana con relojes derretidos que cuelgan de ramas, un monótono y una criatura amorfa (posible autorretrato). La obra explora la relatividad del tiempo y la persistencia de los recuerdos en el inconsciente, temas fundamentales del surrealismo freudiano. La técnica hiperrealista de Dalí, llamada 'método paranoico-crítico', pinta sueños con precisión fotográfica. Se convirtió en el icono del surrealismo. MoMA, Nueva York."
+            },
+            {
+                id: 31,
+                title: "Guernica",
+                year: "1937",
+                style: "Cubismo / Surrealismo",
+                author: "Pablo Picasso",
+                location: "Museo Reina Sofía, Madrid",
+                image: "31D_Q_NP_2X_980996-MLM43805399713_102020-E-el-guernica-picasso-lienzo-canvas-cuadro-decorativo.jpg",
+                description: "Monumental mural de 3.5 x 7.8 metros que denuncia el bombardeo de la ciudad vasca de Guernica durante la Guerra Civil Española. Picasso utiliza el cubismo para fragmentar las figuras y el blanco y negro para intensificar el dramatismo. Los personajes aullantes, el toro, el caballo herido y la bombilla eléctrica como ojo de la historia, crean una alegoría universal del sufrimiento bélico. Es una de las obras más poderosas contra la guerra del siglo XX. Museo Reina Sofía, Madrid."
+            },
+            {
+                id: 32,
+                title: "La Gran Depresión",
+                year: "1936",
+                style: "Realismo Social",
+                author: "Dorothea Lange (fotografía)",
+                location: "Biblioteca del Congreso, Washington",
+                image: "32OWHVZO4TBGSFEKRW76CMF74ZY.jpg",
+                description: "Aunque es fotografía, esta imagen ha influido tanto en el arte pictórico como en la conciencia social. Muestra a Florence Owens Thompson con sus hijos en un campamento de migrantes en California durante la Gran Depresión. La mirada preocupada de la madre, la suciedad en su rostro y la tensión en sus manos convertidas en garfios, capturan la desesperación de una época. Se convirtió en símbolo de la resistencia humana ante la adversidad. Biblioteca del Congreso, Washington."
+            },
+            {
+                id: 33,
+                title: "Nighthawks",
+                year: "1942",
+                style: "Realismo Americano",
+                author: "Edward Hopper",
+                location: "Art Institute of Chicago",
+                image: "33nighthawks.jpg",
+                description: "Esta escena nocturna de un restaurante de Nueva York con cuatro figuras aisladas se convirtió en el icono de la soledad urbana moderna. Hopper utiliza la luz fluorescente para crear un ambiente irreal y la ventana como barrera entre el espectador y los personajes. La ausencia de entrada visible y la composición teatral sugieren el aislamiento existencial. Pintada durante la Segunda Guerra Mundial, refleja la alienación de la sociedad estadounidense. Art Institute of Chicago."
+            },
+            {
+                id: 34,
+                title: "Número 5, 1948",
+                year: "1948",
+                style: "Expresionismo Abstracto / Action Painting",
+                author: "Jackson Pollock",
+                location: "Colección Privada",
+                image: "34 numero 5.jpg",
+                description: "Ejemplo máximo del 'action painting' de Pollock, quien colocaba el lienzo en el suelo y goteaba, vertía y salpicaba pintura de manera espontánea. La técnica del 'dripping' elimina la distinción entre figura y fondo, creando una red densa de líneas que capturan el movimiento físico del artista. Pollock buscaba expresar el inconsciente colectivo junguiano mediante la automatización del gesto. Vendida en 2006 por 140 millones de dólares, fue entonces la pintura más cara de la historia."
+            },
+            {
+                id: 35,
+                title: "Campbell's Soup Cans",
+                year: "1962",
+                style: "Pop Art",
+                author: "Andy Warhol",
+                location: "MoMA, Nueva York",
+                image: "35 campbell soup.jpg",
+                description: "Serie de 32 lienzos de 20x16 pulgadas, cada uno representando una variedad diferente de sopa Campbell. Warhol utiliza la serigrafía para reproducir imágenes de consumo masivo, cuestionando la noción de originalidad en el arte y la relación entre arte comercial y bellas artes. La repetición mecánica y los colores brillantes característicos de la publicidad convierten lo cotidiano en icono. Es una de las obras fundacionales del Pop Art. MoMA, Nueva York."
+            },
+            {
+                id: 36,
+                title: "Marilyn Diptych",
+                year: "1962",
+                style: "Pop Art",
+                author: "Andy Warhol",
+                location: "Tate Modern, Londres",
+                image: "36 marilyn diptych.jpg",
+                description: "Díptico de 50 imágenes de Marilyn Monroe basadas en una fotografía publicitaria de 'Niagara'. El panel izquierdo muestra las imágenes en colores brillantes, mientras que el derecho presenta la imagen en blanco y negro desvaneciéndose. Warhol comenzó la serie tras la muerte de la actriz en 1962, explorando la fama, la muerte y la reproducción mecánica en la cultura de masas. La repetición sugiere la mercantilización de la imagen humana en la sociedad de consumo. Tate Modern, Londres."
+            },
+            {
+                id: 37,
+                title: "Whaam!",
+                year: "1963",
+                style: "Pop Art",
+                author: "Roy Lichtenstein",
+                location: "Tate Modern, Londres",
+                image: "37 whaam!.jpg",
+                description: "Díptico de gran formato inspirado en un cómic de guerra de 1962. Lichtenstein utiliza los puntos Ben-Day (puntos de impresión), líneas negras gruesas y colores primarios característicos de la cultura popular. La onomatopeya 'WHAAM!' en letras mayúsculas captura el momento del impacto. La obra cuestiona la banalización de la violencia en los medios de comunicación y la estética comercial como arte. Es una de las obras más reconocibles del Pop Art. Tate Modern, Londres."
+            },
+            {
+                id: 38,
+                title: "La Columna Rota",
+                year: "1944",
+                style: "Surrealismo Mexicano",
+                author: "Frida Kahlo",
+                location: "Museo Dolores Olmedo, Ciudad de México",
+                image: "38 la columna rota.jpg",
+                description: "Autorretrato de Kahlo con el torso abierto revelando una columna rota en lugar de su espina dorsal, clavos en su cuerpo y lágrimas en sus ojos. Pintada tras una operación fallida, simboliza el dolor físico crónico que sufrió tras el accidente de autobús en 1925. El paisaje desértico y roto refleja su estado emocional. La obra es un testimonio visceral del sufrimiento femenino y la identidad mexicana, convirtiéndose en símbolo del feminismo y la cultura latinoamericana. Museo Dolores Olmedo, Ciudad de México."
+            },
+            {
+                id: 39,
+                title: "Dos Fridas",
+                year: "1939",
+                style: "Surrealismo Mexicano",
+                author: "Frida Kahlo",
+                location: "Museo de Arte Moderno, Ciudad de México",
+                image: "39 dos fridas.jpg",
+                description: "Las dos Fridas sentadas en un banco conectadas por una vena que une sus corazones. Una viste traje tehuana (la Frida amada por Diego) y la otra vestido victoriano blanco (la Frida europea). El cuadro fue pintado tras su divorcio de Diego Rivera, simbolizando su identidad dividida entre lo mexicano y lo europeo, y su dolor emocional. El cielo tormentoso de fondo refuerza la angustia. Es una de las obras más personales y analizadas de Kahlo. Museo de Arte Moderno, Ciudad de México."
+            },
+            {
+                id: 40,
+                title: "El Beso",
+                year: "1859",
+                style: "Romanticismo Italiano",
+                author: "Francesco Hayez",
+                location: "Pinacoteca de Brera, Milán",
+                image: "40 el beso.jpg",
+                description: "Representación del beso como símbolo del amor romántico y la unión íntima. La pareja abrazada en un escalón con el fondo oscuro crea un ambiente de intimidad y pasión. Hayez utiliza la luz para modelar los cuerpos y los tejidos con gran virtuosismo. La obra se convirtió en icono del Romanticismo italiano y ha sido interpretada como alegoría de la unificación de Italia (el Risorgimento), con el hombre representando a la patria. Pinacoteca de Brera, Milán."
+            },
+            {
+                id: 41,
+                title: "La Balsa de la Medusa",
+                year: "1819",
+                style: "Romanticismo",
+                author: "Théodore Géricault",
+                location: "Museo del Louvre, París",
+                image: "41la-balsa-de-la-medusa-una-tragedia-tras-una-pintura-635x358.jpg",
+                description: "Monumental lienzo de 491 x 716 cm que representa el naufragio real de la fragata francesa Medusa en 1816. Géricault muestra a los supervivientes en la balsa en el momento de avistar el barco salvador. El triángulo compositivo, el contraste entre la figura del anciano muerto en primer plano y la esperanza en el horizonte, y el realismo brutal de la hambruna y la loca, crean una crítica política a la incompetencia del gobierno. Estudió cadáveres y entrevistó a supervivientes para lograr veracidad. Museo del Louvre, París."
+            },
+            {
+                id: 42,
+                title: "La Maja Desnuda",
+                year: "1800",
+                style: "Romanticismo Español",
+                author: "Francisco de Goya",
+                location: "Museo del Prado, Madrid",
+                image: "42 la maja desnuda.jpg",
+                description: "Retrato de una mujer desnuda recostada en un diván mirando directamente al espectador sin pudor. Goya rompe con la tradición mitológica del desnudo al representar a una mujer real, posiblemente la Duquesa de Alba o Pepita Tudó. La mirada desafiante y la postura natural causaron escándalo en la España de la Inquisición. La obra forma pareja con 'La Maja Vestida', donde la misma modelo aparece con ropa. Es precursora del arte moderno por su libertad temática y técnica. Museo del Prado, Madrid."
+            },
+            {
+                id: 43,
+                title: "El 3 de Mayo en Madrid",
+                year: "1814",
+                style: "Romanticismo Español",
+                author: "Francisco de Goya",
+                location: "Museo del Prado, Madrid",
+                image: "43 el 3 de mayo en madrid.jpg",
+                description: "Representación de la ejecución de civiles españoles por soldados franceses durante la Guerra de la Independencia. El hombre de camisa blanca con los brazos extendidos en forma de crucifixión se convirtió en símbolo de la resistencia española. Goya utiliza el claroscuro dramático para enfocar la atención en la víctima, mientras los fusiles forman una línea implacable. La pintura es una denuncia universal de la violencia bélica y el sufrimiento inocente, influyendo en Picasso y el arte del siglo XX. Museo del Prado, Madrid."
+            },
+            {
+                id: 44,
+                title: "La Balsa de las Medusas",
+                year: "1819",
+                style: "Romanticismo",
+                author: "Théodore Géricault",
+                location: "Museo del Louvre, París",
+                image: "244la-balsa-de-la-medusa-una-tragedia-tras-una-pintura-635x358 - copia.jpg",
+                description: "Monumental lienzo que representa el naufragio real de la fragata francesa Medusa en 1816. Géricault muestra a los supervivientes en la balsa en el momento de avistar el barco salvador. El triángulo compositivo y el realismo brutal de la hambruna crean una crítica política a la incompetencia del gobierno. Estudió cadáveres y entrevistó a supervivientes para lograr veracidad. Es una de las obras más importantes del Romanticismo francés. Museo del Louvre, París."
+            },
+            {
+                id: 45,
+                title: "La Fuente",
+                year: "1917",
+                style: "Dadaísmo / Ready-made",
+                author: "Marcel Duchamp",
+                location: "Réplica - Philadelphia Museum of Art",
+                image: "44 la fuente.jpg",
+                description: "Urinal de porcelana firmado 'R. Mutt 1917'. Duchamp presentó este objeto manufacturado como obra de arte, cuestionando fundamentalmente qué es el arte. Rechazado por la Sociedad de Artistas Independientes, la obra original se perdió y solo quedan réplicas. 'La Fuente' es considerada el origen del arte conceptual y la obra más influyente del siglo XX, anticipando el ready-made, el arte conceptual y la postmodernidad. La réplica más famosa está en el Philadelphia Museum of Art."
+            },
+            {
+                id: 46,
+                title: "Composición VIII",
+                year: "1923",
+                style: "Expresionismo Abstracto",
+                author: "Wassily Kandinsky",
+                location: "Solomon R. Guggenheim Museum, Nueva York",
+                image: "46 composicion 8.jpg",
+                description: "Obra maestra del período de Bauhaus de Kandinsky, caracterizada por formas geométricas precisas, círculos, triángulos y líneas que flotan en un espacio abstracto. A diferencia de la Composición VII más caótica, esta obra muestra un orden matemático y musical, reflejando la teoría de Kandinsky sobre la correspondencia entre colores, formas y sonidos. Los círculos concéntricos y las líneas diagonales crean un ritmo visual complejo. Es una de las obras más importantes de la abstracción geométrica. Solomon R. Guggenheim Museum, Nueva York."
+            },
+            {
+                id: 47,
+                title: "Autorretrato con Collar de Espinas",
+                year: "1940",
+                style: "Surrealismo Mexicano",
+                author: "Frida Kahlo",
+                location: "Harry Ransom Center, Austin",
+                image: "47 autorretrato con collar de espinas.jpg",
+                description: "Autorretrato donde Kahlo aparece con un collar de espinas que se clavan en su cuello, un colibrí muerto colgando, un gato negro y un mono. La vegetación tropical de fondo contrasta con su expresión serena ante el dolor. Las espinas simbolizan su sufrimiento físico y emocional, mientras que el colibrí representa la vida suspendida. La obra combina elementos surrealistas con simbolismo mexicano prehispánico, creando un icono de la resistencia femenina ante la adversidad. Harry Ransom Center, Universidad de Texas en Austin."
+            },
+            {
+                id: 48,
+                title: "Autorretrato con Oreja Vendada",
+                year: "1889",
+                style: "Post-Impresionismo",
+                author: "Vincent van Gogh",
+                location: "Courtauld Gallery, Londres",
+                image: "48 autorretrato con oreja vendada.jpg",
+                description: "Pintado después de que Van Gogh se cortara la oreja durante una crisis mental en Arles. El artista aparece con la oreja vendada, paleta y pinceles en mano, con un fondo verde japonés. La mirada introspectiva y los colores intensos reflejan su estado emocional. La obra es un testimonio de su lucha con la salud mental y su dedicación inquebrantable al arte. Es uno de los autorretratos más reveladores y conmovedores de la historia del arte. Courtauld Gallery, Londres."
+            },
+            {
+                id: 49,
+                title: "El Hijo del Hombre",
+                year: "1964",
+                style: "Surrealismo",
+                author: "René Magritte",
+                location: "Colección Privada",
+                image: "49 el hijo del hombre.jpg",
+                description: "Hombre con traje de negocios y bombín con una manzana verde flotando frente a su rostro. Magritte explora el tema de lo visible y lo oculto, lo conocido y lo misterioso. La manzana, símbolo bíblico del conocimiento, oculta la identidad del sujeto mientras el mar y el cielo nublado crean un ambiente melancólico. La obra cuestiona nuestra relación con la realidad y la imposibilidad de conocer completamente al otro. Es una de las imágenes más reproducidas del surrealismo belga."
+            },
+            {
+                id: 50,
+                title: "La Traición de las Imágenes",
+                year: "1929",
+                style: "Surrealismo",
+                author: "René Magritte",
+                location: "Los Angeles County Museum of Art",
+                image: "50 la traición de las imagenes.jpg",
+                description: "Representación realista de una pipa con la inscripción 'Ceci n'est pas une pipe' (Esto no es una pipa). Magritte juega con la diferencia entre un objeto, su representación y la palabra que lo designa. La obra es un tratado de semiótica visual que cuestiona la relación entre imagen, realidad y lenguaje. Es una de las obras conceptuales más influyentes del siglo XX, anticipando la teoría postmoderna sobre la simulación y la hiperrealidad. Los Angeles County Museum of Art."
+            }
+        ];
+
+        function createStars() {
+            const starsContainer = document.getElementById('stars');
+            const starCount = 30;
+            
+            for (let i = 0; i < starCount; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.opacity = Math.random() * 0.5 + 0.3;
+                starsContainer.appendChild(star);
+            }
+        }
+
+        function renderPaintingsList() {
+            const scrollContainer = document.getElementById('paintingsScroll');
+            scrollContainer.innerHTML = paintingsData.map((painting, index) => `
+                <div class="painting-item ${index === 0 ? 'active' : ''}" data-index="${index}">
+                    <img src="${painting.image}" alt="${painting.title}" class="painting-thumb" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22100%22 height=%2290%22%3E%3Crect width=%22100%25%22 height=%22100%25%22 fill=%22%230f172a%22/%3E%3Ctext x=%2250%25%22 y=%2250%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 fill=%22%2360a5fa%22 font-size=%2210%22%3EImagen no disponible%3C/text%3E%3C/svg%3E'">
+                    <h3>${painting.title}</h3>
+                    <p>${painting.year}</p>
+                </div>
+            `).join('');
+        }
+
+        function updatePainting(index) {
+            const painting = paintingsData[index];
+            
+            document.getElementById('paintingTitle').textContent = painting.title;
+            
+            document.getElementById('paintingMeta').innerHTML = `
+                <div class="meta-item">
+                    <div class="meta-label">Año</div>
+                    <div class="meta-value">${painting.year}</div>
+                </div>
+                <div class="meta-item">
+                    <div class="meta-label">Estilo</div>
+                    <div class="meta-value">${painting.style}</div>
+                </div>
+                <div class="meta-item">
+                    <div class="meta-label">Autor</div>
+                    <div class="meta-value">${painting.author}</div>
+                </div>
+            `;
+            
+            document.getElementById('paintingImage').src = painting.image;
+            document.getElementById('paintingImage').alt = painting.title;
+            
+            document.getElementById('paintingDescription').innerHTML = `<p>${painting.description}</p>`;
+            
+            document.querySelectorAll('.painting-item').forEach((item, i) => {
+                if (i === index) {
+                    item.classList.add('active');
+                } else {
+                    item.classList.remove('active');
+                }
+            });
+        }
+
+        function initInteractions() {
+            const paintingItems = document.querySelectorAll('.painting-item');
+            
+            paintingItems.forEach((item) => {
+                item.addEventListener('click', () => {
+                    const index = parseInt(item.getAttribute('data-index'));
+                    updatePainting(index);
+                });
+            });
+        }
+
+        window.addEventListener('load', () => {
+            createStars();
+            renderPaintingsList();
+            initInteractions();
+            updatePainting(0);
+        });
+    </script>
+    
+  </body>
+</html>

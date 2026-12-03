@@ -1,0 +1,1389 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ACT - Arte</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-dark: #0a0f1a;
+            --bg-card: rgba(15, 23, 42, 0.6);
+            --accent: #60a5fa;
+            --accent-glow: rgba(96, 165, 250, 0.3);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --border: rgba(96, 165, 250, 0.2);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* Fondo estático con gradiente */
+        .bg-static {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: radial-gradient(ellipse at bottom, #0f172a 0%, #020617 100%);
+        }
+
+        /* Partículas simples */
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .star {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: rgba(96, 165, 250, 0.6);
+            border-radius: 50%;
+            box-shadow: 0 0 4px rgba(96, 165, 250, 0.8);
+        }
+
+        /* Navegación */
+        nav {
+            position: relative;
+            width: 100%;
+            padding: 1.5rem 5%;
+            background: rgba(10, 15, 26, 0.9);
+            border-bottom: 1px solid var(--border);
+            z-index: 100;
+        }
+
+        .nav-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--accent);
+        }
+
+        /* Contenedor principal */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            position: relative;
+            padding: 4rem 0;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1.5rem;
+            background: rgba(96, 165, 250, 0.1);
+            border: 1px solid var(--border);
+            border-radius: 50px;
+            font-size: 0.85rem;
+            color: var(--accent);
+            margin-bottom: 2rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .badge::before {
+            content: "✦";
+        }
+
+        .hero-title {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(3rem, 8vw, 6rem);
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: var(--text-primary);
+            position: relative;
+            display: inline-block;
+        }
+
+        .hero-title::after {
+            content: 'ARTE';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background: linear-gradient(135deg, #f8fafc 0%, #60a5fa 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            font-size: 1.25rem;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin-bottom: 3rem;
+        }
+
+        /* Intro Card */
+        .intro-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 3rem;
+            max-width: 800px;
+            margin: 0 auto;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .intro-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(96, 165, 250, 0.1) 0%, transparent 70%);
+            animation: rotate 30s linear infinite;
+        }
+
+        @keyframes rotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .intro-card > * {
+            position: relative;
+            z-index: 1;
+        }
+
+        .section-icon {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.75rem;
+            margin-bottom: 1.5rem;
+            color: var(--text-primary);
+        }
+
+        .intro-text {
+            color: var(--text-secondary);
+            line-height: 1.8;
+            font-size: 1.05rem;
+        }
+
+        .intro-text p {
+            margin-bottom: 1rem;
+        }
+
+        /* Secciones de módulos */
+        .section {
+            padding: 6rem 0;
+            position: relative;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+
+        .module-badge {
+            display: inline-block;
+            padding: 0.5rem 1.5rem;
+            background: rgba(96, 165, 250, 0.1);
+            border: 1px solid var(--border);
+            border-radius: 50px;
+            font-size: 0.8rem;
+            color: var(--accent);
+            margin-bottom: 1.5rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .section-title {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            margin-bottom: 1rem;
+            color: var(--text-primary);
+        }
+
+        .section-title span {
+            color: var(--accent);
+        }
+
+        .section-desc {
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto;
+            font-size: 1.1rem;
+        }
+
+        /* Layout de dos columnas para Historia */
+        .history-layout {
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            gap: 2rem;
+            align-items: start;
+        }
+
+        .timeline-nav {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .timeline-item {
+            padding: 1.25rem;
+            background: var(--bg-card);
+            border: 1px solid transparent;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .timeline-item:hover, .timeline-item.active {
+            border-color: var(--border);
+            background: rgba(96, 165, 250, 0.1);
+        }
+
+        .timeline-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(96, 165, 250, 0.1);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .timeline-content h3 {
+            font-size: 0.95rem;
+            margin-bottom: 0.25rem;
+            color: var(--text-primary);
+        }
+
+        .timeline-content p {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .content-display {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 2.5rem;
+            min-height: 400px;
+            position: relative;
+        }
+
+        .period-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .period-number {
+            width: 50px;
+            height: 50px;
+            background: var(--accent);
+            color: var(--bg-dark);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.25rem;
+        }
+
+        .period-title h3 {
+            font-size: 1.5rem;
+            margin-bottom: 0.25rem;
+            color: var(--text-primary);
+        }
+
+        .period-title span {
+            color: var(--accent);
+            font-size: 0.9rem;
+        }
+
+        .period-description {
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+            line-height: 1.6;
+        }
+
+        .topics-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .topic-card {
+            padding: 1.25rem;
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            transition: all 0.3s;
+            cursor: pointer;
+            color: var(--text-secondary);
+        }
+
+        .topic-card:hover {
+            transform: translateX(5px);
+            border-color: var(--accent);
+            background: rgba(96, 165, 250, 0.1);
+        }
+
+        .topic-card::before {
+            content: "→";
+            color: var(--accent);
+        }
+
+        /* Vista de tema detallado */
+        .topic-detail-view {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .topic-detail-view.active {
+            display: block;
+        }
+
+        .topics-overview {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .topics-overview.hidden {
+            display: none;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .back-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.25rem;
+            background: rgba(96, 165, 250, 0.1);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--accent);
+            cursor: pointer;
+            font-size: 0.9rem;
+            margin-bottom: 1.5rem;
+            transition: all 0.3s;
+        }
+
+        .back-button:hover {
+            background: rgba(96, 165, 250, 0.2);
+            transform: translateX(-3px);
+        }
+
+        .back-button::before {
+            content: "←";
+        }
+
+        .topic-detail-content h4 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            color: var(--text-primary);
+            margin-bottom: 1rem;
+        }
+
+        .topic-detail-content p {
+            color: var(--text-secondary);
+            line-height: 1.8;
+            margin-bottom: 1.5rem;
+        }
+
+        .topic-detail-content ul {
+            list-style: none;
+            color: var(--text-secondary);
+        }
+
+        .topic-detail-content ul li {
+            padding: 0.5rem 0;
+            padding-left: 1.5rem;
+            position: relative;
+        }
+
+        .topic-detail-content ul li::before {
+            content: "•";
+            color: var(--accent);
+            position: absolute;
+            left: 0;
+            font-size: 1.2rem;
+        }
+
+        /* Grid de 7 Artes - 5 visibles correctamente */
+        .arts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .art-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 2rem;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s;
+        }
+
+        .art-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent);
+            box-shadow: 0 20px 40px -15px rgba(96, 165, 250, 0.2);
+        }
+
+        .art-number {
+            position: absolute;
+            top: 1.5rem;
+            left: 1.5rem;
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            color: rgba(96, 165, 250, 0.2);
+            font-weight: 700;
+        }
+
+        .art-icon {
+            position: absolute;
+            top: 1.5rem;
+            right: 1.5rem;
+            width: 48px;
+            height: 48px;
+            background: rgba(96, 165, 250, 0.1);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .art-card h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            margin: 3rem 0 1rem 0;
+            color: var(--text-primary);
+        }
+
+        .art-card p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .art-features {
+            list-style: none;
+        }
+
+        .art-features li {
+            padding: 0.5rem 0;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .art-features li::before {
+            content: "•";
+            color: var(--accent);
+            font-size: 1.2rem;
+        }
+
+        /* Enlaces de tarjetas - sin subrayado ni color azul */
+        .art-card-link {
+            text-decoration: none;
+            color: inherit;
+            display: block;
+        }
+
+        .art-card-link:hover {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .art-card-link:visited {
+            color: inherit;
+        }
+
+        .art-card-link:active {
+            color: inherit;
+        }
+
+        /* Grid de Filosofía del Arte - 4 temas superficiales */
+        .philosophy-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+            margin-top: 3rem;
+        }
+
+        .philosophy-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 2rem;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .philosophy-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent);
+            box-shadow: 0 20px 40px -15px rgba(96, 165, 250, 0.2);
+        }
+
+        .philosophy-card .phi-icon {
+            width: 50px;
+            height: 50px;
+            background: rgba(96, 165, 250, 0.1);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .philosophy-card h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.25rem;
+            margin-bottom: 0.75rem;
+            color: var(--text-primary);
+        }
+
+        .philosophy-card p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        .philosophy-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-top: 1rem;
+            color: var(--accent);
+            font-size: 0.85rem;
+            text-decoration: none;
+            transition: gap 0.3s;
+        }
+
+        .philosophy-link:hover {
+            gap: 0.75rem;
+        }
+
+        .philosophy-link::after {
+            content: "→";
+        }
+
+        /* Enlaces de filosofía - sin subrayado ni color azul */
+        .philosophy-card-link {
+            text-decoration: none;
+            color: inherit;
+            display: block;
+        }
+
+        .philosophy-card-link:hover {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .philosophy-card-link:visited {
+            color: inherit;
+        }
+
+        .philosophy-card-link:active {
+            color: inherit;
+        }
+
+        /* Footer */
+        footer {
+            background: rgba(2, 6, 23, 0.8);
+            border-top: 1px solid var(--border);
+            padding: 3rem 0;
+            margin-top: 6rem;
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .footer-brand {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .footer-logo {
+            width: 40px;
+            height: 40px;
+            background: var(--accent);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: var(--bg-dark);
+        }
+
+        .footer-brand div h4 {
+            font-size: 1rem;
+            margin-bottom: 0.25rem;
+            color: var(--text-primary);
+        }
+
+        .footer-brand div p {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .footer-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.3s;
+        }
+
+        .footer-links a:hover {
+            color: var(--accent);
+        }
+
+        .copyright {
+            text-align: center;
+            padding-top: 2rem;
+            margin-top: 2rem;
+            border-top: 1px solid var(--border);
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 968px) {
+            .history-layout {
+                grid-template-columns: 1fr;
+            }
+            
+            .timeline-nav {
+                flex-direction: row;
+                overflow-x: auto;
+                padding-bottom: 1rem;
+            }
+            
+            .timeline-item {
+                min-width: 200px;
+            }
+            
+            .topics-grid, .philosophy-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .arts-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .nav-links {
+                display: none;
+            }
+            
+            .intro-card {
+                padding: 2rem 1.5rem;
+            }
+            
+            .footer-content {
+                flex-direction: column;
+                gap: 2rem;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Fondo estático -->
+    <div class="bg-static"></div>
+    <div class="stars" id="stars"></div>
+
+    <!-- Navegación -->
+    <nav>
+        <div class="nav-content">
+            <a href="#" class="logo">ACT</a>
+            <ul class="nav-links">
+                <li><a href="#">Inicio</a></li>
+                <li><a href="#">Arte</a></li>
+                <li><a href="#">Ciencia</a></li>
+                <li><a href="#">Tecnología</a></li>
+                <li><a href="#">Nosotros</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="badge">Explora el Conocimiento</div>
+        <h1 class="hero-title">ARTE</h1>
+        <p class="subtitle">La expresión más pura de la creatividad humana</p>
+        
+        <div class="intro-card">
+            <div class="section-icon">🎨</div>
+            <h2>¿Qué es el Arte?</h2>
+            <div class="intro-text">
+                <p>El arte es la manifestación de la actividad humana mediante la cual se expresa una visión personal y desinteresada de lo real o imaginado, interpretada con belleza y compartida con otros a través de una obra. Es el lenguaje universal que trasciende fronteras, culturas y épocas, permitiéndonos comunicar emociones, ideas y experiencias que van más allá de las palabras.</p>
+                <p>Desde las pinturas rupestres de nuestros ancestros hasta las instalaciones digitales contemporáneas, el arte ha sido el reflejo de nuestra evolución como especie, documentando nuestra historia, nuestras creencias y nuestros sueños más profundos.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Módulo 1: Historia del Arte -->
+    <section class="section">
+        <div class="container">
+            <div class="section-header">
+                <div class="module-badge">✦ Módulo 1</div>
+                <h2 class="section-title">Historia del <span>Arte</span></h2>
+                <p class="section-desc">Un viaje a través del tiempo explorando las diferentes épocas y movimientos que han definido la expresión artística humana.</p>
+            </div>
+
+            <div class="history-layout">
+                <div class="timeline-nav" id="timelineNav">
+                    <div class="timeline-item active" data-period="0">
+                        <div class="timeline-icon">⏱</div>
+                        <div class="timeline-content">
+                            <h3>Arte Prehistórico y Antiguo</h3>
+                            <p>40,000 a.C. - 500 d.C.</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item" data-period="1">
+                        <div class="timeline-icon">📖</div>
+                        <div class="timeline-content">
+                            <h3>Arte Medieval</h3>
+                            <p>500 - 1400 d.C.</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item" data-period="2">
+                        <div class="timeline-icon">🎭</div>
+                        <div class="timeline-content">
+                            <h3>Renacimiento</h3>
+                            <p>1400 - 1600 d.C.</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item" data-period="3">
+                        <div class="timeline-icon">✨</div>
+                        <div class="timeline-content">
+                            <h3>Barroco y Rococó</h3>
+                            <p>1600 - 1770 d.C.</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item" data-period="4">
+                        <div class="timeline-icon">🏛</div>
+                        <div class="timeline-content">
+                            <h3>Neoclasicismo y Romanticismo</h3>
+                            <p>1770 - 1850 d.C.</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item" data-period="5">
+                        <div class="timeline-icon">👁</div>
+                        <div class="timeline-content">
+                            <h3>Arte Moderno</h3>
+                            <p>1850 - 1945 d.C.</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item" data-period="6">
+                        <div class="timeline-icon">🌀</div>
+                        <div class="timeline-content">
+                            <h3>Arte Contemporáneo</h3>
+                            <p>1945 - Presente</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="content-display" id="contentDisplay">
+                    <!-- Vista general del periodo -->
+                    <div class="topics-overview" id="topicsOverview">
+                        <div class="period-header">
+                            <div class="period-number" id="periodNumber">1</div>
+                            <div class="period-title">
+                                <h3 id="periodTitle">Arte Prehistórico y Antiguo</h3>
+                                <span id="periodDate">40,000 a.C. - 500 d.C.</span>
+                            </div>
+                        </div>
+                        <p class="period-description" id="periodDescription">
+                            Desde las primeras manifestaciones artísticas en cuevas hasta las grandes civilizaciones clásicas.
+                        </p>
+                        
+                        <div class="topics-grid" id="topicsGrid"></div>
+                    </div>
+
+                    <!-- Vista detallada del tema -->
+                    <div class="topic-detail-view" id="topicDetailView">
+                        <button class="back-button" id="backButton">Volver a los temas</button>
+                        <div class="topic-detail-content" id="topicDetailContent"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Módulo 2: Los Siete Artes -->
+    <section class="section">
+        <div class="container">
+            <div class="section-header">
+                <div class="module-badge">✦ Módulo 2</div>
+                <h2 class="section-title">Los Siete <span>Artes</span></h2>
+                <p class="section-desc">Las siete formas fundamentales de expresión artística que han sido reconocidas a lo largo de la historia de la humanidad.</p>
+            </div>
+
+            <div class="arts-grid">
+                <!-- Fila 1 -->
+                <a href="arquitectura/index.html" class="art-card-link">
+                    <div class="art-card">
+                        <div class="art-number">I</div>
+                        <div class="art-icon">🏛</div>
+                        <h3>Arquitectura</h3>
+                        <p>El arte de construir espacios habitables que combinan funcionalidad, estética y estructura.</p>
+                        <ul class="art-features">
+                            <li>Espacio y volumen</li>
+                            <li>Luz y sombra</li>
+                            <li>Materiales y texturas</li>
+                            <li>Proporción y escala</li>
+                        </ul>
+                    </div>
+                </a>
+
+                <a href="escultura/index.html" class="art-card-link">
+                    <div class="art-card">
+                        <div class="art-number">II</div>
+                        <div class="art-icon">🗿</div>
+                        <h3>Escultura</h3>
+                        <p>El arte de dar forma tridimensional a materiales, creando obras que ocupan el espacio real.</p>
+                        <ul class="art-features">
+                            <li>Volumen y masa</li>
+                            <li>Textura y superficie</li>
+                            <li>Espacio negativo</li>
+                            <li>Punto de vista</li>
+                        </ul>
+                    </div>
+                </a>
+
+                <!-- Fila 2 -->
+                <a href="1.1Arte/index.html" class="art-card-link">
+                    <div class="art-card">
+                        <div class="art-number">III</div>
+                        <div class="art-icon">🎨</div>
+                        <h3>Pintura</h3>
+                        <p>El arte de crear imágenes bidimensionales utilizando color, línea y composición.</p>
+                        <ul class="art-features">
+                            <li>Color y tono</li>
+                            <li>Línea y forma</li>
+                            <li>Composición</li>
+                            <li>Perspectiva</li>
+                        </ul>
+                    </div>
+                </a>
+
+                <a href="musica/index.html" class="art-card-link">
+                    <div class="art-card">
+                        <div class="art-number">IV</div>
+                        <div class="art-icon">🎵</div>
+                        <h3>Música</h3>
+                        <p>El arte de organizar sonidos en el tiempo, creando experiencias auditivas emotivas.</p>
+                        <ul class="art-features">
+                            <li>Melodía y armonía</li>
+                            <li>Ritmo y tempo</li>
+                            <li>Timbre y dinámica</li>
+                            <li>Forma musical</li>
+                        </ul>
+                    </div>
+                </a>
+
+                <!-- Fila 3 -->
+                <a href="literatura/index.html" class="art-card-link">
+                    <div class="art-card">
+                        <div class="art-number">V</div>
+                        <div class="art-icon">📚</div>
+                        <h3>Literatura</h3>
+                        <p>El arte de la palabra escrita, que narra historias y expresa ideas con belleza.</p>
+                        <ul class="art-features">
+                            <li>Narrativa y poesía</li>
+                            <li>Estilo y voz</li>
+                            <li>Metáfora y simbolismo</li>
+                            <li>Estructura y forma</li>
+                        </ul>
+                    </div>
+                </a>
+
+                <a href="danza/index.html" class="art-card-link">
+                    <div class="art-card">
+                        <div class="art-number">VI</div>
+                        <div class="art-icon">💃</div>
+                        <h3>Danza</h3>
+                        <p>El arte del movimiento corporal rítmico, expresando emociones a través del cuerpo.</p>
+                        <ul class="art-features">
+                            <li>Movimiento y gesto</li>
+                            <li>Ritmo y tempo</li>
+                            <li>Espacio escénico</li>
+                            <li>Expresión corporal</li>
+                        </ul>
+                    </div>
+                </a>
+
+                <!-- Fila 4 - Último -->
+                <a href="cine/index.html" class="art-card-link">
+                    <div class="art-card">
+                        <div class="art-number">VII</div>
+                        <div class="art-icon">🎬</div>
+                        <h3>Cine</h3>
+                        <p>El séptimo arte que combina imagen, sonido y narrativa en una experiencia temporal.</p>
+                        <ul class="art-features">
+                            <li>Imagen en movimiento</li>
+                            <li>Montaje y ritmo</li>
+                            <li>Sonido y música</li>
+                            <li>Narrativa visual</li>
+                        </ul>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Módulo 3: Filosofía del Arte (NUEVO) -->
+    <section class="section">
+        <div class="container">
+            <div class="section-header">
+                <div class="module-badge">✦ Módulo 3</div>
+                <h2 class="section-title">Filosofía del <span>Arte</span></h2>
+                <p class="section-desc">Reflexiones fundamentales sobre la naturaleza, el propósito y la experiencia estética del arte a través de la historia del pensamiento.</p>
+            </div>
+
+            <div class="philosophy-grid">
+                <a href="estetica y belleza/index.html" class="philosophy-card-link">
+                    <div class="philosophy-card">
+                        <div class="phi-icon">🏛️</div>
+                        <h3>Estética y Belleza</h3>
+                        <p>Exploración del concepto de belleza, lo sublime y la experiencia estética desde Platón hasta Kant y las teorías contemporáneas.</p>
+                    </div>
+                </a>
+
+                <a href="arte e imitacion/index.html" class="philosophy-card-link">
+                    <div class="philosophy-card">
+                        <div class="phi-icon">🎭</div>
+                        <h3>Arte e Imitación</h3>
+                        <p>El debate sobre la mimesis: ¿el arte imita la naturaleza, expresa emociones o crea realidades autónomas?</p>
+                    </div>
+                </a>
+
+                <a href="arte y sociedad/index.html" class="philosophy-card-link">
+                    <div class="philosophy-card">
+                        <div class="phi-icon">⚖️</div>
+                        <h3>Arte y Sociedad</h3>
+                        <p>La función social del arte: ¿debe educar, provocar, entretener o transformar la sociedad? Del arte por el arte al compromiso político.</p>
+                    </div>
+                </a>
+
+                <a href="interpretacion y sentido/index.html" class="philosophy-card-link">
+                    <div class="philosophy-card">
+                        <div class="phi-icon">🔮</div>
+                        <h3>Interpretación y Sentido</h3>
+                        <p>¿Quién determina el significado de una obra? El papel del artista, el espectador, el contexto histórico y las instituciones en la construcción del sentido artístico.</p>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-brand">
+                <div class="footer-logo">A</div>
+                <div>
+                    <h4>ACT Revista Digital</h4>
+                    <p>Arte • Ciencia • Tecnología</p>
+                </div>
+            </div>
+            <div class="footer-links">
+                <a href="#">Sección: Arte</a>
+                <a href="#">Explora el conocimiento</a>
+            </div>
+        </div>
+        <div class="copyright">
+            © 2026 ACT Revista Digital. Todos los derechos reservados.
+        </div>
+    </footer>
+
+    <script>
+        // Datos completos de los periodos históricos con temas detallados
+        const periodsData = [
+            {
+                number: "1",
+                title: "Arte Prehistórico y Antiguo",
+                date: "40,000 a.C. - 500 d.C.",
+                description: "Desde las primeras manifestaciones artísticas en cuevas hasta las grandes civilizaciones clásicas. El arte nace como expresión ritual y mágica, evolucionando hacia la representación del ideal humano y el poder político-religioso en Egipto, Grecia y Roma.",
+                topics: [
+                    {
+                        title: "Arte rupestre y parietal",
+                        content: "Las pinturas de las cuevas de Altamira, Lascaux y Chauvet representan el nacimiento del arte humano. Realizadas con pigmentos naturales (ocres, carbón, hematites) sobre piedra, representan principalmente animales de caza (bisontes, caballos, ciervos) con una sorprendente técnica de perspectiva y movimiento. Estas obras tenían fines rituales y mágicos para asegurar la caza y la fertilidad.",
+                        points: ["Técnica del estarcido", "Pigmentos naturales y aglutinantes", "Representación del movimiento", "Función mágico-religiosa"]
+                    },
+                    {
+                        title: "Arte egipcio: pirámides y templos",
+                        content: "El arte egipcio se caracteriza por su rigidez, frontalidad y permanencia. Las pirámides de Giza son el máximo exponente de la arquitectura funeraria, mientras que los templos de Karnak y Luxor demuestran la monumentalidad religiosa. La escultura sigue cánones estrictos: proporciones jerárquicas, ojos frontales en cabezas de perfil, y colores simbólicos (oro para la carne divina, azul para el cabello).",
+                        points: ["Cánones de proporción", "Arquitectura monumental", "Relieve y pintura mural", "Simbolismo religioso"]
+                    },
+                    {
+                        title: "Arte griego: ideal de belleza",
+                        content: "Los griegos inventaron la representación del cuerpo humano idealizado. Desde los kouros arcaicos hasta el equilibrio clásico de Fidias y Policleto, el arte griego busca la perfección proporcional. El contrapposto, el tratamiento del drapado y el naturalismo en la representación de la anatomía marcan el arte occidental para siempre.",
+                        points: ["Escultura clásica y helenística", "Órdenes arquitectónicos (dórico, jónico, corintio)", "Cerámica griega: figuras negras y rojas", "Teatros y espacios públicos"]
+                    },
+                    {
+                        title: "Arte romano: ingeniería y realismo",
+                        content: "Roma hereda el arte griego pero lo adapta a sus necesidades prácticas. El retrato realista (verismo), la arquitectura de hormigón con arcos y bóvedas, y el urbanismo monumental (foros, acueductos, termas) definen el arte romano. Los mosaicos y frescos de Pompeya muestran la vida cotidiana con extraordinaria vitalidad.",
+                        points: ["Retrato verista", "Arquitectura civil e ingeniería", "Mosaicos y pintura mural", "El retrato imperial"]
+                    }
+                ]
+            },
+            {
+                number: "2",
+                title: "Arte Medieval",
+                date: "500 - 1400 d.C.",
+                description: "Un milenio de arte dominado por la religión cristiana, desde el misterio bizantino hasta la luz gótica. El arte medieval busca representar lo divino más que lo terrenal, creando universos simbólicos de gran espiritualidad.",
+                topics: [
+                    {
+                        title: "Arte bizantino: mosaicos y iconos",
+                        content: "El Imperio Bizantino desarrolla un arte espiritual y anti-naturalista. Los mosaicos de Ravenna y Santa Sofía en Constantinopla utilizan teselas de oro y vidrio para crear figuras etéreas sobre fondos dorados. Los iconos siguen estrictos cánones teológicos, representando a Cristo, la Virgen y los santos de frente, con ojos grandes que miran al infinito.",
+                        points: ["Técnica del mosaico bizantino", "Iconografía religiosa", "Arquitectura de cúpulas sobre pechinas", "El esplendor de Constantinopla"]
+                    },
+                    {
+                        title: "Románico: fortalezas de fe",
+                        content: "El arte románico (siglos XI-XII) construye iglesias como fortalezas de la fe. Muros gruesos, ventanas pequeñas, bóvedas de cañón y arcos de medio punto caracterizan estas construcciones. La escultura en capiteles y portadas narra episodios bíblicos para un pueblo analfabeto, con figuras hieráticas y simbólicas.",
+                        points: ["Arquitectura de peregrinación (Camino de Santiago)", "Escultura didáctica y simbólica", "Pintura mural y miniatura", "Claustros y monasterios"]
+                    },
+                    {
+                        title: "Gótico: arquitectura de luz",
+                        content: "El gótico busca alcanzar el cielo. Los arcos apuntados, las bóvedas de crucería y los arbotantes permiten elevar naves y abrir grandes ventanales de vidriera. La luz filtrada a través de colores simbólicos crea una atmósfera sobrenatural. La escultura gótica gana naturalismo y expresividad emocional.",
+                        points: ["Catedrales: arquitectura vertical", "Vidrieras: la Biblia de los pobres", "Escultura gótica: naturalismo y emoción", "El estilo flamígero y la decoración"]
+                    },
+                    {
+                        title: "Manuscritos iluminados",
+                        content: "Los scriptorios monásticos producen obras maestras de la pintura en miniatura. Libros de horas, evangeliarios y bestiarios ilustrados combinan texto y oro con delicadas escenas religiosas o profanas. La escuela franco-flamenca alcanza la máxima refinamiento en el siglo XV con los hermanos Limbourg.",
+                        points: ["Técnicas de miniatura", "El Libro de Kells", "Libros de horas de los duques de Berry", "Transición al Renacimiento"]
+                    }
+                ]
+            },
+            {
+                number: "3",
+                title: "Renacimiento",
+                date: "1400 - 1600 d.C.",
+                description: "El renacer del arte clásico y del humanismo. Artistas como Leonardo, Miguel Ángel y Rafael alcanzan la perfección técnica mediante la perspectiva, la anatomía y el estudio de la naturaleza, centrando al ser humano como medida de todas las cosas.",
+                topics: [
+                    {
+                        title: "Quattrocento: primer Renacimiento",
+                        content: "En Florencia del siglo XV, Brunelleschi descubre la perspectiva lineal, Donatello revive la escultura clásica, y Masaccio aplica la perspectiva a la pintura. El humanismo de Petrarca y los Médici impulsa el mecenazgo artístico. El estudio de la anatomía y la naturaleza sustituye a la simbología medieval.",
+                        points: ["Brunelleschi y la perspectiva", "Donatello y el renacimiento de la escultura", "Masaccio: realismo y volumen", "Mecenazgo de los Médici"]
+                    },
+                    {
+                        title: "Alto Renacimiento: la perfección",
+                        content: "Las últimas décadas del siglo XV y principios del XVI representan el apogeo del arte occidental. Leonardo da Vinci fusiona ciencia y arte; Miguel Ángel eleva la figura humana a la divinidad en la Capilla Sixtina; Rafael alcanza la armonía compositiva perfecta. Bramante define la arquitectura clásica renacentista.",
+                        points: ["Leonardo: la ciencia del arte", "Miguel Ángel: el genio torturado", "Rafael: la gracia perfecta", "Arquitectura de Bramante"]
+                    },
+                    {
+                        title: "Perspectiva y proporción áurea",
+                        content: "El Renacimiento sistematiza las leyes de la representación. La perspectiva lineal con punto de fuga único crea la ilusión de profundidad. La proporción áurea (φ = 1.618) se aplica a la arquitectura y la pintura para lograr belleza matemática. El estudio anatómico permite representar el cuerpo humano con precisión científica.",
+                        points: ["Teoría de la perspectiva", "La sección áurea en el arte", "Anatomía artística", "Tratados de pintura y arquitectura"]
+                    },
+                    {
+                        title: "Técnicas al óleo y fresco",
+                        content: "La técnica del óleo, perfeccionada por los flamencos (Van Eyck) y adoptada por los italianos, permite la superposición de veladuras y la representación del brillo. El fresco exige rapidez de ejecución sobre yeso húmedo, permitiendo la integración total de pintura y arquitectura en ciclos monumentales.",
+                        points: ["La revolución del óleo", "Técnica del fresco buono", "Preparación de pigmentos", "Conservación y restauración"]
+                    }
+                ]
+            },
+            {
+                number: "4",
+                title: "Barroco y Rococó",
+                date: "1600 - 1770 d.C.",
+                description: "Del drama y la emoción barroca a la elegancia decorativa del rococó. El arte se vuelve teatral, dinámico y sensorial, utilizando el contraste de luces y sombras para crear impacto emocional y asombro.",
+                topics: [
+                    {
+                        title: "Barroco: drama y contraluz",
+                        content: "Nacido en Roma como arma de la Contrarreforma, el Barroco busca conmover al espectador. Caravaggio inventa el tenebrismo (contraste extremo de luces y sombras); Bernini convierte la escultura en teatro; Borromini rompe las reglas clásicas de la arquitectura. El arte se vuelve dinámico, diagonal, emocional.",
+                        points: ["Caravaggio y el naturalismo", "Bernini: escultura y arquitectura unificadas", "Tenebrismo y claroscuro", "Iglesias de planta elíptica"]
+                    },
+                    {
+                        title: "Naturalismo y tenebrismo",
+                        content: "El Barroco español de Zurbarán, Ribera y Velázquez lleva el naturalismo a extremos inéditos. La representación objetiva de la realidad, sin idealizar, caracteriza la escuela española. Velázquez, en Las Meninas, cuestiona la propia naturaleza de la representación pictórica.",
+                        points: ["La escuela de Madrid", "Zurbarán: el monje pintor", "Ribera: el españoleto", "Velázquez: la pintura de la pintura"]
+                    },
+                    {
+                        title: "Rococó: elegancia ornamental",
+                        content: "El siglo XVIII francés suaviza el drama barroco en favor de la elegancia, el color pastel y la decoración asimétrica. Watteau inventa la fête galante; Boucher y Fragonard representan el amor cortesano; la arquitectura rococó de Neumann y los hermanos Asam crea espacios de fantasía.",
+                        points: ["Watteau y la fête galante", "Decoración rococó: conchas y rocailles", "Arquitectura del rococó alemán", "Porcelana de Meissen y Sèvres"]
+                    },
+                    {
+                        title: "Arquitectura dinámica y curvas",
+                        content: "El Barroco rompe la estabilidad renacentista con curvas, óvalos y elipses. Fachadas ondulantes, cúpulas con linternas que parecen flotar, y efectos de iluminación dramática caracterizan la arquitectura de Guarini, Borromini y, en su culminación, la iglesia de Vierzehnheiligen de Neumann.",
+                        points: ["Guarini y las bóvedas complejas", "Borromini: geometría inventiva", "Arquitectura barroca española", "El rococó religioso de Baviera"]
+                    }
+                ]
+            },
+            {
+                number: "5",
+                title: "Neoclasicismo y Romanticismo",
+                date: "1770 - 1850 d.C.",
+                description: "Dos visiones enfrentadas: el orden racional y la pasión emotiva. Mientras el neoclasicismo busca la pureza griega y la virtud cívica, el romanticismo explora lo sublime, lo exótico y la expresión individual extrema.",
+                topics: [
+                    {
+                        title: "Neoclasicismo: razón y orden",
+                        content: "Frente al exceso barroco, el Neoclasicismo retorna a la austeridad grecorromana. Winckelmann teoriza sobre la 'noble simplicidad y quietud grandiosa' del arte antiguo. David pinta con rigor geométrico la virtud republicana; Canova esculpe mármoles de perfección fría. La arquitectura revive los templos griegos.",
+                        points: ["Winckelmann y la arqueología", "Jacques-Louis David: pintura cívica", "Canova: el escultor de mármol", "Arquitectura neoclásica"]
+                    },
+                    {
+                        title: "Romanticismo: emoción y naturaleza",
+                        content: "El Romanticismo privilegia el sentimiento sobre la razón. Delacroix explora el color y el movimiento; Géricault representa la tragedia contemporánea; Goya denuncia las atrocidades de la guerra. El paisaje se convierte en protagonista: Friedrich encuentra lo sublime en la naturaleza salvaje, Turner disuelve la forma en la luz.",
+                        points: ["Delacroix: el color liberado", "Goya: el romanticismo negro", "Friedrich y el paisaje alemán", "Turner: la luz como protagonista"]
+                    },
+                    {
+                        title: "Exotismo y orientalismo",
+                        content: "El Romanticismo fascina por lo lejano y desconocido. Napoleón en Egipto despierta el interés por el arte faraónico. Los pintores representan escenas de Marruecos, Argelia y el Medio Oriente con mezcla de fascinación y estereotipos. La Alhambra inspira a Owen Jones y los arquitectos del siglo XIX.",
+                        points: ["La campaña de Egipto", "Ingres y Delacroix orientalistas", "Arquitectura neoárabe y neoegipcia", "Japonismo: la influencia del ukiyo-e"]
+                    },
+                    {
+                        title: "Pintura de historia y paisaje",
+                        content: "El género histórico alcanza máxima dignidad académica. La pintura de paisaje evoluciona desde el topográfico hasta lo sublime: la Escuela de Düsseldorf, los Nazarenos alemanes, y la Escuela de Barbizon en Francia preparan el terreno para el Impresionismo.",
+                        points: ["La pintura de historia académica", "La Escuela de Barbizon", "John Constable y la pintura al aire libre", "Los Nazarenos y el prerrafaelismo"]
+                    }
+                ]
+            },
+            {
+                number: "6",
+                title: "Arte Moderno",
+                date: "1850 - 1945 d.C.",
+                description: "La ruptura con la tradición académica y la búsqueda de nuevas formas de ver. Del realismo social al impresionismo, pasando por el cubismo y la abstracción, el arte se fragmenta y reinventa constantemente.",
+                topics: [
+                    {
+                        title: "Realismo e Impresionismo",
+                        content: "Courbet pinta la realidad social sin idealizar; Manet rompe las reglas académicas con La Olympia. Los impresionistas (Monet, Renoir, Pissarro) pintan al aire libre captando la luz cambiante con pinceladas sueltas. La fotografía obliga a la pintura a redefinirse.",
+                        points: ["Courbet: el realismo social", "Manet y la pintura moderna", "Monet y la serie de la luz", "El grupo de los impresionistas"]
+                    },
+                    {
+                        title: "Postimpresionismo: color y forma",
+                        content: "Van Gogh intensifica el color expresivo; Gauguin busca la primitividad en Tahití; Cézanne geometriza la naturaleza ('tratar la naturaleza por el cilindro, la esfera, el cono'). Seurat sistematiza el color en puntos (divisionismo). Estas vías abren el arte del siglo XX.",
+                        points: ["Van Gogh: la expresión del color", "Gauguin: el primitivismo", "Cézanne: padre del arte moderno", "Seurat y el puntillismo"]
+                    },
+                    {
+                        title: "Cubismo y vanguardias",
+                        content: "Picasso y Braque fragmentan la forma en planos geométricos múltiples. El cubismo analítico y sintético revoluciona la representación. El futurismo celebra la velocidad y la máquina; el expresionismo alemán distorsiona la forma para expresar angustia; el constructivismo ruso une arte y revolución social.",
+                        points: ["Picasso y Braque: el cubismo", "Futurismo italiano", "Expresionismo alemán: Die Brücke y Der Blaue Reiter", "Constructivismo ruso"]
+                    },
+                    {
+                        title: "Arte abstracto y constructivismo",
+                        content: "Kandinsky pinta la primera obra abstracta en 1910. Mondrian reduce la realidad a líneas rectas y colores primarios. Malevich funda el suprematismo con el Cuadrado Negro. El arte ya no representa la realidad visible, sino que crea su propio universo de formas y colores.",
+                        points: ["Kandinsky: la espiritualidad en el arte", "Mondrian y el neoplasticismo", "Malevich: el suprematismo", "El Bauhaus: arte y diseño"]
+                    }
+                ]
+            },
+            {
+                number: "7",
+                title: "Arte Contemporáneo",
+                date: "1945 - Presente",
+                description: "La diversidad sin límites: desde el expresionismo abstracto hasta el arte conceptual, pasando por el pop, el minimalismo y las nuevas tecnologías. El arte cuestiona sus propios límites y su relación con la sociedad y el mercado.",
+                topics: [
+                    {
+                        title: "Expresionismo abstracto y Pop Art",
+                        content: "Pollock pinta con gestos dripped; Rothko crea campos de color meditativos. El expresionismo abstracto establece Nueva York como centro artístico. Después, el Pop Art (Warhol, Lichtenstein) recupera la imagen de la cultura de masas, cuestionando la noción de originalidad y autoría.",
+                        points: ["Action painting: Pollock y de Kooning", "Color field painting: Rothko y Newman", "Warhol: la fábrica de arte", "Lichtenstein y el cómic"]
+                    },
+                    {
+                        title: "Minimalismo y Arte Conceptual",
+                        content: "Judd, Serra y Andre reducen el arte a sus cualidades materiales básicas. El minimalismo industrializa la escultura. El arte conceptual (Kosuth, Weiner) prioriza la idea sobre el objeto. El arte se vuelve texto, instrucción, performance o instalación efímera.",
+                        points: ["Donald Judd y las cajas específicas", "Richard Serra: el peso del acero", "Art & Language", "El arte como idea"]
+                    },
+                    {
+                        title: "Arte instalación y performance",
+                        content: "El arte abandona los museos para ocupar espacios específicos. Beuys realiza acciones chamánicas; Abramović prueba los límites del cuerpo. Las instalaciones inmersivas (Turrell, Eliasson) crean experiencias ambientales. El arte se vuelve temporal y participativo.",
+                        points: ["Joseph Beuys: acciones sociales", "Marina Abramović: el cuerpo como medio", "James Turrell: la luz como materia", "Instalaciones inmersivas contemporáneas"]
+                    },
+                    {
+                        title: "Arte digital y nuevos medios",
+                        content: "La revolución digital transforma la creación artística. El videoarte (Nam June Paik), el net.art, la realidad virtual y la inteligencia artificial son nuevos medios. Los NFTs cuestionan la propiedad digital. El arte se distribuye por redes sociales y abandona la noción tradicional de obra única.",
+                        points: ["Videoarte y nuevos medios", "Arte generativo y algorítmico", "Realidad virtual y aumentada", "NFTs y blockchain en el arte"]
+                    }
+                ]
+            }
+        ];
+
+        // Variables de estado
+        let currentPeriod = 0;
+        let currentView = 'overview';
+
+        // Generar estrellas estáticas
+        function createStars() {
+            const starsContainer = document.getElementById('stars');
+            const starCount = 30;
+            
+            for (let i = 0; i < starCount; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.opacity = Math.random() * 0.5 + 0.3;
+                starsContainer.appendChild(star);
+            }
+        }
+
+        // Mostrar vista general del periodo
+        function showOverview() {
+            document.getElementById('topicsOverview').classList.remove('hidden');
+            document.getElementById('topicDetailView').classList.remove('active');
+            currentView = 'overview';
+        }
+
+        // Mostrar detalle de un tema específico
+        function showTopicDetail(topicIndex) {
+            const topic = periodsData[currentPeriod].topics[topicIndex];
+            
+            const detailContent = document.getElementById('topicDetailContent');
+            detailContent.innerHTML = `
+                <h4>${topic.title}</h4>
+                <p>${topic.content}</p>
+                <ul>
+                    ${topic.points.map(point => `<li>${point}</li>`).join('')}
+                </ul>
+            `;
+            
+            document.getElementById('topicsOverview').classList.add('hidden');
+            document.getElementById('topicDetailView').classList.add('active');
+            currentView = 'topic';
+        }
+
+        // Actualizar contenido del periodo
+        function updatePeriod(index) {
+            currentPeriod = index;
+            const data = periodsData[index];
+            
+            document.getElementById('periodNumber').textContent = data.number;
+            document.getElementById('periodTitle').textContent = data.title;
+            document.getElementById('periodDate').textContent = data.date;
+            document.getElementById('periodDescription').textContent = data.description;
+            
+            const topicsGrid = document.getElementById('topicsGrid');
+            topicsGrid.innerHTML = '';
+            data.topics.forEach((topic, i) => {
+                const topicCard = document.createElement('div');
+                topicCard.className = 'topic-card';
+                topicCard.textContent = topic.title;
+                topicCard.addEventListener('click', () => showTopicDetail(i));
+                topicsGrid.appendChild(topicCard);
+            });
+            
+            document.querySelectorAll('.timeline-item').forEach((item, i) => {
+                if (i === index) {
+                    item.classList.add('active');
+                } else {
+                    item.classList.remove('active');
+                }
+            });
+            
+            showOverview();
+        }
+
+        // Inicializar interacciones del timeline
+        function initTimeline() {
+            const timelineItems = document.querySelectorAll('.timeline-item');
+            
+            timelineItems.forEach((item, index) => {
+                item.addEventListener('click', () => {
+                    updatePeriod(index);
+                });
+            });
+            
+            document.getElementById('backButton').addEventListener('click', showOverview);
+        }
+
+        // Inicializar al cargar
+        window.addEventListener('load', () => {
+            createStars();
+            initTimeline();
+            updatePeriod(0);
+        });
+    </script>
+</body>
+</html>

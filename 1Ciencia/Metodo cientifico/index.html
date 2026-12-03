@@ -1,0 +1,1022 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ACT - Método Científico</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-dark: #0a0f0a;
+            --bg-card: rgba(10, 20, 10, 0.7);
+            --accent: #22c55e;
+            --accent-glow: rgba(34, 197, 94, 0.3);
+            --text-primary: #f0fdf4;
+            --text-secondary: #86efac;
+            --border: rgba(34, 197, 94, 0.25);
+            --bg-gradient-start: #052e16;
+            --bg-gradient-end: #020617;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        .bg-static {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: radial-gradient(ellipse at bottom, var(--bg-gradient-start) 0%, var(--bg-gradient-end) 100%);
+        }
+
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .star {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: rgba(34, 197, 94, 0.6);
+            border-radius: 50%;
+            box-shadow: 0 0 4px rgba(34, 197, 94, 0.8);
+        }
+
+        nav {
+            position: relative;
+            width: 100%;
+            padding: 1.5rem 5%;
+            background: rgba(5, 46, 22, 0.9);
+            border-bottom: 1px solid var(--border);
+            z-index: 100;
+        }
+
+        .nav-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--accent);
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--accent);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: gap 0.3s;
+        }
+
+        .back-link:hover {
+            gap: 0.75rem;
+        }
+
+        .back-link::before {
+            content: "←";
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        .hero {
+            padding: 3rem 0 2rem;
+            text-align: center;
+        }
+
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(3rem, 8vw, 5rem);
+            font-weight: 700;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, #f0fdf4 0%, #22c55e 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .topics-section {
+            margin-bottom: 3rem;
+        }
+
+        .section-label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .topics-scroll {
+            display: flex;
+            gap: 1rem;
+            overflow-x: auto;
+            padding-bottom: 1rem;
+            scrollbar-width: thin;
+            scrollbar-color: var(--accent) var(--bg-card);
+        }
+
+        .topics-scroll::-webkit-scrollbar {
+            height: 6px;
+        }
+
+        .topics-scroll::-webkit-scrollbar-track {
+            background: var(--bg-card);
+            border-radius: 3px;
+        }
+
+        .topics-scroll::-webkit-scrollbar-thumb {
+            background: var(--accent);
+            border-radius: 3px;
+        }
+
+        .topic-item {
+            flex: 0 0 auto;
+            width: 180px;
+            padding: 1.25rem;
+            background: var(--bg-card);
+            border: 2px solid transparent;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+
+        .topic-item:hover, .topic-item.active {
+            border-color: var(--accent);
+            background: rgba(34, 197, 94, 0.15);
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(34, 197, 94, 0.2);
+        }
+
+        .topic-item .topic-icon {
+            width: 45px;
+            height: 45px;
+            background: rgba(34, 197, 94, 0.15);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            margin: 0 auto 0.75rem;
+        }
+
+        .topic-item h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1rem;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .topic-item p {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        .main-layout {
+            display: grid;
+            grid-template-columns: 1fr 320px;
+            gap: 2rem;
+            margin-bottom: 4rem;
+        }
+
+        .content-box {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 3rem;
+            min-height: 650px;
+            backdrop-filter: blur(10px);
+        }
+
+        .content-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .content-number {
+            width: 60px;
+            height: 60px;
+            background: var(--accent);
+            color: var(--bg-dark);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .content-title h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .content-title span {
+            color: var(--accent);
+            font-size: 0.9rem;
+        }
+
+        .content-image {
+            width: 100%;
+            height: 220px;
+            background: linear-gradient(135deg, rgba(34, 197, 94, 0.15) 0%, rgba(34, 197, 94, 0.05) 100%);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .content-image::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at center, rgba(34, 197, 94, 0.2) 0%, transparent 70%);
+        }
+
+        .content-text {
+            color: var(--text-secondary);
+            line-height: 1.8;
+            font-size: 1rem;
+        }
+
+        .content-text p {
+            margin-bottom: 1.5rem;
+        }
+
+        .content-text h4 {
+            color: var(--text-primary);
+            font-family: 'Playfair Display', serif;
+            font-size: 1.25rem;
+            margin: 2rem 0 1rem;
+        }
+
+        .content-text ul {
+            list-style: none;
+            margin-left: 1.5rem;
+        }
+
+        .content-text ul li {
+            padding: 0.5rem 0;
+            position: relative;
+            padding-left: 1.5rem;
+        }
+
+        .content-text ul li::before {
+            content: "•";
+            color: var(--accent);
+            position: absolute;
+            left: 0;
+            font-size: 1.2rem;
+        }
+
+        .step-box {
+            background: rgba(34, 197, 94, 0.1);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin: 1rem 0;
+            position: relative;
+        }
+
+        .step-box .step-number {
+            position: absolute;
+            top: -12px;
+            left: 20px;
+            background: var(--accent);
+            color: var(--bg-dark);
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+
+        .step-box h5 {
+            color: var(--text-primary);
+            font-family: 'Playfair Display', serif;
+            margin-bottom: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .principle-box {
+            background: rgba(34, 197, 94, 0.05);
+            border-left: 3px solid var(--accent);
+            padding: 1rem 1.5rem;
+            margin: 1rem 0;
+        }
+
+        .principle-box strong {
+            color: var(--text-primary);
+        }
+
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .sidebar-logo {
+            text-align: center;
+            padding: 1rem;
+        }
+
+        .sidebar-logo .logo-box {
+            width: 80px;
+            height: 80px;
+            background: var(--accent);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto;
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--bg-dark);
+            position: relative;
+        }
+
+        .sidebar-logo .logo-box::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 15px;
+            background: rgba(34, 197, 94, 0.6);
+            border-radius: 0 0 10px 10px;
+            clip-path: polygon(0 0, 100% 0, 85% 100%, 15% 100%);
+        }
+
+        .sidebar-logo p {
+            margin-top: 1.5rem;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        .sidebar-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .sidebar-card:hover {
+            border-color: var(--accent);
+            background: rgba(34, 197, 94, 0.1);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(34, 197, 94, 0.15);
+        }
+
+        .sidebar-card .card-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(34, 197, 94, 0.15);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            margin-bottom: 1rem;
+        }
+
+        .sidebar-card h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.1rem;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .sidebar-card p {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        footer {
+            background: rgba(2, 6, 23, 0.8);
+            border-top: 1px solid var(--border);
+            padding: 3rem 0;
+            margin-top: 4rem;
+        }
+
+        .footer-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .footer-brand {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .footer-logo {
+            width: 40px;
+            height: 40px;
+            background: var(--accent);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: var(--bg-dark);
+        }
+
+        .footer-brand div h4 {
+            font-size: 1rem;
+            margin-bottom: 0.25rem;
+            color: var(--text-primary);
+        }
+
+        .footer-brand div p {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .footer-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.3s;
+        }
+
+        .footer-links a:hover {
+            color: var(--accent);
+        }
+
+        .copyright {
+            text-align: center;
+            padding-top: 2rem;
+            margin-top: 2rem;
+            border-top: 1px solid var(--border);
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        @media (max-width: 968px) {
+            .main-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                flex-direction: row;
+                overflow-x: auto;
+                align-items: flex-start;
+            }
+
+            .sidebar-logo {
+                display: none;
+            }
+
+            .sidebar-card {
+                min-width: 250px;
+            }
+
+            .content-box {
+                min-height: auto;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .nav-links {
+                display: none;
+            }
+
+            .content-box {
+                padding: 2rem 1.5rem;
+            }
+
+            .footer-content {
+                flex-direction: column;
+                gap: 2rem;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-static"></div>
+    <div class="stars" id="stars"></div>
+
+    <nav>
+        <div class="nav-content">
+            <a href="#" class="logo">ACT</a>
+            <ul class="nav-links">
+                <li><a href="#" class="back-link">Volver a Ciencia</a></li>
+                <li><a href="#">Inicio</a></li>
+                <li><a href="#">Arte</a></li>
+                <li><a href="#">Tecnología</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <h1>Método Científico</h1>
+        <p class="subtitle">El procedimiento sistemático para investigar fenómenos, adquirir nuevos conocimientos y corregir los errores previos. La base del pensamiento científico moderno.</p>
+    </section>
+
+    <section class="topics-section">
+        <div class="container">
+            <p class="section-label">Pilares del Método Científico</p>
+            <div class="topics-scroll" id="topicsScroll">
+                <div class="topic-item active" data-topic="0">
+                    <div class="topic-icon">🔍</div>
+                    <h3>Observación</h3>
+                    <p>El punto de partida</p>
+                </div>
+                <div class="topic-item" data-topic="1">
+                    <div class="topic-icon">❓</div>
+                    <h3>Pregunta e Hipótesis</h3>
+                    <p>Formular explicaciones</p>
+                </div>
+                <div class="topic-item" data-topic="2">
+                    <div class="topic-icon">🧪</div>
+                    <h3>Experimentación</h3>
+                    <p>Prueba controlada</p>
+                </div>
+                <div class="topic-item" data-topic="3">
+                    <div class="topic-icon">📊</div>
+                    <h3>Análisis de Datos</h3>
+                    <p>Interpretar resultados</p>
+                </div>
+                <div class="topic-item" data-topic="4">
+                    <div class="topic-icon">📖</div>
+                    <h3>Teorías y Leyes</h3>
+                    <p>Generalizar conocimiento</p>
+                </div>
+                <div class="topic-item" data-topic="5">
+                    <div class="topic-icon">🔄</div>
+                    <h3>Reproducibilidad</h3>
+                    <p>Verificación colectiva</p>
+                </div>
+                <div class="topic-item" data-topic="6">
+                    <div class="topic-icon">⚖️</div>
+                    <h3>Objetividad y Ética</h3>
+                    <p>Integridad científica</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="main-layout container">
+        <div class="content-box" id="contentBox">
+            <div class="content-header">
+                <div class="content-number">01</div>
+                <div class="content-title">
+                    <h2>Observación</h2>
+                    <span>El primer paso hacia el conocimiento</span>
+                </div>
+            </div>
+
+            <div class="content-image" id="contentImage">🔍</div>
+
+            <div class="content-text" id="contentText">
+                <p>La observación es el fundamento de toda investigación científica. Consiste en percibir y registrar fenómenos naturales de manera sistemática y rigurosa. Una buena observación no es pasiva; requiere atención dirigida, registro preciso y, frecuentemente, el uso de instrumentos que extiendan nuestros sentidos.</p>
+                
+                <h4>Tipos de Observación</h4>
+                <p>La observación puede ser cualitativa (describe características) o cuantitativa (mide magnitudes). Puede realizarse en condiciones naturales (observación directa) o en entornos controlados (experimentos). La observación sistemática implica planificación, mientras que la casual puede descubrir fenómenos inesperados.</p>
+                
+                <div class="step-box">
+                    <div class="step-number">1</div>
+                    <h5>Observación Cualitativa</h5>
+                    <p>Describe propiedades sin medición numérica: color, textura, comportamiento, patrones visuales. Es el primer acercamiento a un fenómeno desconocido.</p>
+                </div>
+
+                <div class="step-box">
+                    <div class="step-number">2</div>
+                    <h5>Observación Cuantitativa</h5>
+                    <p>Utiliza instrumentos de medición para obtener datos numéricos precisos: tiempo, masa, temperatura, distancia. Permite análisis matemático.</p>
+                </div>
+                
+                <h4>Registro y Documentación</h4>
+                <ul>
+                    <li><strong>Cuaderno de laboratorio:</strong> Registro cronológico de todas las actividades</li>
+                    <li><strong>Datos primarios:</strong> Mediciones originales sin procesar</li>
+                    <li><strong>Fotografías y videos:</strong> Documentación visual objetiva</li>
+                    <li><strong>Bases de datos:</strong> Almacenamiento estructurado para análisis posterior</li>
+                    <li><strong>Replicabilidad:</strong> Suficiente detalle para que otros repitan la observación</li>
+                </ul>
+
+                <h4>El Papel de los Instrumentos</h4>
+                <p>Los instrumentos científicos extienden nuestras capacidades perceptivas: microscopios revelan lo diminuto, telescopios lo lejano, sensores detectan lo imperceptible. Sin embargo, todo instrumento introduce incertidumbre de medición que debe cuantificarse y reportarse.</p>
+            </div>
+        </div>
+
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <div class="logo-box">C</div>
+                <p>Arte • Ciencia • Tecnología</p>
+            </div>
+
+            <div class="sidebar-card">
+                <div class="card-icon">🏛️</div>
+                <h3>Científicos Históricos</h3>
+                <p>Galileo, Newton, Curie, Einstein y otros que definieron el método moderno.</p>
+            </div>
+
+            <div class="sidebar-card">
+                <div class="card-icon">💡</div>
+                <h3>Descubrimientos Revolucionarios</h3>
+                <p>Penicilina, teoría de la relatividad, estructura del ADN y otros hitos.</p>
+            </div>
+
+            <div class="sidebar-card">
+                <div class="card-icon">🔬</div>
+                <h3>Herramientas Modernas</h3>
+                <p>IA en investigación, big data, simulaciones computacionales y open science.</p>
+            </div>
+
+            <div class="sidebar-logo">
+                <div class="logo-box">C</div>
+                <p>Explora el conocimiento</p>
+            </div>
+        </aside>
+    </section>
+
+    <footer>
+        <div class="footer-content">
+            <div class="footer-brand">
+                <div class="footer-logo">C</div>
+                <div>
+                    <h4>ACT Revista Digital</h4>
+                    <p>Arte • Ciencia • Tecnología</p>
+                </div>
+            </div>
+            <div class="footer-links">
+                <a href="#">Sección: Método Científico</a>
+                <a href="#">Explora el conocimiento</a>
+            </div>
+        </div>
+        <div class="copyright">
+            © 2026 ACT Revista Digital. Todos los derechos reservados.
+        </div>
+    </footer>
+
+    <script>
+        const topicsData = [
+            {
+                number: "01",
+                title: "Observación",
+                subtitle: "El primer paso hacia el conocimiento",
+                icon: "🔍",
+                content: `
+                    <p>La observación es el fundamento de toda investigación científica. Consiste en percibir y registrar fenómenos naturales de manera sistemática y rigurosa. Una buena observación no es pasiva; requiere atención dirigida, registro preciso y, frecuentemente, el uso de instrumentos que extiendan nuestros sentidos.</p>
+                    
+                    <h4>Tipos de Observación</h4>
+                    <p>La observación puede ser cualitativa (describe características) o cuantitativa (mide magnitudes). Puede realizarse en condiciones naturales (observación directa) o en entornos controlados (experimentos). La observación sistemática implica planificación, mientras que la casual puede descubrir fenómenos inesperados.</p>
+                    
+                    <div class="step-box">
+                        <div class="step-number">1</div>
+                        <h5>Observación Cualitativa</h5>
+                        <p>Describe propiedades sin medición numérica: color, textura, comportamiento, patrones visuales. Es el primer acercamiento a un fenómeno desconocido.</p>
+                    </div>
+
+                    <div class="step-box">
+                        <div class="step-number">2</div>
+                        <h5>Observación Cuantitativa</h5>
+                        <p>Utiliza instrumentos de medición para obtener datos numéricos precisos: tiempo, masa, temperatura, distancia. Permite análisis matemático.</p>
+                    </div>
+                    
+                    <h4>Registro y Documentación</h4>
+                    <ul>
+                        <li><strong>Cuaderno de laboratorio:</strong> Registro cronológico de todas las actividades</li>
+                        <li><strong>Datos primarios:</strong> Mediciones originales sin procesar</li>
+                        <li><strong>Fotografías y videos:</strong> Documentación visual objetiva</li>
+                        <li><strong>Bases de datos:</strong> Almacenamiento estructurado para análisis posterior</li>
+                        <li><strong>Replicabilidad:</strong> Suficiente detalle para que otros repitan la observación</li>
+                    </ul>
+
+                    <h4>El Papel de los Instrumentos</h4>
+                    <p>Los instrumentos científicos extienden nuestras capacidades perceptivas: microscopios revelan lo diminuto, telescopios lo lejano, sensores detectan lo imperceptible. Sin embargo, todo instrumento introduce incertidumbre de medición que debe cuantificarse y reportarse.</p>
+                `
+            },
+            {
+                number: "02",
+                title: "Pregunta e Hipótesis",
+                subtitle: "Formular explicaciones comprobables",
+                icon: "❓",
+                content: `
+                    <p>A partir de observaciones sistemáticas surgen preguntas que buscan explicar los fenómenos observados. La hipótesis es una respuesta tentativa, una proposición comprobable que predice una relación entre variables. Debe ser específica, testeable y falsable.</p>
+                    
+                    <h4>Características de una Buena Hipótesis</h4>
+                    <p>Una hipótesis científica debe ser: (1) Falsable: susceptible de ser refutada por evidencia empírica; (2) Específica: variables claramente definidas; (3) Predictiva: anticipa resultados observables; (4) Fundamentada: basada en conocimiento previo; (5) Parsimoniosa: la explicación más simple que ajusta los datos.</p>
+                    
+                    <div class="principle-box">
+                        <strong>Ejemplo de hipótesis falsable:</strong> "Si aumenta la concentración de CO₂ en la atmósfera, entonces la temperatura global promedio aumentará en los próximos 50 años."
+                    </div>
+                    
+                    <h4>Variables en la Investigación</h4>
+                    <ul>
+                        <li><strong>Variable independiente:</strong> La que el investigador manipula o controla</li>
+                        <li><strong>Variable dependiente:</strong> La que se mide como resultado</li>
+                        <li><strong>Variables controladas:</strong> Factores mantenidos constantes para aislar el efecto</li>
+                        <li><strong>Variables confusoras:</strong> Factores no controlados que pueden afectar los resultados</li>
+                        <li><strong>Grupos de control:</strong> Condición de referencia sin la variable independiente</li>
+                    </ul>
+
+                    <h4>Del Problema a la Hipótesis</h4>
+                    <p>El proceso típico incluye: identificación del problema mediante observación, revisión de literatura científica existente, formulación de preguntas específicas, desarrollo de hipótesis alternativas (nula y alternativa), y definición operacional de variables. La hipótesis nula postula ausencia de efecto, mientras la alternativa postula su existencia.</p>
+                `
+            },
+            {
+                number: "03",
+                title: "Experimentación",
+                subtitle: "Prueba controlada de hipótesis",
+                icon: "🧪",
+                content: `
+                    <p>El experimento es el procedimiento diseñado para probar una hipótesis bajo condiciones controladas. Permite establecer relaciones causa-efecto manipulando variables independientes y midiendo sus efectos en variables dependientes, mientras se controlan factores externos.</p>
+                    
+                    <h4>Diseños Experimentales</h4>
+                    <p>El diseño experimental más riguroso es el aleatorio controlado: sujetos asignados aleatoriamente a grupos experimental y de control, con doble ciego (ni investigadores ni participantes saben quién recibe el tratamiento). Esto minimiza sesgos de selección, placebo y expectativas.</p>
+                    
+                    <div class="step-box">
+                        <div class="step-number">1</div>
+                        <h5>Diseño Pre-experimental</h5>
+                        <p>Un solo grupo, medición antes y después. Carece de control riguroso, pero es útil para exploración inicial.</p>
+                    </div>
+
+                    <div class="step-box">
+                        <div class="step-number">2</div>
+                        <h5>Diseño Cuasi-experimental</h5>
+                        <p>Grupos no aleatorios o medidas temporales. Útil cuando la aleatorización no es ética o factible.</p>
+                    </div>
+
+                    <div class="step-box">
+                        <div class="step-number">3</div>
+                        <h5>Diseño Experimental Puro</h5>
+                        <p>Aleatorización, control, replicación. El estándar de oro para establecer causalidad.</p>
+                    </div>
+                    
+                    <h4>Control de Variables</h4>
+                    <ul>
+                        <li><strong>Repetibilidad:</strong> Múltiples repeticiones para estimar variabilidad</li>
+                        <li><strong>Replicación:</strong> Diferentes investigadores repiten el experimento</li>
+                        <li><strong>Contrabalanceo:</strong> Alternar orden de condiciones para evitar efectos de secuencia</li>
+                        <li><strong>Normalización:</strong> Estandarizar condiciones ambientales y procedimientos</li>
+                        <li><strong>Calibración:</strong> Verificar instrumentos contra estándares conocidos</li>
+                    </ul>
+
+                    <h4>Limitaciones y Ética</h4>
+                    <p>No todos los fenómenos son experimentalmente manipulables (eventos astronómicos, procesos históricos). En investigación con humanos y animales, el beneficio potencial debe superar los riesgos, con consentimiento informado y revisión por comités de ética.</p>
+                `
+            },
+            {
+                number: "04",
+                title: "Análisis de Datos",
+                subtitle: "Interpretar resultados empíricos",
+                icon: "📊",
+                content: `
+                    <p>El análisis de datos transforma observaciones brutas en conocimiento significativo. Implica organizar, procesar y interpretar información numérica utilizando herramientas estadísticas, visualización gráfica y razonamiento lógico para determinar si los resultados apoyan o refutan la hipótesis.</p>
+                    
+                    <h4>Estadística Descriptiva</h4>
+                    <p>Resume características principales del conjunto de datos: medidas de tendencia central (media, mediana, moda), medidas de dispersión (desviación estándar, rango, varianza), y distribución de frecuencias. Permite visualizar patrones antes de inferencias formales.</p>
+                    
+                    <div class="principle-box">
+                        <strong>Significancia estadística:</strong> Un resultado es estadísticamente significativo cuando la probabilidad de obtenerlo por azar es menor que un umbral predefinido (típicamente p < 0.05).
+                    </div>
+                    
+                    <h4>Estadística Inferencial</h4>
+                    <ul>
+                        <li><strong>Prueba t de Student:</strong> Compara medias de dos grupos</li>
+                        <li><strong>ANOVA:</strong> Análisis de varianza para múltiples grupos</li>
+                        <li><strong>Correlación:</strong> Mide asociación lineal entre variables (r de Pearson)</li>
+                        <li><strong>Regresión:</strong> Predicción de variable dependiente desde independientes</li>
+                        <li><strong>Chi-cuadrado:</strong> Asociación entre variables categóricas</li>
+                        <li><strong>Intervalos de confianza:</strong> Rango probable del parámetro poblacional</li>
+                    </ul>
+
+                    <h4>Errores Comunes</h4>
+                    <p>El error Tipo I (falso positivo) rechaza la hipótesis nula verdadera. El error Tipo II (falso negativo) no rechaza la hipótesis nula falsa. El p-hacking (buscar hasta encontrar significancia) y la falta de replicación son problemas serios en la investigación moderna. La ciencia abierta promueve pre-registro de protocolos para mitigar estos sesgos.</p>
+                `
+            },
+            {
+                number: "05",
+                title: "Teorías y Leyes",
+                subtitle: "Generalizar el conocimiento",
+                icon: "📖",
+                content: `
+                    <p>Cuando una hipótesis resiste múltiples pruebas y explica diversos fenómenos, puede evolucionar hacia teoría o ley científica. Estos conceptos representan diferentes niveles de comprensión: las leyes describen regularidades observadas, mientras las teorías explican por qué ocurren.</p>
+                    
+                    <h4>Diferencia entre Teoría y Ley</h4>
+                    <p>Una <strong>ley científica</strong> es una descripción concisa de un fenómeno observable bajo condiciones específicas (ej: leyes de Kepler sobre movimiento planetario). Una <strong>teoría científica</strong> es una explicación comprehensiva sustentada por vasta evidencia que integra leyes, hipótesis y hechos (ej: teoría de la evolución, relatividad general).</p>
+                    
+                    <div class="principle-box">
+                        <strong>Teorías científicas no son "solo teorías":</strong> En ciencia, "teoría" denota el nivel más alto de certeza, no especulación. La teoría gravitacional y la germinal son tan bien establecidas como cualquier ley.
+                    </div>
+                    
+                    <h4>Características de las Teorías Científicas</h4>
+                    <ul>
+                        <li><strong>Explicativa:</strong> Proporciona mecanismos causales</li>
+                        <li><strong>Predictiva:</strong> Anticipa fenómenos no aún observados</li>
+                        <li><strong>Consistente:</strong> Compatible con leyes y teorías establecidas</li>
+                        <li><strong>Falsable:</strong> Susceptible de refutación por nueva evidencia</li>
+                        <li><strong>Parcimoniosa:</strong> Explicación más simple que cubre los hechos</li>
+                        <li><strong>Fecunda:</strong> Genera nuevas preguntas e investigaciones</li>
+                    </ul>
+
+                    <h4>Evolución del Conocimiento</h4>
+                    <p>Las teorías pueden refinarse (teoría de la evolución incorporando genética), ampliar su dominio (mecánica cuántica), o ser reemplazadas por explicaciones más precisas (mecánica newtoniana por relatividad en condiciones extremas). El progreso científico es acumulativo y autocorrectivo.</p>
+                `
+            },
+            {
+                number: "06",
+                title: "Reproducibilidad",
+                subtitle: "Verificación colectiva del conocimiento",
+                icon: "🔄",
+                content: `
+                    <p>La reproducibilidad es el principio de que los resultados científicos deben obtenerse consistentemente cuando el experimento se repite bajo las mismas condiciones. Es el mecanismo de autocorrección de la ciencia: hallazgos que no se reproducen son cuestionados y eventualmente descartados.</p>
+                    
+                    <h4>Tipos de Reproducibilidad</h4>
+                    <p>La <strong>repetibilidad</strong> implica que el mismo investigador obtiene resultados consistentes en múltiples ensayos. La <strong>replicabilidad</strong> significa que investigadores independientes llegan a conclusiones similares usando los mismos métodos. La <strong>reproducibilidad computacional</strong> requiere que análisis de datos puedan repetirse con el mismo código y datos.</p>
+                    
+                    <div class="step-box">
+                        <div class="step-number">1</div>
+                        <h5>Crisis de Replicación</h5>
+                        <p>Estudios recientes muestran que muchos hallazgos publicados, especialmente en psicología y medicina, no se replican. Esto ha impulsado reformas en prácticas de investigación.</p>
+                    </div>
+
+                    <div class="step-box">
+                        <div class="step-number">2</div>
+                        <h5>Soluciones Propuestas</h5>
+                        <p>Pre-registro de protocolos, estudios de replicación sistemáticos, publicación de datos crudos, análisis bayesianos, y mayor énfasis en tamaños de efecto sobre p-values.</p>
+                    </div>
+                    
+                    <h4>Ciencia Abierta</h4>
+                    <ul>
+                        <li><strong>Open data:</strong> Datos de investigación disponibles públicamente</li>
+                        <li><strong>Open code:</strong> Código de análisis accesible para verificación</li>
+                        <li><strong>Preprints:</strong> Publicación temprana antes de revisión por pares</li>
+                        <li><strong>Revisión abierta:</strong> Proceso de evaluación transparente</li>
+                        <li><strong>Acceso abierto:</strong> Artículos científicos sin barreras de pago</li>
+                    </ul>
+
+                    <h4>Revisión por Pares</h4>
+                    <p>El sistema de peer review somete manuscritos a evaluación anónima por expertos antes de publicación. Aunque imperfecto (sesgos, conflictos de interés), sigue siendo el estándar para filtrar investigación de baja calidad. La revisión post-publicación y comentarios abiertos complementan este proceso.</p>
+                `
+            },
+            {
+                number: "07",
+                title: "Objetividad y Ética",
+                subtitle: "Integridad en la investigación",
+                icon: "⚖️",
+                content: `
+                    <p>La objetividad científica aspira a que las conclusiones estén determinadas por evidencia empírica y no por prejuicios personales, intereses económicos o presiones sociales. La ética de la investigación establece límites sobre qué métodos son moralmente aceptables para generar conocimiento.</p>
+                    
+                    <h4>Fuentes de Sesgo</h4>
+                    <p>El sesgo de confirmación lleva a buscar evidencia que apoye creencias previas. El sesgo de publicación favorece resultados positivos sobre nulos. Los conflictos de interés financieros pueden influir en diseño e interpretación. La conciencia de estos sesgos y procedimientos para mitigarlos son esenciales para la integridad científica.</p>
+                    
+                    <div class="principle-box">
+                        <strong>Principio de precaución:</strong> Cuando una actividad plantea amenazas de daño a la salud o el medio ambiente, la ausencia de certeza científica absoluta no debe usarse como excusa para posponer medidas preventivas.
+                    </div>
+                    
+                    <h4>Principios Éticos Fundamentales</h4>
+                    <ul>
+                        <li><strong>Beneficencia:</strong> Maximizar beneficios y minimizar daños</li>
+                        <li><strong>No maleficencia:</strong> "Primero, no dañar" (primum non nocere)</li>
+                        <li><strong>Autonomía:</strong> Respetar la capacidad de decisión informada</li>
+                        <li><strong>Justicia:</strong> Distribución equitativa de beneficios y riesgos</li>
+                        <li><strong>Honestidad:</strong> Reportar métodos y resultados verdaderamente</li>
+                        <li><strong>Responsabilidad:</strong> Rendir cuentas por las consecuencias de la investigación</li>
+                    </ul>
+
+                    <h4>Conducta Responsable</h4>
+                    <p>La mala conducta científica incluye fabricación (inventar datos), falsificación (manipular resultados) y plagio (apropiarse del trabajo ajeno). Las instituciones deben tener mecanismos para investigar denuncias y proteger denunciantes. La formación en ética es requisito en programas de investigación modernos.</p>
+                `
+            }
+        ];
+
+        function createStars() {
+            const starsContainer = document.getElementById('stars');
+            const starCount = 30;
+            
+            for (let i = 0; i < starCount; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.opacity = Math.random() * 0.5 + 0.3;
+                starsContainer.appendChild(star);
+            }
+        }
+
+        function updateTopic(index) {
+            const data = topicsData[index];
+            
+            document.querySelector('.content-number').textContent = data.number;
+            document.querySelector('.content-title h2').textContent = data.title;
+            document.querySelector('.content-title span').textContent = data.subtitle;
+            
+            document.getElementById('contentImage').textContent = data.icon;
+            
+            document.getElementById('contentText').innerHTML = data.content;
+            
+            document.querySelectorAll('.topic-item').forEach((item, i) => {
+                if (i === index) {
+                    item.classList.add('active');
+                } else {
+                    item.classList.remove('active');
+                }
+            });
+        }
+
+        function initInteractions() {
+            const topicItems = document.querySelectorAll('.topic-item');
+            
+            topicItems.forEach((item, index) => {
+                item.addEventListener('click', () => {
+                    updateTopic(index);
+                });
+            });
+        }
+
+        window.addEventListener('load', () => {
+            createStars();
+            initInteractions();
+        });
+    </script>
+</body>
+</html>

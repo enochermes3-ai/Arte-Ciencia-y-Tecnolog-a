@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta http-equiv="content-type" content="text/html; charset=UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ACT - Pintura</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&amp;family=Inter:wght@300;400;500;600&amp;display=swap"
+      rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-dark: #0a0f1a;
+            --bg-card: rgba(15, 23, 42, 0.6);
+            --accent: #60a5fa;
+            --accent-glow: rgba(96, 165, 250, 0.3);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --border: rgba(96, 165, 250, 0.2);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* Fondo estático con gradiente azul */
+        .bg-static {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: radial-gradient(ellipse at bottom, #0f172a 0%, #020617 100%);
+        }
+
+        /* Partículas simples */
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .star {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: rgba(96, 165, 250, 0.6);
+            border-radius: 50%;
+            box-shadow: 0 0 4px rgba(96, 165, 250, 0.8);
+        }
+
+        /* Navegación */
+        nav {
+            position: relative;
+            width: 100%;
+            padding: 1.5rem 5%;
+            background: rgba(10, 15, 26, 0.9);
+            border-bottom: 1px solid var(--border);
+            z-index: 100;
+        }
+
+        .nav-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--accent);
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--accent);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: gap 0.3s;
+        }
+
+        .back-link:hover {
+            gap: 0.75rem;
+        }
+
+        .back-link::before {
+            content: "←";
+        }
+
+        /* Contenedor principal */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        /* Hero Section - SIN badge */
+        .hero {
+            padding: 3rem 0 2rem;
+            text-align: center;
+        }
+
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(3rem, 8vw, 5rem);
+            font-weight: 700;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, #f8fafc 0%, #60a5fa 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Sección de temas deslizable horizontal */
+        .topics-section {
+            margin-bottom: 3rem;
+        }
+
+        .section-label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .topics-scroll {
+            display: flex;
+            gap: 1rem;
+            overflow-x: auto;
+            padding-bottom: 1rem;
+            scrollbar-width: thin;
+            scrollbar-color: var(--accent) var(--bg-card);
+        }
+
+        .topics-scroll::-webkit-scrollbar {
+            height: 6px;
+        }
+
+        .topics-scroll::-webkit-scrollbar-track {
+            background: var(--bg-card);
+            border-radius: 3px;
+        }
+
+        .topics-scroll::-webkit-scrollbar-thumb {
+            background: var(--accent);
+            border-radius: 3px;
+        }
+
+        .topic-item {
+            flex: 0 0 auto;
+            width: 180px;
+            padding: 1.25rem;
+            background: var(--bg-card);
+            border: 2px solid transparent;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+
+        .topic-item:hover, .topic-item.active {
+            border-color: var(--accent);
+            background: rgba(96, 165, 250, 0.1);
+            transform: translateY(-5px);
+        }
+
+        .topic-item .topic-icon {
+            width: 45px;
+            height: 45px;
+            background: rgba(96, 165, 250, 0.1);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            margin: 0 auto 0.75rem;
+        }
+
+        .topic-item h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1rem;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .topic-item p {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        /* Layout principal: contenido + sidebar */
+        .main-layout {
+            display: grid;
+            grid-template-columns: 1fr 320px;
+            gap: 2rem;
+            margin-bottom: 4rem;
+        }
+
+        /* Rectángulo vertical de contenido */
+        .content-box {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 3rem;
+            min-height: 650px;
+        }
+
+        .content-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .content-number {
+            width: 60px;
+            height: 60px;
+            background: var(--accent);
+            color: var(--bg-dark);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .content-title h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .content-title span {
+            color: var(--accent);
+            font-size: 0.9rem;
+        }
+
+        .content-image {
+            width: 100%;
+            height: 220px;
+            background: linear-gradient(135deg, rgba(96, 165, 250, 0.1) 0%, rgba(96, 165, 250, 0.05) 100%);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .content-image::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at center, rgba(96, 165, 250, 0.2) 0%, transparent 70%);
+        }
+
+        .content-text {
+            color: var(--text-secondary);
+            line-height: 1.8;
+            font-size: 1rem;
+        }
+
+        .content-text p {
+            margin-bottom: 1.5rem;
+        }
+
+        .content-text h4 {
+            color: var(--text-primary);
+            font-family: 'Playfair Display', serif;
+            font-size: 1.25rem;
+            margin: 2rem 0 1rem;
+        }
+
+        .content-text ul {
+            list-style: none;
+            margin-left: 1.5rem;
+        }
+
+        .content-text ul li {
+            padding: 0.5rem 0;
+            position: relative;
+            padding-left: 1.5rem;
+        }
+
+        .content-text ul li::before {
+            content: "•";
+            color: var(--accent);
+            position: absolute;
+            left: 0;
+            font-size: 1.2rem;
+        }
+
+        /* Sidebar con logo y cards */
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        /* Logo en sidebar */
+        .sidebar-logo {
+            text-align: center;
+            padding: 1rem;
+        }
+
+        .sidebar-logo .logo-box {
+            width: 80px;
+            height: 80px;
+            background: var(--accent);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto;
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--bg-dark);
+            position: relative;
+        }
+
+        .sidebar-logo .logo-box::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 15px;
+            background: rgba(96, 165, 250, 0.6);
+            border-radius: 0 0 10px 10px;
+            clip-path: polygon(0 0, 100% 0, 85% 100%, 15% 100%);
+        }
+
+        .sidebar-logo p {
+            margin-top: 1.5rem;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        /* Cards del sidebar */
+        .sidebar-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .sidebar-card:hover {
+            border-color: var(--accent);
+            background: rgba(96, 165, 250, 0.1);
+            transform: translateY(-3px);
+        }
+
+        .sidebar-card .card-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(96, 165, 250, 0.1);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            margin-bottom: 1rem;
+        }
+
+        .sidebar-card h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.1rem;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .sidebar-card p {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        /* Footer */
+        footer {
+            background: rgba(2, 6, 23, 0.8);
+            border-top: 1px solid var(--border);
+            padding: 3rem 0;
+            margin-top: 4rem;
+        }
+
+        .footer-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .footer-brand {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .footer-logo {
+            width: 40px;
+            height: 40px;
+            background: var(--accent);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: var(--bg-dark);
+        }
+
+        .footer-brand div h4 {
+            font-size: 1rem;
+            margin-bottom: 0.25rem;
+            color: var(--text-primary);
+        }
+
+        .footer-brand div p {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .footer-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.3s;
+        }
+
+        .footer-links a:hover {
+            color: var(--accent);
+        }
+
+        .copyright {
+            text-align: center;
+            padding-top: 2rem;
+            margin-top: 2rem;
+            border-top: 1px solid var(--border);
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 968px) {
+            .main-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                flex-direction: row;
+                overflow-x: auto;
+                align-items: flex-start;
+            }
+
+            .sidebar-logo {
+                display: none;
+            }
+
+            .sidebar-card {
+                min-width: 250px;
+            }
+
+            .content-box {
+                min-height: auto;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .nav-links {
+                display: none;
+            }
+
+            .content-box {
+                padding: 2rem 1.5rem;
+            }
+
+            .footer-content {
+                flex-direction: column;
+                gap: 2rem;
+                text-align: center;
+            }
+        }
+    </style>
+  </head>
+  <body>
+    <!-- Fondo estático -->
+    <div class="bg-static"></div>
+    <div class="stars" id="stars"></div>
+    <!-- Navegación -->
+    <nav>
+      <div class="nav-content"> <a href="#" class="logo">ACT</a>
+        <ul class="nav-links">
+          <li><a href="#" class="back-link">Volver a Arte</a></li>
+          <li><a href="#">Inicio</a></li>
+          <li><a href="#">Ciencia</a></li>
+          <li><a href="#">Tecnología</a></li>
+        </ul>
+      </div>
+    </nav>
+    <!-- Hero Section - SIN badge/óvalo -->
+    <section class="hero">
+      <h1>Pintura</h1>
+      <p class="subtitle">El arte de crear imágenes bidimensionales utilizando
+        color, línea y composición para expresar emociones, ideas y realidades.</p>
+    </section>
+    <!-- Sección de temas deslizable horizontal - 7 TEMAS -->
+    <section class="topics-section">
+      <div class="container">
+        <p class="section-label">Fundamentos de la Pintura</p>
+        <div class="topics-scroll" id="topicsScroll">
+          <div class="topic-item active" data-topic="0">
+            <div class="topic-icon">🎨</div>
+            <h3>Color y Tono</h3>
+            <p>Teoría cromática</p>
+          </div>
+          <div class="topic-item" data-topic="1">
+            <div class="topic-icon">✏️</div>
+            <h3>Línea y Forma</h3>
+            <p>Elementos gráficos</p>
+          </div>
+          <div class="topic-item" data-topic="2">
+            <div class="topic-icon">🖼️</div>
+            <h3>Composición</h3>
+            <p>Organización visual</p>
+          </div>
+          <div class="topic-item" data-topic="3">
+            <div class="topic-icon">📐</div>
+            <h3>Perspectiva</h3>
+            <p>Profundidad y espacio</p>
+          </div>
+          <div class="topic-item" data-topic="4">
+            <div class="topic-icon">💡</div>
+            <h3>Luz y Sombra</h3>
+            <p>Claroscuro y volumen</p>
+          </div>
+          <div class="topic-item" data-topic="5">
+            <div class="topic-icon">🧱</div>
+            <h3>Textura y Materia</h3>
+            <p>Impasto y tacto</p>
+          </div>
+          <div class="topic-item" data-topic="6">
+            <div class="topic-icon">🖌️</div>
+            <h3>Técnicas de Pintura</h3>
+            <p>Óleo, acuarela, acrílico</p>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- Layout principal -->
+    <section class="main-layout container">
+      <!-- Rectángulo vertical de contenido -->
+      <div class="content-box" id="contentBox">
+        <div class="content-header">
+          <div class="content-number">01</div>
+          <div class="content-title">
+            <h2>Color y Tono</h2>
+            <span>Fundamento esencial de la pintura</span> </div>
+        </div>
+        <div class="content-image" id="contentImage">🎨</div>
+        <div class="content-text" id="contentText">
+          <p>El color es el elemento más emotivo y expresivo de la pintura. Su
+            dominio permite al artista crear atmósferas, transmitir sensaciones
+            y dirigir la atención del espectador. La teoría del color estudia
+            cómo los pigmentos se mezclan, cómo interactúan entre sí y cómo
+            percibimos sus diferentes cualidades.</p>
+          <h4>El Circulo Cromático</h4>
+          <p>Desarrollado por Isaac Newton y perfeccionado por Johann Wolfgang
+            von Goethe, el círculo cromático organiza los colores según su
+            relación física y perceptual. Los colores primarios (rojo, amarillo,
+            azul) se mezclan para crear secundarios (naranja, verde, violeta),
+            que a su vez generan los terciarios.</p>
+          <h4>Propiedades del Color</h4>
+          <ul>
+            <li><strong>Matiz:</strong> El nombre del color (rojo, azul, verde)</li>
+            <li><strong>Saturación:</strong> Intensidad o pureza del color</li>
+            <li><strong>Valor/Tono:</strong> Claridad u oscuridad del color</li>
+            <li><strong>Temperatura:</strong> Sensación de calor (rojo, naranja)
+              o frío (azul, verde)</li>
+          </ul>
+          <h4>Armonías de Color </h4>
+          <p>Los pintores utilizan diferentes esquemas de color para crear
+            equilibrio visual: colores complementarios (opuestos en el círculo)
+            generan contraste máximo; los análogos (adyacentes) producen armonía
+            suave; las triadas ofrecen variedad equilibrada.</p>
+        </div>
+      </div>
+      <!-- Sidebar con logo arriba y abajo -->
+      <aside class="sidebar">
+        <!-- Logo arriba -->
+        <div class="sidebar-logo">
+          <div class="logo-box">A</div>
+          <p>Arte • Ciencia • Tecnología</p>
+        </div>
+        <!-- Cards SIN "Próximamente" -->
+        <div class="sidebar-card">
+          <div class="card-icon"><a href="1.1.1">🖼️</a></div>
+          <a href="1.1.1"> </a>
+          <h3><a href="1.1.1">Pinturas más Famosas</a></h3>
+          <a href="1.1.1"> </a>
+          <p><a href="1.1.1">Descubre las obras maestras que cambiaron la
+              historia del arte, desde la Mona Lisa hasta el Guernica.</a></p>
+        </div>
+        <div class="sidebar-card">
+          <div class="card-icon">👨‍🎨</div>
+          <h3>Pintores más Famosos</h3>
+          <p>Conoce las vidas y obras de los grandes maestros: Leonardo, Van
+            Gogh, Picasso, Frida Kahlo y más.</p>
+        </div>
+        <div class="sidebar-card">
+          <div class="card-icon">🎭</div>
+          <h3>Estilos de Pintura</h3>
+          <p>Explora los movimientos artísticos que definieron épocas:
+            Renacimiento, Barroco, Impresionismo, Cubismo.</p>
+        </div>
+        <!-- Logo abajo -->
+        <div class="sidebar-logo">
+          <div class="logo-box">A</div>
+          <p>Explora el conocimiento</p>
+        </div>
+      </aside>
+    </section>
+    <!-- Footer -->
+    <footer>
+      <div class="footer-content">
+        <div class="footer-brand">
+          <div class="footer-logo">A</div>
+          <div>
+            <h4>ACT Revista Digital</h4>
+            <p>Arte • Ciencia • Tecnología</p>
+          </div>
+        </div>
+        <div class="footer-links"> <a href="#">Sección: Pintura</a> <a href="#">Explora
+            el conocimiento</a> </div>
+      </div>
+      <div class="copyright"> © 2026 ACT Revista Digital. Todos los derechos
+        reservados. </div>
+    </footer>
+    <script>
+        // Datos de los 7 temas de pintura
+        const topicsData = [
+            {
+                number: "01",
+                title: "Color y Tono",
+                subtitle: "Fundamento esencial de la pintura",
+                icon: "🎨",
+                content: `
+                    <p>El color es el elemento más emotivo y expresivo de la pintura. Su dominio permite al artista crear atmósferas, transmitir sensaciones y dirigir la atención del espectador. La teoría del color estudia cómo los pigmentos se mezclan, cómo interactúan entre sí y cómo percibimos sus diferentes cualidades.</p>
+                    
+                    <h4>El Circulo Cromático</h4>
+                    <p>Desarrollado por Isaac Newton y perfeccionado por Johann Wolfgang von Goethe, el círculo cromático organiza los colores según su relación física y perceptual. Los colores primarios (rojo, amarillo, azul) se mezclan para crear secundarios (naranja, verde, violeta), que a su vez generan los terciarios.</p>
+                    
+                    <h4>Propiedades del Color</h4>
+                    <ul>
+                        <li><strong>Matiz:</strong> El nombre del color (rojo, azul, verde)</li>
+                        <li><strong>Saturación:</strong> Intensidad o pureza del color</li>
+                        <li><strong>Valor/Tono:</strong> Claridad u oscuridad del color</li>
+                        <li><strong>Temperatura:</strong> Sensación de calor (rojo, naranja) o frío (azul, verde)</li>
+                    </ul>
+
+                    <h4>Armonías de Color</h4>
+                    <p>Los pintores utilizan diferentes esquemas de color para crear equilibrio visual: colores complementarios (opuestos en el círculo) generan contraste máximo; los análogos (adyacentes) producen armonía suave; las triadas ofrecen variedad equilibrada.</p>
+                `
+            },
+            {
+                number: "02",
+                title: "Línea y Forma",
+                subtitle: "Elementos gráficos fundamentales",
+                icon: "✏️",
+                content: `
+                    <p>La línea es el elemento más básico del lenguaje visual. Puede definir contornos, sugerir movimiento, crear texturas y expresar emociones. La forma, por su parte, es el área definida por líneas o cambios de color, valor y textura.</p>
+                    
+                    <h4>Tipos de Línea</h4>
+                    <p>La línea puede ser recta o curva, gruesa o delgada, continua o interrumpida. Cada variación comunica diferentes sensaciones: las líneas horizontales sugieren calma y estabilidad; las verticales, fuerza y elevación; las diagonales, movimiento y dinamismo; las curvas, fluidez y organicidad.</p>
+                    
+                    <h4>Formas Geométricas y Orgánicas</h4>
+                    <ul>
+                        <li><strong>Formas geométricas:</strong> Círculos, cuadrados, triángulos. Sugieren orden, racionalidad y estabilidad</li>
+                        <li><strong>Formas orgánicas:</strong> Irregulares, curvilíneas. Evocan naturaleza, crecimiento y fluidez</li>
+                        <li><strong>Formas positivas:</strong> El objeto principal, lo que ocupa espacio</li>
+                        <li><strong>Formas negativas:</strong> El espacio alrededor y entre los objetos</li>
+                    </ul>
+
+                    <h4>El Dibujo como Fundamento</h4>
+                    <p>El dibujo es la base de toda pintura. Los grandes maestros como Leonardo da Vinci y Miguel Ángel dedicaban años al perfeccionamiento del dibujo antes de abordar la pintura en color. La línea precisa permite construir formas tridimensionales sobre la superficie bidimensional.</p>
+                `
+            },
+            {
+                number: "03",
+                title: "Composición",
+                subtitle: "Organización visual de la obra",
+                icon: "🖼️",
+                content: `
+                    <p>La composición es la disposición ordenada de los elementos visuales en una obra de arte. Una buena composición guía la mirada del espectador, crea equilibrio o tensión según se desee, y comunica el mensaje artístico de manera efectiva.</p>
+                    
+                    <h4>Regla de los Tercios</h4>
+                    <p>Divide la imagen en nueve partes iguales con dos líneas horizontales y dos verticales. Los puntos de intersección son los "puntos de fuerza" donde debe ubicarse el elemento principal para crear composición dinámica y equilibrada.</p>
+                    
+                    <h4>Principios de la Composición</h4>
+                    <ul>
+                        <li><strong>Equilibrio:</strong> Distribución visual del peso de los elementos</li>
+                        <li><strong>Contraste:</strong> Diferencias que generan interés visual</li>
+                        <li><strong>Énfasis:</strong> Punto focal que atrae la atención primero</li>
+                        <li><strong>Movimiento:</strong> Dirección que guía la mirada a través de la obra</li>
+                        <li><strong>Unidad:</strong> Sensación de que todos los elementos pertenecen juntos</li>
+                    </ul>
+
+                    <h4>Formatos y Proporciones</h4>
+                    <p>El formato de la obra (horizontal, vertical, cuadrado, circular) influye en su interpretación. Las proporciones áureas (1:1.618) han sido utilizadas desde la antigüedad por su equilibrio estético. Los formatos panorámicos sugieren extensión; los verticales, ascensión.</p>
+                `
+            },
+            {
+                number: "04",
+                title: "Perspectiva",
+                subtitle: "Ilusión de profundidad y espacio",
+                icon: "📐",
+                content: `
+                    <p>La perspectiva es el conjunto de técnicas que permiten representar la tridimensionalidad de la realidad sobre una superficie bidimensional. Su dominio revolucionó la pintura occidental durante el Renacimiento, permitiendo crear espacios coherentes y realistas.</p>
+                    
+                    <h4>Perspectiva Lineal</h4>
+                    <p>Filippo Brunelleschi desarrolló el método de la perspectiva lineal con punto de fuga único en el siglo XV. Las líneas paralelas parecen converger en un punto en el horizonte. Cuanto más cerca está un objeto del punto de fuga, más pequeño parece, creando la ilusión de profundidad.</p>
+                    
+                    <h4>Tipos de Perspectiva</h4>
+                    <ul>
+                        <li><strong>Perspectiva aérea:</strong> Los objetos lejanos aparecen más claros, azulados y con menos detalle debido a la atmósfera</li>
+                        <li><strong>Perspectiva frontal:</strong> Una cara del objeto paralela al plano pictórico</li>
+                        <li><strong>Perspectiva angular:</strong> Dos caras visibles, dos puntos de fuga</li>
+                        <li><strong>Perspectiva cenital/nadir:</strong> Vista desde arriba o desde abajo</li>
+                    </ul>
+
+                    <h4>Más Allá de la Perspectiva Realista</h4>
+                    <p>Los movimientos artísticos modernos han explorado múltiples perspectivas simultáneas (Cubismo), perspectivas invertidas (arte bizantino), o la eliminación total de la profundidad (arte plano). Cada elección perspectiva comunica una visión particular del mundo.</p>
+                `
+            },
+            {
+                number: "05",
+                title: "Luz y Sombra",
+                subtitle: "Claroscuro y modelado del volumen",
+                icon: "💡",
+                content: `
+                    <p>La luz es el elemento que revela la forma. Sin luz no hay visión, y sin sombra no hay volumen. El dominio del claroscuro permite al pintor transformar la superficie plana en una ilusión de formas tridimensionales, crear atmósferas y dirigir la atención del espectador.</p>
+                    
+                    <h4>El Claroscuro</h4>
+                    <p>Leonardo da Vinci perfeccionó la técnica del sfumato, una transición gradual entre luces y sombras sin líneas duras. Caravaggio llevó el claroscuro al extremo con el tenebrismo, usando contrastes dramáticos de luz y oscuridad para crear tensión emocional.</p>
+                    
+                    <h4>Elementos del Modelado</h4>
+                    <ul>
+                        <li><strong>Luz directa:</strong> La zona más iluminada, donde la luz incide perpendicularmente</li>
+                        <li><strong>Media luz:</strong> Zona de transición entre luz y sombra</li>
+                        <li><strong>Sombra propia:</strong> La cara del objeto opuesta a la fuente de luz</li>
+                        <li><strong>Sombra proyectada:</strong> La sombra que el objeto arroja sobre otra superficie</li>
+                        <li><strong>Reflejo:</strong> Luz que rebota de otras superficies e ilumina la sombra</li>
+                    </ul>
+
+                    <h4>Funciones de la Luz en la Pintura</h4>
+                    <p>La luz puede ser natural o artificial, difusa o dirigida. Los pintores utilizan la luz para revelar la forma, crear profundidad, establecer la hora del día, generar mood o atmósfera, y dirigir la mirada del espectador hacia el punto focal de la obra.</p>
+                `
+            },
+            {
+                number: "06",
+                title: "Textura y Materia",
+                subtitle: "El tacto visual y el impasto",
+                icon: "🧱",
+                content: `
+                    <p>La textura en pintura se refiere a la calidad superficial de la obra, tanto visual como táctil. Aunque la pintura es bidimensional, puede sugerir texturas diversas (suaves, ásperas, pulidas, rugosas) y poseer su propia textura física mediante el impasto.</p>
+                    
+                    <h4>Textura Visual o Implicada</h4>
+                    <p>El pintor puede sugerir texturas sin alterar la superficie del lienzo: la piel suave de un rostro, el brillo metálico de una armadura, la rugosidad de una pared, la transparencia del cristal. Esta ilusión se logra mediante el control del valor, el color y el tipo de pincelada.</p>
+                    
+                    <h4>Textura Física e Impasto</h4>
+                    <ul>
+                        <li><strong>Pintura lisa:</strong> Superficie plana, típica de la pintura flamenca</li>
+                        <li><strong>Impasto:</strong> Pintura aplicada en capas gruesas que deja huella del pincel o espátula</li>
+                        <li><strong>Collage:</strong> Incorporación de materiales diversos al lienzo</li>
+                        <li><strong>Acrílico pesado:</strong> Permite texturas pronunciadas que retienen la forma</li>
+                    </ul>
+
+                    <h4>Expresividad de la Materia</h4>
+                    <p>Van Gogh usaba el impasto expresivamente, con pinceladas cargadas de emoción. Rembrandt alternaba zonas lisas con áreas de pasta gruesa que captaban la luz de manera diferente. La textura física añade una dimensión sensorial a la obra, invitando al tacto visual.</p>
+                `
+            },
+            {
+                number: "07",
+                title: "Técnicas de Pintura",
+                subtitle: "Óleo, acuarela, acrílico y más",
+                icon: "🖌️",
+                content: `
+                    <p>Cada técnica pictórica posee cualidades únicas que determinan su expresividad, durabilidad y aplicaciones. El dominio de los diferentes medios amplía el repertorio del artista y permite elegir el más adecuado para cada proyecto.</p>
+                    
+                    <h4>Óleo</h4>
+                    <p>Técnica dominante desde el Renacimiento. Pigmentos suspendidos en aceite de linaza. Secado lento (días o semanas) permite mezclas suaves y correcciones. Soportes: lienzo, tabla, cobre. Brillante y duradero. Desde veladuras transparentes hasta impastos gruesos.</p>
+                    
+                    <h4>Acuarela</h4>
+                    <p>Pigmentos en agua con goma arábiga. Transparencia luminosa, capas de lavado. Requiere planificación (no se puede pintar claro sobre oscuro). Papel especial (algodón o celulosa). Efectos de flujo y granulación únicos. Delicada pero intensa.</p>
+                    
+                    <h4>Acrílico</h4>
+                    <p>Pigmentos en emulsión de resina sintética. Secado rápido (minutos). Versátil: puede usarse como óleo o acuarela. Resistente y flexible. Compatible con medios mixtos. Colores intensos y permanentes. Técnica predominante en el arte contemporáneo.</p>
+                    
+                    <h4>Otras Técnicas</h4>
+                    <ul>
+                        <li><strong>Témpera:</strong> Huevo y pigmento, usada en iconos y primitivos flamencos</li>
+                        <li><strong>Fresco:</strong> Pigmento sobre yeso húmedo, técnica mural renacentista</li>
+                        <li><strong>Pastel:</strong> Pigmento puro con aglutinante mínimo, efecto terciopelo</li>
+                        <li><strong>Encáustica:</strong> Cera caliente con pigmento, técnica antigua revival</li>
+                    </ul>
+                `
+            }
+        ];
+
+        // Generar estrellas estáticas
+        function createStars() {
+            const starsContainer = document.getElementById('stars');
+            const starCount = 30;
+            
+            for (let i = 0; i < starCount; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.opacity = Math.random() * 0.5 + 0.3;
+                starsContainer.appendChild(star);
+            }
+        }
+
+        // Actualizar contenido del tema
+        function updateTopic(index) {
+            const data = topicsData[index];
+            
+            // Actualizar número y título
+            document.querySelector('.content-number').textContent = data.number;
+            document.querySelector('.content-title h2').textContent = data.title;
+            document.querySelector('.content-title span').textContent = data.subtitle;
+            
+            // Actualizar imagen/ícono
+            document.getElementById('contentImage').textContent = data.icon;
+            
+            // Actualizar texto
+            document.getElementById('contentText').innerHTML = data.content;
+            
+            // Actualizar clase activa en los items
+            document.querySelectorAll('.topic-item').forEach((item, i) => {
+                if (i === index) {
+                    item.classList.add('active');
+                } else {
+                    item.classList.remove('active');
+                }
+            });
+        }
+
+        // Inicializar interacciones
+        function initInteractions() {
+            const topicItems = document.querySelectorAll('.topic-item');
+            
+            topicItems.forEach((item, index) => {
+                item.addEventListener('click', () => {
+                    updateTopic(index);
+                });
+            });
+        }
+
+        // Inicializar al cargar
+        window.addEventListener('load', () => {
+            createStars();
+            initInteractions();
+        });
+    </script>
+  </body>
+</html>
