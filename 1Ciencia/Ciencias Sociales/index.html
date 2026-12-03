@@ -1,0 +1,926 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ACT - Ciencias Sociales</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-dark: #05140a;
+            --bg-card: rgba(6, 78, 59, 0.4);
+            --accent: #34d399;
+            --accent-glow: rgba(52, 211, 153, 0.3);
+            --text-primary: #f0fdf4;
+            --text-secondary: #86efac;
+            --border: rgba(52, 211, 153, 0.2);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* Fondo estático con gradiente verde */
+        .bg-static {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: radial-gradient(ellipse at bottom, #064e3b 0%, #022c22 100%);
+        }
+
+        /* Partículas simples */
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .star {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: rgba(52, 211, 153, 0.6);
+            border-radius: 50%;
+            box-shadow: 0 0 4px rgba(52, 211, 153, 0.8);
+        }
+
+        /* Navegación */
+        nav {
+            position: relative;
+            width: 100%;
+            padding: 1.5rem 5%;
+            background: rgba(5, 20, 10, 0.9);
+            border-bottom: 1px solid var(--border);
+            z-index: 100;
+        }
+
+        .nav-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--accent);
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--accent);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: gap 0.3s;
+        }
+
+        .back-link:hover {
+            gap: 0.75rem;
+        }
+
+        .back-link::before {
+            content: "←";
+        }
+
+        /* Contenedor principal */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        /* Hero Section */
+        .hero {
+            padding: 3rem 0 2rem;
+            text-align: center;
+        }
+
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(3rem, 8vw, 5rem);
+            font-weight: 700;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, #f0fdf4 0%, #34d399 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Sección de temas deslizable horizontal */
+        .topics-section {
+            margin-bottom: 3rem;
+        }
+
+        .section-label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .topics-scroll {
+            display: flex;
+            gap: 1rem;
+            overflow-x: auto;
+            padding-bottom: 1rem;
+            scrollbar-width: thin;
+            scrollbar-color: var(--accent) var(--bg-card);
+        }
+
+        .topics-scroll::-webkit-scrollbar {
+            height: 6px;
+        }
+
+        .topics-scroll::-webkit-scrollbar-track {
+            background: var(--bg-card);
+            border-radius: 3px;
+        }
+
+        .topics-scroll::-webkit-scrollbar-thumb {
+            background: var(--accent);
+            border-radius: 3px;
+        }
+
+        .topic-item {
+            flex: 0 0 auto;
+            width: 180px;
+            padding: 1.25rem;
+            background: var(--bg-card);
+            border: 2px solid transparent;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+
+        .topic-item:hover, .topic-item.active {
+            border-color: var(--accent);
+            background: rgba(52, 211, 153, 0.1);
+            transform: translateY(-5px);
+        }
+
+        .topic-item .topic-icon {
+            width: 45px;
+            height: 45px;
+            background: rgba(52, 211, 153, 0.1);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            margin: 0 auto 0.75rem;
+        }
+
+        .topic-item h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1rem;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .topic-item p {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        /* Layout principal: contenido + sidebar */
+        .main-layout {
+            display: grid;
+            grid-template-columns: 1fr 320px;
+            gap: 2rem;
+            margin-bottom: 4rem;
+        }
+
+        /* Rectángulo vertical de contenido */
+        .content-box {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 3rem;
+            min-height: 650px;
+        }
+
+        .content-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .content-number {
+            width: 60px;
+            height: 60px;
+            background: var(--accent);
+            color: var(--bg-dark);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .content-title h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .content-title span {
+            color: var(--accent);
+            font-size: 0.9rem;
+        }
+
+        .content-image {
+            width: 100%;
+            height: 220px;
+            background: linear-gradient(135deg, rgba(52, 211, 153, 0.1) 0%, rgba(52, 211, 153, 0.05) 100%);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .content-image::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at center, rgba(52, 211, 153, 0.2) 0%, transparent 70%);
+        }
+
+        .content-text {
+            color: var(--text-secondary);
+            line-height: 1.8;
+            font-size: 1rem;
+        }
+
+        .content-text p {
+            margin-bottom: 1.5rem;
+        }
+
+        .content-text h4 {
+            color: var(--text-primary);
+            font-family: 'Playfair Display', serif;
+            font-size: 1.25rem;
+            margin: 2rem 0 1rem;
+        }
+
+        .content-text ul {
+            list-style: none;
+            margin-left: 1.5rem;
+        }
+
+        .content-text ul li {
+            padding: 0.5rem 0;
+            position: relative;
+            padding-left: 1.5rem;
+        }
+
+        .content-text ul li::before {
+            content: "•";
+            color: var(--accent);
+            position: absolute;
+            left: 0;
+            font-size: 1.2rem;
+        }
+
+        /* Sidebar con logo y cards */
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        /* Logo en sidebar */
+        .sidebar-logo {
+            text-align: center;
+            padding: 1rem;
+        }
+
+        .sidebar-logo .logo-box {
+            width: 80px;
+            height: 80px;
+            background: var(--accent);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto;
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--bg-dark);
+            position: relative;
+        }
+
+        .sidebar-logo .logo-box::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 15px;
+            background: rgba(52, 211, 153, 0.6);
+            border-radius: 0 0 10px 10px;
+            clip-path: polygon(0 0, 100% 0, 85% 100%, 15% 100%);
+        }
+
+        .sidebar-logo p {
+            margin-top: 1.5rem;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        /* Cards del sidebar */
+        .sidebar-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .sidebar-card:hover {
+            border-color: var(--accent);
+            background: rgba(52, 211, 153, 0.1);
+            transform: translateY(-3px);
+        }
+
+        .sidebar-card .card-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(52, 211, 153, 0.1);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            margin-bottom: 1rem;
+        }
+
+        .sidebar-card h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.1rem;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .sidebar-card p {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        /* Footer */
+        footer {
+            background: rgba(2, 28, 20, 0.8);
+            border-top: 1px solid var(--border);
+            padding: 3rem 0;
+            margin-top: 4rem;
+        }
+
+        .footer-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .footer-brand {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .footer-logo {
+            width: 40px;
+            height: 40px;
+            background: var(--accent);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: var(--bg-dark);
+        }
+
+        .footer-brand div h4 {
+            font-size: 1rem;
+            margin-bottom: 0.25rem;
+            color: var(--text-primary);
+        }
+
+        .footer-brand div p {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .footer-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.3s;
+        }
+
+        .footer-links a:hover {
+            color: var(--accent);
+        }
+
+        .copyright {
+            text-align: center;
+            padding-top: 2rem;
+            margin-top: 2rem;
+            border-top: 1px solid var(--border);
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 968px) {
+            .main-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                flex-direction: row;
+                overflow-x: auto;
+                align-items: flex-start;
+            }
+
+            .sidebar-logo {
+                display: none;
+            }
+
+            .sidebar-card {
+                min-width: 250px;
+            }
+
+            .content-box {
+                min-height: auto;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .nav-links {
+                display: none;
+            }
+
+            .content-box {
+                padding: 2rem 1.5rem;
+            }
+
+            .footer-content {
+                flex-direction: column;
+                gap: 2rem;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Fondo estático -->
+    <div class="bg-static"></div>
+    <div class="stars" id="stars"></div>
+
+    <!-- Navegación -->
+    <nav>
+        <div class="nav-content">
+            <a href="#" class="logo">ACT</a>
+            <ul class="nav-links">
+                <li><a href="#" class="back-link">Volver a Ciencia</a></li>
+                <li><a href="#">Inicio</a></li>
+                <li><a href="#">Arte</a></li>
+                <li><a href="#">Tecnología</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <h1>Ciencias Sociales</h1>
+        <p class="subtitle">El estudio de la sociedad, el comportamiento humano y las estructuras que organizan nuestra vida colectiva.</p>
+    </section>
+
+    <!-- Sección de temas deslizable horizontal - 7 TEMAS -->
+    <section class="topics-section">
+        <div class="container">
+            <p class="section-label">Disciplinas de las Ciencias Sociales</p>
+            <div class="topics-scroll" id="topicsScroll">
+                <div class="topic-item active" data-topic="0">
+                    <div class="topic-icon">👥</div>
+                    <h3>Sociología</h3>
+                    <p>Sociedad y relaciones</p>
+                </div>
+                <div class="topic-item" data-topic="1">
+                    <div class="topic-icon">🏛️</div>
+                    <h3>Ciencia Política</h3>
+                    <p>Poder y gobierno</p>
+                </div>
+                <div class="topic-item" data-topic="2">
+                    <div class="topic-icon">💰</div>
+                    <h3>Economía</h3>
+                    <p>Recursos y mercados</p>
+                </div>
+                <div class="topic-item" data-topic="3">
+                    <div class="topic-icon">🧠</div>
+                    <h3>Psicología Social</h3>
+                    <p>Mente y comportamiento</p>
+                </div>
+                <div class="topic-item" data-topic="4">
+                    <div class="topic-icon">🗺️</div>
+                    <h3>Geografía Humana</h3>
+                    <p>Espacio y sociedad</p>
+                </div>
+                <div class="topic-item" data-topic="5">
+                    <div class="topic-icon">📜</div>
+                    <h3>Historia</h3>
+                    <p>Pasado y memoria</p>
+                </div>
+                <div class="topic-item" data-topic="6">
+                    <div class="topic-icon">🎭</div>
+                    <h3>Antropología</h3>
+                    <p>Cultura y diversidad</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Layout principal -->
+    <section class="main-layout container">
+        <!-- Rectángulo vertical de contenido -->
+        <div class="content-box" id="contentBox">
+            <div class="content-header">
+                <div class="content-number">01</div>
+                <div class="content-title">
+                    <h2>Sociología</h2>
+                    <span>El estudio de las sociedades y sus relaciones</span>
+                </div>
+            </div>
+
+            <div class="content-image" id="contentImage">👥</div>
+
+            <div class="content-text" id="contentText">
+                <p>La sociología es la ciencia social que estudia las sociedades humanas, sus interacciones, estructuras, instituciones y procesos de cambio. Analiza cómo se organizan los grupos humanos, cómo se establecen las relaciones entre sus miembros y cómo estas relaciones dan forma a la conducta individual y colectiva. Fundada por Auguste Comte en el siglo XIX, busca comprender tanto la estabilidad social como los procesos de transformación. [^49^]</p>
+                
+                <h4>Objetos de Estudio</h4>
+                <p>La sociología examina fenómenos diversos como la familia, la educación, la religión, la economía, el Estado, las desigualdades sociales, la estratificación por clase, raza y género, los movimientos sociales y la cultura. Investiga cómo estas instituciones se forman, se mantienen y cambian, y cómo influyen en la vida de los individuos. Permite analizar problemas contemporáneos como la urbanización acelerada, la segregación socioespacial y la evolución de los movimientos sociales.</p>
+                
+                <h4>Conceptos Fundamentales</h4>
+                <ul>
+                    <li><strong>Estratificación social:</strong> La división de la sociedad en niveles jerárquicos basados en clase, estatus y poder, que determina el acceso desigual a recursos y oportunidades</li>
+                    <li><strong>Movilidad social:</strong> La capacidad de los individuos o grupos para cambiar de posición dentro de la estructura social, ascendente o descendente</li>
+                    <li><strong>Instituciones sociales:</strong> Estructuras organizadas y establecidas que satisfacen necesidades básicas de la sociedad (familia, educación, religión, economía, Estado)</li>
+                    <li><strong>Constructos sociales:</strong> Conceptos creados y aceptados por la sociedad que no existen de forma natural, como los roles de género, la raza como categoría social o el dinero</li>
+                </ul>
+
+                <h4>Metodología y Aplicaciones</h4>
+                <p>La sociología utiliza métodos cuantitativos (encuestas, censos, análisis estadístico) y cualitativos (entrevistas, observación participante, etnografía). Es fundamental para el diseño de políticas públicas, la planificación urbana, el trabajo social y la resolución de conflictos sociales. Los sociólogos investigan temas como migración, desigualdad, violencia, educación y desarrollo comunitario, proporcionando evidencia para intervenciones sociales efectivas. [^51^]</p>
+            </div>
+        </div>
+
+        <!-- Sidebar con logo arriba y abajo -->
+        <aside class="sidebar">
+            <!-- Logo arriba -->
+            <div class="sidebar-logo">
+                <div class="logo-box">C</div>
+                <p>Arte • Ciencia • Tecnología</p>
+            </div>
+
+            <!-- Cards -->
+            <div class="sidebar-card">
+                <div class="card-icon">🧑‍🏫</div>
+                <h3>Pensadores Sociales</h3>
+                <p>Descubre a Karl Marx, Max Weber, Émile Durkheim, Pierre Bourdieu y otros teóricos que fundamentaron las ciencias sociales modernas.</p>
+            </div>
+
+            <div class="sidebar-card">
+                <div class="card-icon">📊</div>
+                <h3>Investigación Social</h3>
+                <p>Explora los métodos científicos utilizados para estudiar la sociedad: encuestas, etnografías, análisis estadístico y estudios de caso.</p>
+            </div>
+
+            <div class="sidebar-card">
+                <div class="card-icon">🎓</div>
+                <h3>Carreras en Ciencias Sociales</h3>
+                <p>Conoce las profesiones que puedes ejercer: trabajo social, análisis de políticas públicas, recursos humanos, docencia e investigación.</p>
+            </div>
+
+            <!-- Logo abajo -->
+            <div class="sidebar-logo">
+                <div class="logo-box">C</div>
+                <p>Explora el conocimiento</p>
+            </div>
+        </aside>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-brand">
+                <div class="footer-logo">C</div>
+                <div>
+                    <h4>ACT Revista Digital</h4>
+                    <p>Arte • Ciencia • Tecnología</p>
+                </div>
+            </div>
+            <div class="footer-links">
+                <a href="#">Sección: Ciencias Sociales</a>
+                <a href="#">Explora el conocimiento</a>
+            </div>
+        </div>
+        <div class="copyright">
+            © 2026 ACT Revista Digital. Todos los derechos reservados.
+        </div>
+    </footer>
+
+    <script>
+        // Datos de los 7 temas de Ciencias Sociales
+        const topicsData = [
+            {
+                number: "01",
+                title: "Sociología",
+                subtitle: "El estudio de las sociedades y sus relaciones",
+                icon: "👥",
+                content: `
+                    <p>La sociología es la ciencia social que estudia las sociedades humanas, sus interacciones, estructuras, instituciones y procesos de cambio. Analiza cómo se organizan los grupos humanos, cómo se establecen las relaciones entre sus miembros y cómo estas relaciones dan forma a la conducta individual y colectiva. Fundada por Auguste Comte en el siglo XIX, busca comprender tanto la estabilidad social como los procesos de transformación.</p>
+                    
+                    <h4>Objetos de Estudio</h4>
+                    <p>La sociología examina fenómenos diversos como la familia, la educación, la religión, la economía, el Estado, las desigualdades sociales, la estratificación por clase, raza y género, los movimientos sociales y la cultura. Investiga cómo estas instituciones se forman, se mantienen y cambian, y cómo influyen en la vida de los individuos. Permite analizar problemas contemporáneos como la urbanización acelerada, la segregación socioespacial y la evolución de los movimientos sociales.</p>
+                    
+                    <h4>Conceptos Fundamentales</h4>
+                    <ul>
+                        <li><strong>Estratificación social:</strong> La división de la sociedad en niveles jerárquicos basados en clase, estatus y poder, que determina el acceso desigual a recursos y oportunidades</li>
+                        <li><strong>Movilidad social:</strong> La capacidad de los individuos o grupos para cambiar de posición dentro de la estructura social, ascendente o descendente</li>
+                        <li><strong>Instituciones sociales:</strong> Estructuras organizadas y establecidas que satisfacen necesidades básicas de la sociedad (familia, educación, religión, economía, Estado)</li>
+                        <li><strong>Constructos sociales:</strong> Conceptos creados y aceptados por la sociedad que no existen de forma natural, como los roles de género, la raza como categoría social o el dinero</li>
+                    </ul>
+
+                    <h4>Metodología y Aplicaciones</h4>
+                    <p>La sociología utiliza métodos cuantitativos (encuestas, censos, análisis estadístico) y cualitativos (entrevistas, observación participante, etnografía). Es fundamental para el diseño de políticas públicas, la planificación urbana, el trabajo social y la resolución de conflictos sociales. Los sociólogos investigan temas como migración, desigualdad, violencia, educación y desarrollo comunitario, proporcionando evidencia para intervenciones sociales efectivas.</p>
+                `
+            },
+            {
+                number: "02",
+                title: "Ciencia Política",
+                subtitle: "El estudio del poder y los sistemas de gobierno",
+                icon: "🏛️",
+                content: `
+                    <p>La ciencia política es la disciplina que analiza los sistemas de gobierno, el ejercicio del poder, los procesos electorales, las políticas públicas y la participación ciudadana. Estudia cómo funcionan las instituciones políticas, cómo se toman las decisiones colectivas y cómo se distribuye el poder a nivel local, nacional e internacional. Es esencial para comprender la gobernanza democrática y los desafíos de la política contemporánea. [^49^]</p>
+                    
+                    <h4>Áreas de Estudio</h4>
+                    <p>La teoría política examina conceptos fundamentales como justicia, libertad, igualdad, soberanía y derechos. El sistema político compara formas de gobierno (democracias, autoritarismos, sistemas híbridos). La administración pública analiza la gestión estatal y la burocracia. Las relaciones internacionales estudian la política global, diplomacia, conflictos y cooperación entre Estados. La política comparada contrasta sistemas políticos de diferentes países.</p>
+                    
+                    <h4>Conceptos Clave</h4>
+                    <ul>
+                        <li><strong>Estado:</strong> Organización política que ejerce el poder soberano sobre un territorio definido, con instituciones permanentes (gobierno, administración, fuerzas armadas, tribunales)</li>
+                        <li><strong>Democracia:</strong> Sistema de gobierno donde el poder político reside en el pueblo, ejercido directamente o mediante representantes elegidos libremente</li>
+                        <li><strong>Políticas públicas:</strong> Decisiones y acciones que los gobiernos adoptan para abordar problemas sociales, económicos y ambientales (educación, salud, seguridad, medio ambiente)</li>
+                        <li><strong>Legitimidad y autoridad:</strong> El reconocimiento del derecho de gobernar y la aceptación voluntaria del poder por parte de los ciudadanos</li>
+                    </ul>
+
+                    <h4>Relevancia Contemporánea</h4>
+                    <p>La ciencia política es crucial para entender fenómenos como el populismo, los movimientos sociales, la desigualdad política, la corrupción, los conflictos armados y la cooperación internacional. Los politólogos trabajan en gobiernos, organismos internacionales, ONG, consultorías y medios de comunicación, analizando tendencias políticas y asesorando en la toma de decisiones. La disciplina también estudía la política comparada para identificar buenas prácticas de gobernanza. [^51^]</p>
+                `
+            },
+            {
+                number: "03",
+                title: "Economía",
+                subtitle: "La ciencia de la asignación de recursos escasos",
+                icon: "💰",
+                content: `
+                    <p>La economía es la ciencia social que estudia cómo las sociedades producen, distribuyen y consumen bienes y servicios para satisfacer necesidades humanas. Analiza la asignación de recursos escasos entre usos alternativos y las decisiones que toman individuos, empresas y gobiernos. Aunque utiliza modelos matemáticos, es fundamentalmente una ciencia social porque estudia el comportamiento humano en contextos de intercambio y cooperación. [^50^]</p>
+                    
+                    <h4>Macroeconomía y Microeconomía</h4>
+                    <p>La microeconomía estudia el comportamiento de unidades económicas individuales: consumidores, empresas y mercados específicos. Analiza oferta y demanda, precios, competencia, externalidades y fallos de mercado. La macroeconomía examina el funcionamiento de la economía en su conjunto: crecimiento económico, empleo, inflación, comercio internacional y políticas fiscal y monetaria. Ambas perspectivas son complementarias para entender fenómenos económicos complejos.</p>
+                    
+                    <h4>Conceptos Económicos Fundamentales</h4>
+                    <ul>
+                        <li><strong>Oferta y demanda:</strong> Las fuerzas que determinan los precios y cantidades en los mercados. La interacción entre lo que los productores ofrecen y lo que los consumidores desean</li>
+                        <li><strong>Escasez y elección:</strong> Los recursos son limitados mientras las necesidades son ilimitadas, lo que obliga a tomar decisiones sobre su uso más eficiente</li>
+                        <li><strong>Costo de oportunidad:</strong> El valor de la mejor alternativa a la que renunciamos cuando tomamos una decisión, fundamental para el análisis económico</li>
+                        <li><strong>Mercado:</strong> El conjunto de transacciones entre compradores y vendedores, que puede ser libre (capitalismo) o regulado (economías mixtas)</li>
+                    </ul>
+
+                    <h4>Desafíos Económicos Globales</h4>
+                    <p>La economía aborda problemas como la pobreza, la desigualdad, el desempleo, la inflación, las crisis financieras, el comercio internacional y el desarrollo sostenible. Los economistas diseñan políticas para estimular el crecimiento, estabilizar precios, reducir la desigualdad y promover el bienestar. La economía conductual, que integra insights de la psicología, ha enriquecido la comprensión de cómo realmente toman decisiones las personas, desafiando el modelo del homo economicus racional. [^52^]</p>
+                `
+            },
+            {
+                number: "04",
+                title: "Psicología Social",
+                subtitle: "La mente y el comportamiento en contexto social",
+                icon: "🧠",
+                content: `
+                    <p>La psicología social es la rama de la psicología que estudia cómo los pensamientos, sentimientos y comportamientos de las personas son influenciados por la presencia real, imaginada o implícita de otros. Explora temas como la identidad, el liderazgo, los prejuicios, la comunicación, la dinámica de grupos y las actitudes. Es fundamental para trabajar problemáticas como la convivencia, la violencia interpersonal y la integración comunitaria. [^49^]</p>
+                    
+                    <h4>Fenómenos Psicosociales</h4>
+                    <p>La psicología social investiga cómo las personas forman impresiones de otros (percepción social), cómo cambian sus actitudes (persuasión), cómo se comportan en grupos (dinámica grupal), y cómo influyen las normas sociales en la conducta individual. Estudia fenómenos como la conformidad (ajustarse al grupo), la obediencia (seguir órdenes de autoridad), la ayuda prosocial (comportamiento altruista) y la agresión. También analiza la formación de estereotipos, prejuicios y discriminación.</p>
+                    
+                    <h4>Áreas de Investigación</h4>
+                    <ul>
+                        <li><strong>Relaciones intergrupales:</strong> Cómo se forman las identidades de grupo, el conflicto entre grupos (us vs. them) y las estrategias para reducir prejuicios y promover la reconciliación</li>
+                        <li><strong>Psicología de las actitudes:</strong> Estudio de las evaluaciones que las personas hacen de objetos, personas o ideas, y cómo estas actitudes influyen en el comportamiento</li>
+                        <li><strong>Influencia social:</strong> Cómo los demás afectan nuestras decisiones, desde la presión del grupo hasta la persuasión en publicidad y comunicación política</li>
+                        <li><strong>Amor y atracción:</strong> Factores que determinan por qué nos sentimos atraídos por algunas personas y formamos relaciones íntimas</li>
+                    </ul>
+
+                    <h4>Aplicaciones Prácticas</h4>
+                    <p>La psicología social ha sido clave en el diseño de campañas de prevención de violencia escolar, programas de reconciliación en comunidades afectadas por conflictos armados, estrategias para fortalecer la cohesión social en entornos urbanos y campañas de salud pública. También contribuye a entender fenómenos como el racismo, el sexismo, el extremismo y la radicalización, proporcionando bases para intervenciones educativas y políticas. [^51^]</p>
+                `
+            },
+            {
+                number: "05",
+                title: "Geografía Humana",
+                subtitle: "El espacio como dimensión social",
+                icon: "🗺️",
+                content: `
+                    <p>La geografía humana es la rama de la geografía que estudia la relación entre los grupos humanos y el espacio donde viven. Analiza cómo se distribuye la población, los patrones de asentamiento, el uso del suelo, la organización del territorio y los impactos ambientales de la actividad humana. Es esencial para diseñar planes urbanos, gestionar el territorio y prevenir riesgos en ciudades. [^49^]</p>
+                    
+                    <h4>Dimensiones de la Geografía Humana</h4>
+                    <p>La geografía humana abarca múltiples enfoques: la geografía de la población estudia distribución, densidad, migraciones y dinámica demográfica; la geografía urbana analiza el crecimiento de ciudades, la segregación espacial y los problemas metropolitanos; la geografía económica examina la localización de actividades productivas, redes de transporte y comercio; la geografía política estudia fronteras, territorios estatales y conflictos geopolíticos; y la geografía cultural investiga la diversidad cultural, lenguas, religiones y paisajes culturales.</p>
+                    
+                    <h4>Procesos Espaciales</h4>
+                    <ul>
+                        <li><strong>Urbanización:</strong> El crecimiento de las ciudades y la transformación del espacio rural en urbano, con desafíos como la vivienda, transporte y servicios públicos</li>
+                        <li><strong>Globalización espacial:</strong> La interconexión creciente de lugares distantes mediante flujos de capital, información, personas y mercancías</li>
+                        <li><strong>Desarrollo territorial desigual:</strong> Las diferencias en niveles de vida, infraestructura y oportunidades entre regiones y países</li>
+                        <li><strong>Sostenibilidad territorial:</strong> La gestión del espacio para equilibrar desarrollo económico, equidad social y conservación ambiental</li>
+                    </ul>
+
+                    <h4>Herramientas y Aplicaciones</h4>
+                    <p>La geografía utiliza herramientas como los Sistemas de Información Geográfica (GIS), teledetección satelital, cartografía digital y análisis espacial. Los geógrafos trabajan en planificación urbana y regional, ordenamiento territorial, gestión ambiental, logística, desarrollo rural y análisis de riesgos. La geografía es fundamental para entender la vulnerabilidad a desastres naturales, diseñar políticas de movilidad sostenible y promover un desarrollo equilibrado en las diferentes localidades. [^50^]</p>
+                `
+            },
+            {
+                number: "06",
+                title: "Historia",
+                subtitle: "La memoria colectiva y el estudio del pasado",
+                icon: "📜",
+                content: `
+                    <p>La historia es la ciencia social que estudia los hechos y procesos del pasado humano, analizando cómo las sociedades han evolucionado, interactuado y transformado a lo largo del tiempo. A través del análisis crítico de fuentes documentales, testimonios y evidencias materiales, los historiadores reconstruyen acontecimientos y explican su impacto en la formación de identidades colectivas. Es fundamental para comprender el presente y construir un futuro informado. [^49^]</p>
+                    
+                    <h4>Periodización Histórica</h4>
+                    <p>La historia se divide en grandes épocas: Prehistoria (antes de la escritura), Edad Antigua (civilizaciones de Mesopotamia, Egipto, Grecia y Roma), Edad Media (formación de reinos cristianos e islámicos, feudalismo), Edad Moderna (descubrimiento de América, Estado moderno, revoluciones científica y cultural), Edad Contemporánea (revoluciones industriales, imperialismo, guerras mundiales, Guerra Fría) y Historia del Presente (globalización, cambio climático, revolución digital). Cada período presenta características económicas, políticas, sociales y culturales distintivas.</p>
+                    
+                    <h4>Enfoques Historiográficos</h4>
+                    <ul>
+                        <li><strong>Historia política:</strong> Estudia gobiernos, guerras, tratados, constituciones y ejercicio del poder, tradicionalmente el enfoque dominante</li>
+                        <li><strong>Historia social:</strong> Se centra en la vida cotidiana, clases sociales, género, familia, trabajo y movimientos sociales desde la perspectiva de los grupos subalternos</li>
+                        <li><strong>Historia económica:</strong> Analiza sistemas de producción, comercio, desarrollo tecnológico y transformaciones económicas a largo plazo</li>
+                        <li><strong>Historia cultural:</strong> Examina ideas, valores, creencias, arte, educación y construcción de identidades colectivas</li>
+                    </ul>
+
+                    <h4>Importancia del Conocimiento Histórico</h4>
+                    <p>La historia ayuda a las sociedades a aprender de experiencias pasadas, evitar repetir errores y comprender las raíces de los conflictos actuales. En contextos de posconflicto, la historia es clave para la construcción de la memoria colectiva y el reconocimiento de la diversidad regional y cultural. La historiografía crítica desafía narrativas nacionalistas y eurocéntricas, incorporando perspectivas de género, postcoloniales y ambientales para ofrecer comprensiones más completas del pasado humano. [^55^]</p>
+                `
+            },
+            {
+                number: "07",
+                title: "Antropología",
+                subtitle: "La diversidad cultural y el estudio holístico del ser humano",
+                icon: "🎭",
+                content: `
+                    <p>La antropología es la disciplina que estudia al ser humano de manera holística, integrando aspectos biológicos, culturales, lingüísticos y arqueológicos. Se enfoca especialmente en la diversidad cultural, analizando costumbres, valores, creencias y formas de organización social de diferentes grupos humanos, tanto del pasado como del presente. Es fundamental para el reconocimiento de los derechos de los pueblos indígenas y la comprensión de la diversidad humana. [^49^]</p>
+                    
+                    <h4>Ramas de la Antropología</h4>
+                    <p>La antropología cultural (o social) estudia las culturas vivas mediante trabajo de campo etnográfico, analizando parentesco, ritual, religión, economía y política. La antropología física (o biológica) investiga la evolución humana, genética poblacional y adaptaciones biológicas. La antropología lingüística examina la relación entre lenguaje, cultura y pensamiento. La arqueología reconstruye sociedades pasadas mediante el análisis de materiales materiales. La antropología aplicada utiliza estos conocimientos para resolver problemas prácticos en salud, educación, desarrollo y derechos humanos.</p>
+                    
+                    <h4>Conceptos Antropológicos Clave</h4>
+                    <ul>
+                        <li><strong>Cultura:</strong> El conjunto de conocimientos, creencias, arte, moral, leyes, costumbres y hábitos adquiridos por el ser humano como miembro de la sociedad (definición clásica de E.B. Tylor)</li>
+                        <li><strong>Etnocentrismo vs. relativismo cultural:</strong> La tendencia a juzgar otras culturas por los estándares propios versus la postura de comprender cada cultura en sus propios términos</li>
+                        <li><strong>Sistema de parentesco:</strong> Las formas culturales de organizar la familia, el matrimonio, la descendencia y las obligaciones reciprocas entre parientes</li>
+                        <li><strong>Ritual y simbolismo:</strong> Prácticas ceremoniales que marcan transiciones vitales, reafirman valores sociales y conectan lo profano con lo sagrado</li>
+                    </ul>
+
+                    <h4>Relevancia Contemporánea</h4>
+                    <p>La antropología ha sido fundamental para el reconocimiento y la protección de los derechos de los pueblos indígenas y comunidades afrodescendientes, así como para el estudio de festividades, rituales y expresiones culturales que enriquecen la identidad nacional. Los antropólogos trabajan en desarrollo internacional, salud pública, educación intercultural, patrimonio cultural y resolución de conflictos. La antropología visual y digital estudia nuevas formas de expresión cultural en la era de los medios y las redes sociales. [^58^]</p>
+                `
+            }
+        ];
+
+        // Generar estrellas estáticas
+        function createStars() {
+            const starsContainer = document.getElementById('stars');
+            const starCount = 30;
+            
+            for (let i = 0; i < starCount; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.opacity = Math.random() * 0.5 + 0.3;
+                starsContainer.appendChild(star);
+            }
+        }
+
+        // Actualizar contenido del tema
+        function updateTopic(index) {
+            const data = topicsData[index];
+            
+            // Actualizar número y título
+            document.querySelector('.content-number').textContent = data.number;
+            document.querySelector('.content-title h2').textContent = data.title;
+            document.querySelector('.content-title span').textContent = data.subtitle;
+            
+            // Actualizar imagen/ícono
+            document.getElementById('contentImage').textContent = data.icon;
+            
+            // Actualizar texto
+            document.getElementById('contentText').innerHTML = data.content;
+            
+            // Actualizar clase activa en los items
+            document.querySelectorAll('.topic-item').forEach((item, i) => {
+                if (i === index) {
+                    item.classList.add('active');
+                } else {
+                    item.classList.remove('active');
+                }
+            });
+        }
+
+        // Inicializar interacciones
+        function initInteractions() {
+            const topicItems = document.querySelectorAll('.topic-item');
+            
+            topicItems.forEach((item, index) => {
+                item.addEventListener('click', () => {
+                    updateTopic(index);
+                });
+            });
+        }
+
+        // Inicializar al cargar
+        window.addEventListener('load', () => {
+            createStars();
+            initInteractions();
+        });
+    </script>
+</body>
+</html>

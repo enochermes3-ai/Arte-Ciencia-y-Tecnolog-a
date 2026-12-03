@@ -1,0 +1,1391 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ACT - Arte</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-dark: #0a0f1a;
+            --bg-card: rgba(15, 23, 42, 0.6);
+            --accent: #60a5fa;
+            --accent-glow: rgba(96, 165, 250, 0.3);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --border: rgba(96, 165, 250, 0.2);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* Fondo estático con gradiente */
+        .bg-static {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: radial-gradient(ellipse at bottom, #0f172a 0%, #020617 100%);
+        }
+
+        /* Partículas simples */
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .star {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: rgba(96, 165, 250, 0.6);
+            border-radius: 50%;
+            box-shadow: 0 0 4px rgba(96, 165, 250, 0.8);
+        }
+
+        /* Navegación */
+        nav {
+            position: relative;
+            width: 100%;
+            padding: 1.5rem 5%;
+            background: rgba(10, 15, 26, 0.9);
+            border-bottom: 1px solid var(--border);
+            z-index: 100;
+        }
+
+        .nav-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--accent);
+        }
+
+        /* Contenedor principal */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            position: relative;
+            padding: 4rem 0;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1.5rem;
+            background: rgba(96, 165, 250, 0.1);
+            border: 1px solid var(--border);
+            border-radius: 50px;
+            font-size: 0.85rem;
+            color: var(--accent);
+            margin-bottom: 2rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .badge::before {
+            content: "✦";
+        }
+
+        .hero-title {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(3rem, 8vw, 6rem);
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: var(--text-primary);
+            position: relative;
+            display: inline-block;
+        }
+
+        .hero-title::after {
+            content: 'ARTE';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background: linear-gradient(135deg, #f8fafc 0%, #60a5fa 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            font-size: 1.25rem;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin-bottom: 3rem;
+        }
+
+        /* Intro Card */
+        .intro-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 3rem;
+            max-width: 800px;
+            margin: 0 auto;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .intro-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(96, 165, 250, 0.1) 0%, transparent 70%);
+            animation: rotate 30s linear infinite;
+        }
+
+        @keyframes rotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .intro-card > * {
+            position: relative;
+            z-index: 1;
+        }
+
+        .section-icon {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.75rem;
+            margin-bottom: 1.5rem;
+            color: var(--text-primary);
+        }
+
+        .intro-text {
+            color: var(--text-secondary);
+            line-height: 1.8;
+            font-size: 1.05rem;
+        }
+
+        .intro-text p {
+            margin-bottom: 1rem;
+        }
+
+        /* Secciones de módulos */
+        .section {
+            padding: 6rem 0;
+            position: relative;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+
+        .module-badge {
+            display: inline-block;
+            padding: 0.5rem 1.5rem;
+            background: rgba(96, 165, 250, 0.1);
+            border: 1px solid var(--border);
+            border-radius: 50px;
+            font-size: 0.8rem;
+            color: var(--accent);
+            margin-bottom: 1.5rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .section-title {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            margin-bottom: 1rem;
+            color: var(--text-primary);
+        }
+
+        .section-title span {
+            color: var(--accent);
+        }
+
+        .section-desc {
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto;
+            font-size: 1.1rem;
+        }
+
+        /* Layout de dos columnas para Historia */
+        .history-layout {
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            gap: 2rem;
+            align-items: start;
+        }
+
+        .timeline-nav {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .timeline-item {
+            padding: 1.25rem;
+            background: var(--bg-card);
+            border: 1px solid transparent;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .timeline-item:hover, .timeline-item.active {
+            border-color: var(--border);
+            background: rgba(96, 165, 250, 0.1);
+        }
+
+        .timeline-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(96, 165, 250, 0.1);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .timeline-content h3 {
+            font-size: 0.95rem;
+            margin-bottom: 0.25rem;
+            color: var(--text-primary);
+        }
+
+        .timeline-content p {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .content-display {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 2.5rem;
+            min-height: 400px;
+            position: relative;
+        }
+
+        .period-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .period-number {
+            width: 50px;
+            height: 50px;
+            background: var(--accent);
+            color: var(--bg-dark);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.25rem;
+        }
+
+        .period-title h3 {
+            font-size: 1.5rem;
+            margin-bottom: 0.25rem;
+            color: var(--text-primary);
+        }
+
+        .period-title span {
+            color: var(--accent);
+            font-size: 0.9rem;
+        }
+
+        .period-description {
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+            line-height: 1.6;
+        }
+
+        .topics-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .topic-card {
+            padding: 1.25rem;
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            transition: all 0.3s;
+            cursor: pointer;
+            color: var(--text-secondary);
+        }
+
+        .topic-card:hover {
+            transform: translateX(5px);
+            border-color: var(--accent);
+            background: rgba(96, 165, 250, 0.1);
+        }
+
+        .topic-card::before {
+            content: "→";
+            color: var(--accent);
+        }
+
+        /* Vista de tema detallado */
+        .topic-detail-view {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .topic-detail-view.active {
+            display: block;
+        }
+
+        .topics-overview {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .topics-overview.hidden {
+            display: none;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .back-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.25rem;
+            background: rgba(96, 165, 250, 0.1);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--accent);
+            cursor: pointer;
+            font-size: 0.9rem;
+            margin-bottom: 1.5rem;
+            transition: all 0.3s;
+        }
+
+        .back-button:hover {
+            background: rgba(96, 165, 250, 0.2);
+            transform: translateX(-3px);
+        }
+
+        .back-button::before {
+            content: "←";
+        }
+
+        .topic-detail-content h4 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            color: var(--text-primary);
+            margin-bottom: 1rem;
+        }
+
+        .topic-detail-content p {
+            color: var(--text-secondary);
+            line-height: 1.8;
+            margin-bottom: 1.5rem;
+        }
+
+        .topic-detail-content ul {
+            list-style: none;
+            color: var(--text-secondary);
+        }
+
+        .topic-detail-content ul li {
+            padding: 0.5rem 0;
+            padding-left: 1.5rem;
+            position: relative;
+        }
+
+        .topic-detail-content ul li::before {
+            content: "•";
+            color: var(--accent);
+            position: absolute;
+            left: 0;
+            font-size: 1.2rem;
+        }
+
+        /* Grid de 7 Artes - 5 visibles correctamente */
+        .arts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .art-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 2rem;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s;
+        }
+
+        .art-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent);
+            box-shadow: 0 20px 40px -15px rgba(96, 165, 250, 0.2);
+        }
+
+        .art-number {
+            position: absolute;
+            top: 1.5rem;
+            left: 1.5rem;
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            color: rgba(96, 165, 250, 0.2);
+            font-weight: 700;
+        }
+
+        .art-icon {
+            position: absolute;
+            top: 1.5rem;
+            right: 1.5rem;
+            width: 48px;
+            height: 48px;
+            background: rgba(96, 165, 250, 0.1);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .art-card h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            margin: 3rem 0 1rem 0;
+            color: var(--text-primary);
+        }
+
+        .art-card p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .art-features {
+            list-style: none;
+        }
+
+        .art-features li {
+            padding: 0.5rem 0;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .art-features li::before {
+            content: "•";
+            color: var(--accent);
+            font-size: 1.2rem;
+        }
+
+        /* Enlaces de tarjetas - sin subrayado ni color azul */
+        .art-card-link {
+            text-decoration: none;
+            color: inherit;
+            display: block;
+        }
+
+        .art-card-link:hover {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .art-card-link:visited {
+            color: inherit;
+        }
+
+        .art-card-link:active {
+            color: inherit;
+        }
+
+        /* Grid de Filosofía del Arte - 4 temas superficiales */
+        .philosophy-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+            margin-top: 3rem;
+        }
+
+        .philosophy-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 2rem;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .philosophy-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent);
+            box-shadow: 0 20px 40px -15px rgba(96, 165, 250, 0.2);
+        }
+
+        .philosophy-card .phi-icon {
+            width: 50px;
+            height: 50px;
+            background: rgba(96, 165, 250, 0.1);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .philosophy-card h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.25rem;
+            margin-bottom: 0.75rem;
+            color: var(--text-primary);
+        }
+
+        .philosophy-card p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        .philosophy-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-top: 1rem;
+            color: var(--accent);
+            font-size: 0.85rem;
+            text-decoration: none;
+            transition: gap 0.3s;
+        }
+
+        .philosophy-link:hover {
+            gap: 0.75rem;
+        }
+
+        .philosophy-link::after {
+            content: "→";
+        }
+
+        /* Enlaces de filosofía - sin subrayado ni color azul */
+        .philosophy-card-link {
+            text-decoration: none;
+            color: inherit;
+            display: block;
+        }
+
+        .philosophy-card-link:hover {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .philosophy-card-link:visited {
+            color: inherit;
+        }
+
+        .philosophy-card-link:active {
+            color: inherit;
+        }
+
+        /* Footer */
+        footer {
+            background: rgba(2, 6, 23, 0.8);
+            border-top: 1px solid var(--border);
+            padding: 3rem 0;
+            margin-top: 6rem;
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .footer-brand {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .footer-logo {
+            width: 40px;
+            height: 40px;
+            background: var(--accent);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: var(--bg-dark);
+        }
+
+        .footer-brand div h4 {
+            font-size: 1rem;
+            margin-bottom: 0.25rem;
+            color: var(--text-primary);
+        }
+
+        .footer-brand div p {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .footer-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.3s;
+        }
+
+        .footer-links a:hover {
+            color: var(--accent);
+        }
+
+        .copyright {
+            text-align: center;
+            padding-top: 2rem;
+            margin-top: 2rem;
+            border-top: 1px solid var(--border);
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 968px) {
+            .history-layout {
+                grid-template-columns: 1fr;
+            }
+            
+            .timeline-nav {
+                flex-direction: row;
+                overflow-x: auto;
+                padding-bottom: 1rem;
+            }
+            
+            .timeline-item {
+                min-width: 200px;
+            }
+            
+            .topics-grid, .philosophy-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .arts-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .nav-links {
+                display: none;
+            }
+            
+            .intro-card {
+                padding: 2rem 1.5rem;
+            }
+            
+            .footer-content {
+                flex-direction: column;
+                gap: 2rem;
+                text-align: center;
+            }
+        }
+    
+</style>
+</head>
+<body>
+    <!-- Fondo estático -->
+    <div class="bg-static"></div>
+    <div class="stars" id="stars"></div>
+
+    <!-- Navegación -->
+    <nav>
+        <div class="nav-content">
+            <a href="../index.html" target="_self" class="logo" title="Inicio ACT" style="display:inline-flex;align-items:center;gap:8px;text-decoration:none;"><img src="data:image/jpeg;base64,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AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAoAIACgAgAAAAAAAAAAAAAAAAAKAAACAAAAAAoAAAqACAAAAAAAAAAAAAAAAAAAigIoACKAAAACKAAigAAIoAAAAAACKAAAoAIAAAAAAAAAAAAAAACgAAAAiiAAqCggAAAAAAACKAAigAAAAACgAAAAAgAAAKAAAKgAAAgAACAKAAAAAAIAKigAAAgKgKqiKiAAAICoCqKCIAAAgKgKKAigAAAAgooCIAACCgqKigAgAAICqIoAAAAgIKqiKiAAAICoCqKiogAACAogqqAiAICiAKigoAAAICAKAAAKAoIAIAAAAAgKgooAIAAIqAoiqoAiAACAqioqAAIAAICqoiogAAAAIKqiKgAAAACCigIgAACAKgKoAAAgCCgAKAAAIIqKqiAKAiAICoCqoIgoAAICoKoiiIigAAAioKqiKgACAAqKgCgAAAAAACAAAAAAAAAAAAIKAigAAACACgAAAAAAIKAAAAAIoKigAAAAIAAACgAgAAigoAAAIAAIoKigAAAAIigAAAAAigICigAgAKIoCCgAAAAIKggCigAgAKIoAAAAIACgCgAIAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAoAIAAAAAAAAAAAAAAAAAgqgCAAAAAAAAAAAAAAAAAAAAAAoACKAgCAoAAAAAAAoAAAIACgAACgAIAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAoAIAAAAAAAAAAAAAAAAAAACgAgAACAoAAG4AAAAAAAAAAAAAAUAEAAAAAAAAAAABQAAAQAAAFAAAFAAQAQAAAAABQAQAAAAEVVAEAAAAARQABAAAEBQBQAAAARQABAAAAARRQAQAAAAEUAAAAAABBRQAQAFAQFAEAAAAAQFAAAABAUQBQAAAAABAFAAAAAARQAAUAAAVABAAABAFRRUUAABBFRVAUEVFAAAAAAQAAABAEVQFQABAAVAAAUAAQBABUVVRRAAEAQUBVABAAEAQABVUBAAEABUVFURQRAABAVQVEBQEAAQBVAAUBEAAEAUFFABEAQAUVQBAAAAAAVABAAAAAAFAAAAEVAUAAAAAEVFAAAAABAUAAAAAQAFQAFAEABQEBUVAUAAAAQBQAAAAABFAAAAAAABAUAAAAABBQAAABAAUBAUAQAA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FV2nGq8KrtQBeNV4VXacarwp7X5UF41XhT2pvAAAAAAAAAAAAAAAAAQRQUAEABQAAAQAAAAAABAUAUAAAAEAFRRAAUAAABFAAAAEBQQFAAAAAAQFFAQAAAQFEAUAAAAQBRFAAAAAEUAAAAAAAEBRFAAAAAEAUAAAAABABQAAAAABAFAAAEBFFBFAAAAAAUAEAAQBAUQVVAQAAAFABAAEABRAUFRUAAQAAEFVUFQABAAUEFBUVAAEAQVRBRQEAAAAAQUUBAAABAURQAAAAAQFEUAAAAAEUURUAAAAAEUUBAAAAAEAUAAAAARAFVQEAAAAABQAAAREBQAAAAEUAAVQBAAAAERQFABAABFAQUAAAAAAFRQEAAABQAAAAAAABFAAAAAAAAFABAAEAARQAAFAAAAQUAAAAAAAAAAAAAAAAAAAAAAAAEAAABQAABQAEAEAAAAAAAAAAAAUAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAABQAAAQAAAFAFABAAAAEAAAAAAAAABQAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAFAFQAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQFAAAAAAAAAAAAAAAAAAAAAFAAAAAAAAAAAAAAAAAAAAAAABAAAAUAAAVABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEUAAAAAAARVUARAAAAARRQAQAAAAAFABAAUAAEUAAQAFAQFAEABQAAAARQAAAAAAAAAAAAAAAAABAAAAUAAAUABABAAAABBUVVARAABFRQAFFBEAAEBVAUABEAAQVFUFQBQRAAUQFBUVAAEAAQBVFBAAABABRRFBAAAABAVQAQAAAABFURQQAAEABRAFAAABFRQVFQAAAAEVFAUQAAABEAVRQQAAAFABEAAAAAAAAAAAQFEBVAEAAAFEAFUBEAAEUAAAAAAAAFRQUAEQAABFBUVFABAAAAUAAAAAAAAAAAAAABAURQAAAABBRQEQAABBVEAUAQAFBFAAAAAAEAQFAAAAAFAFABEAAAAAAAAAAAAAAAAAAAAAAAAAABFAAAAAAFAAAAAAABAAAAAAAAAAAAUAAAEABQAAAQBBVAAAAAAAAAAAAAAAEABQAAAAAAAAAAAQAAAAAAAFAFAAQAQAAAARQAAAAAABFAAAAAAAAAAAAAAAAAAAAAAAAAAAAAUAEABQAQAARQAAAAAAUAAAEABQAAAQAAAFEVAUAAAAAAAAAQAAAFAAABAAAAAAAAAAUAAAVABAAAAAAAAAAAAAAAAAAAAAAAAAAFABAAAAAAAAAAUAAAAAEAQFAAAAAABAUAAAUAEAAAAAAAABFAAAAFAQFAAAAAEAQFAAAAAFAAABAAAAAAAAUAAAVABAAAABFRRQAEUBAAEBVUARAABFRQAFUBAAAEFFEUABEAABAVRAFAEAABAVQQFAAAAEFBQQABAAVFQAUBAAAEFUQBQBAAAEFVBQAAAAARQFQFARAABAFURQAAABAQVVEVAAAAAAEAAAAEUBBQUAEAAEBVAVAAEAAQBVFBAAABAAFBQQABAEFBUAUAAAAAQUUAEQAFAFEBUEUBAABAUAUUARAAUQABQAAQABAFUUEAAQBABRVRQQAAEUBAUEUAAAAAQUURQRAAUAAAEAAAAAAAAAAEUAAAAAAAAAAAAAAAAAAAAFABAAUAAAEAAABQAAAQAFAAAAABAAAAAAAAAAUAAAEAAEUAAFAAABAAAAUAAAEABQAAAAAAAAAQAAAFAAABAAEUAAAAAAAAAAAAAAAAAAAAAAAABQAAAQAAAAAFAAAAAAAAAAABAAUAAAEABQAAAQAAAFABAAAAAAAAAAAAUAEAAABQAAAQAFAAAAAAABAAUAAAAAEAAAAAAAQFAAAAAAAAAAAAAABAURQABQAAAARQAAAAAAAAAAAAAAAAAAAAAAAAAAAABFAAAAAAEEFFAAABAAUAAAAAEBAVQAAAAAAAAAAAAQRQAABQAH//Z" alt="ACT" style="height:38px;width:auto;border-radius:6px;display:block;"><span>ACT</span></a>
+            <ul class="nav-links">
+                <li><a href="../index.html">Inicio</a></li>
+                <li><a href="index.html">Arte</a></li>
+                <li><a href="../2Ciencia/index.html">Ciencia</a></li>
+                <li><a href="../3Tecnologia/index.html">Tecnología</a></li>
+                <li><a href="#">Nosotros</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="badge">Explora el Conocimiento</div>
+        <h1 class="hero-title">ARTE</h1>
+        <p class="subtitle">La expresión más pura de la creatividad humana</p>
+        
+        <div class="intro-card">
+            <div class="section-icon">🎨</div>
+            <h2>¿Qué es el Arte?</h2>
+            <div class="intro-text">
+                <p>El arte es la manifestación de la actividad humana mediante la cual se expresa una visión personal y desinteresada de lo real o imaginado, interpretada con belleza y compartida con otros a través de una obra. Es el lenguaje universal que trasciende fronteras, culturas y épocas, permitiéndonos comunicar emociones, ideas y experiencias que van más allá de las palabras.</p>
+                <p>Desde las pinturas rupestres de nuestros ancestros hasta las instalaciones digitales contemporáneas, el arte ha sido el reflejo de nuestra evolución como especie, documentando nuestra historia, nuestras creencias y nuestros sueños más profundos.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Módulo 1: Historia del Arte -->
+    <section class="section">
+        <div class="container">
+            <div class="section-header">
+                <div class="module-badge">✦ Módulo 1</div>
+                <h2 class="section-title">Historia del <span>Arte</span></h2>
+                <p class="section-desc">Un viaje a través del tiempo explorando las diferentes épocas y movimientos que han definido la expresión artística humana.</p>
+            </div>
+
+            <div class="history-layout">
+                <div class="timeline-nav" id="timelineNav">
+                    <div class="timeline-item active" data-period="0">
+                        <div class="timeline-icon">⏱</div>
+                        <div class="timeline-content">
+                            <h3>Arte Prehistórico y Antiguo</h3>
+                            <p>40,000 a.C. - 500 d.C.</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item" data-period="1">
+                        <div class="timeline-icon">📖</div>
+                        <div class="timeline-content">
+                            <h3>Arte Medieval</h3>
+                            <p>500 - 1400 d.C.</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item" data-period="2">
+                        <div class="timeline-icon">🎭</div>
+                        <div class="timeline-content">
+                            <h3>Renacimiento</h3>
+                            <p>1400 - 1600 d.C.</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item" data-period="3">
+                        <div class="timeline-icon">✨</div>
+                        <div class="timeline-content">
+                            <h3>Barroco y Rococó</h3>
+                            <p>1600 - 1770 d.C.</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item" data-period="4">
+                        <div class="timeline-icon">🏛</div>
+                        <div class="timeline-content">
+                            <h3>Neoclasicismo y Romanticismo</h3>
+                            <p>1770 - 1850 d.C.</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item" data-period="5">
+                        <div class="timeline-icon">👁</div>
+                        <div class="timeline-content">
+                            <h3>Arte Moderno</h3>
+                            <p>1850 - 1945 d.C.</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item" data-period="6">
+                        <div class="timeline-icon">🌀</div>
+                        <div class="timeline-content">
+                            <h3>Arte Contemporáneo</h3>
+                            <p>1945 - Presente</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="content-display" id="contentDisplay">
+                    <!-- Vista general del periodo -->
+                    <div class="topics-overview" id="topicsOverview">
+                        <div class="period-header">
+                            <div class="period-number" id="periodNumber">1</div>
+                            <div class="period-title">
+                                <h3 id="periodTitle">Arte Prehistórico y Antiguo</h3>
+                                <span id="periodDate">40,000 a.C. - 500 d.C.</span>
+                            </div>
+                        </div>
+                        <p class="period-description" id="periodDescription">
+                            Desde las primeras manifestaciones artísticas en cuevas hasta las grandes civilizaciones clásicas.
+                        </p>
+                        
+                        <div class="topics-grid" id="topicsGrid"></div>
+                    </div>
+
+                    <!-- Vista detallada del tema -->
+                    <div class="topic-detail-view" id="topicDetailView">
+                        <button class="back-button" id="backButton">Volver a los temas</button>
+                        <div class="topic-detail-content" id="topicDetailContent"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Módulo 2: Los Siete Artes -->
+    <section class="section">
+        <div class="container">
+            <div class="section-header">
+                <div class="module-badge">✦ Módulo 2</div>
+                <h2 class="section-title">Los Siete <span>Artes</span></h2>
+                <p class="section-desc">Las siete formas fundamentales de expresión artística que han sido reconocidas a lo largo de la historia de la humanidad.</p>
+            </div>
+
+            <div class="arts-grid">
+                <!-- Fila 1 -->
+                <a href="#arquitectura" class="art-card-link">
+                    <div class="art-card">
+                        <div class="art-number">I</div>
+                        <div class="art-icon">🏛</div>
+                        <h3>Arquitectura</h3>
+                        <p>El arte de construir espacios habitables que combinan funcionalidad, estética y estructura.</p>
+                        <ul class="art-features">
+                            <li>Espacio y volumen</li>
+                            <li>Luz y sombra</li>
+                            <li>Materiales y texturas</li>
+                            <li>Proporción y escala</li>
+                        </ul>
+                    </div>
+                </a>
+
+                <a href="#escultura" class="art-card-link">
+                    <div class="art-card">
+                        <div class="art-number">II</div>
+                        <div class="art-icon">🗿</div>
+                        <h3>Escultura</h3>
+                        <p>El arte de dar forma tridimensional a materiales, creando obras que ocupan el espacio real.</p>
+                        <ul class="art-features">
+                            <li>Volumen y masa</li>
+                            <li>Textura y superficie</li>
+                            <li>Espacio negativo</li>
+                            <li>Punto de vista</li>
+                        </ul>
+                    </div>
+                </a>
+
+                <!-- Fila 2 -->
+                <a href="../1.1Pintura/index.html" class="art-card-link">
+                    <div class="art-card">
+                        <div class="art-number">III</div>
+                        <div class="art-icon">🎨</div>
+                        <h3>Pintura</h3>
+                        <p>El arte de crear imágenes bidimensionales utilizando color, línea y composición.</p>
+                        <ul class="art-features">
+                            <li>Color y tono</li>
+                            <li>Línea y forma</li>
+                            <li>Composición</li>
+                            <li>Perspectiva</li>
+                        </ul>
+                    </div>
+                </a>
+
+                <a href="#musica" class="art-card-link">
+                    <div class="art-card">
+                        <div class="art-number">IV</div>
+                        <div class="art-icon">🎵</div>
+                        <h3>Música</h3>
+                        <p>El arte de organizar sonidos en el tiempo, creando experiencias auditivas emotivas.</p>
+                        <ul class="art-features">
+                            <li>Melodía y armonía</li>
+                            <li>Ritmo y tempo</li>
+                            <li>Timbre y dinámica</li>
+                            <li>Forma musical</li>
+                        </ul>
+                    </div>
+                </a>
+
+                <!-- Fila 3 -->
+                <a href="#literatura" class="art-card-link">
+                    <div class="art-card">
+                        <div class="art-number">V</div>
+                        <div class="art-icon">📚</div>
+                        <h3>Literatura</h3>
+                        <p>El arte de la palabra escrita, que narra historias y expresa ideas con belleza.</p>
+                        <ul class="art-features">
+                            <li>Narrativa y poesía</li>
+                            <li>Estilo y voz</li>
+                            <li>Metáfora y simbolismo</li>
+                            <li>Estructura y forma</li>
+                        </ul>
+                    </div>
+                </a>
+
+                <a href="#danza" class="art-card-link">
+                    <div class="art-card">
+                        <div class="art-number">VI</div>
+                        <div class="art-icon">💃</div>
+                        <h3>Danza</h3>
+                        <p>El arte del movimiento corporal rítmico, expresando emociones a través del cuerpo.</p>
+                        <ul class="art-features">
+                            <li>Movimiento y gesto</li>
+                            <li>Ritmo y tempo</li>
+                            <li>Espacio escénico</li>
+                            <li>Expresión corporal</li>
+                        </ul>
+                    </div>
+                </a>
+
+                <!-- Fila 4 - Último -->
+                <a href="#cine" class="art-card-link">
+                    <div class="art-card">
+                        <div class="art-number">VII</div>
+                        <div class="art-icon">🎬</div>
+                        <h3>Cine</h3>
+                        <p>El séptimo arte que combina imagen, sonido y narrativa en una experiencia temporal.</p>
+                        <ul class="art-features">
+                            <li>Imagen en movimiento</li>
+                            <li>Montaje y ritmo</li>
+                            <li>Sonido y música</li>
+                            <li>Narrativa visual</li>
+                        </ul>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Módulo 3: Filosofía del Arte (NUEVO) -->
+    <section class="section">
+        <div class="container">
+            <div class="section-header">
+                <div class="module-badge">✦ Módulo 3</div>
+                <h2 class="section-title">Filosofía del <span>Arte</span></h2>
+                <p class="section-desc">Reflexiones fundamentales sobre la naturaleza, el propósito y la experiencia estética del arte a través de la historia del pensamiento.</p>
+            </div>
+
+            <div class="philosophy-grid">
+                <a href="estetica y belleza/index.html" class="philosophy-card-link">
+                    <div class="philosophy-card">
+                        <div class="phi-icon">🏛️</div>
+                        <h3>Estética y Belleza</h3>
+                        <p>Exploración del concepto de belleza, lo sublime y la experiencia estética desde Platón hasta Kant y las teorías contemporáneas.</p>
+                    </div>
+                </a>
+
+                <a href="arte e imitacion/index.html" class="philosophy-card-link">
+                    <div class="philosophy-card">
+                        <div class="phi-icon">🎭</div>
+                        <h3>Arte e Imitación</h3>
+                        <p>El debate sobre la mimesis: ¿el arte imita la naturaleza, expresa emociones o crea realidades autónomas?</p>
+                    </div>
+                </a>
+
+                <a href="arte y sociedad/index.html" class="philosophy-card-link">
+                    <div class="philosophy-card">
+                        <div class="phi-icon">⚖️</div>
+                        <h3>Arte y Sociedad</h3>
+                        <p>La función social del arte: ¿debe educar, provocar, entretener o transformar la sociedad? Del arte por el arte al compromiso político.</p>
+                    </div>
+                </a>
+
+                <a href="interpretacion y sentido/index.html" class="philosophy-card-link">
+                    <div class="philosophy-card">
+                        <div class="phi-icon">🔮</div>
+                        <h3>Interpretación y Sentido</h3>
+                        <p>¿Quién determina el significado de una obra? El papel del artista, el espectador, el contexto histórico y las instituciones en la construcción del sentido artístico.</p>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-brand">
+                <div class="footer-logo" style="background:transparent;width:auto;height:auto;padding:0;"><a href="../index.html" target="_self" title="Inicio ACT" style="display:inline-flex;align-items:center;justify-content:center;"><img src="data:image/jpeg;base64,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AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAoAIACgAgAAAAAAAAAAAAAAAAAKAAACAAAAAAoAAAqACAAAAAAAAAAAAAAAAAAAigIoACKAAAACKAAigAAIoAAAAAACKAAAoAIAAAAAAAAAAAAAAACgAAAAiiAAqCggAAAAAAACKAAigAAAAACgAAAAAgAAAKAAAKgAAAgAACAKAAAAAAIAKigAAAgKgKqiKiAAAICoCqKCIAAAgKgKKAigAAAAgooCIAACCgqKigAgAAICqIoAAAAgIKqiKiAAAICoCqKiogAACAogqqAiAICiAKigoAAAICAKAAAKAoIAIAAAAAgKgooAIAAIqAoiqoAiAACAqioqAAIAAICqoiogAAAAIKqiKgAAAACCigIgAACAKgKoAAAgCCgAKAAAIIqKqiAKAiAICoCqoIgoAAICoKoiiIigAAAioKqiKgACAAqKgCgAAAAAACAAAAAAAAAAAAIKAigAAACACgAAAAAAIKAAAAAIoKigAAAAIAAACgAgAAigoAAAIAAIoKigAAAAIigAAAAAigICigAgAKIoCCgAAAAIKggCigAgAKIoAAAAIACgCgAIAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAoAIAAAAAAAAAAAAAAAAAgqgCAAAAAAAAAAAAAAAAAAAAAAoACKAgCAoAAAAAAAoAAAIACgAACgAIAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAoAIAAAAAAAAAAAAAAAAAAACgAgAACAoAAG4AAAAAAAAAAAAAAUAEAAAAAAAAAAABQAAAQAAAFAAAFAAQAQAAAAABQAQAAAAEVVAEAAAAARQABAAAEBQBQAAAARQABAAAAARRQAQAAAAEUAAAAAABBRQAQAFAQFAEAAAAAQFAAAABAUQBQAAAAABAFAAAAAARQAAUAAAVABAAABAFRRUUAABBFRVAUEVFAAAAAAQAAABAEVQFQABAAVAAAUAAQBABUVVRRAAEAQUBVABAAEAQABVUBAAEABUVFURQRAABAVQVEBQEAAQBVAAUBEAAEAUFFABEAQAUVQBAAAAAAVABAAAAAAFAAAAEVAUAAAAAEVFAAAAABAUAAAAAQAFQAFAEABQEBUVAUAAAAQBQAAAAABFAAAAAAABAUAAAAABBQAAABAAUBAUAQAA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FV2nGq8KrtQBeNV4VXacarwp7X5UF41XhT2pvAAAAAAAAAAAAAAAAAQRQUAEABQAAAQAAAAAABAUAUAAAAEAFRRAAUAAABFAAAAEBQQFAAAAAAQFFAQAAAQFEAUAAAAQBRFAAAAAEUAAAAAAAEBRFAAAAAEAUAAAAABABQAAAAABAFAAAEBFFBFAAAAAAUAEAAQBAUQVVAQAAAFABAAEABRAUFRUAAQAAEFVUFQABAAUEFBUVAAEAQVRBRQEAAAAAQUUBAAABAURQAAAAAQFEUAAAAAEUURUAAAAAEUUBAAAAAEAUAAAAARAFVQEAAAAABQAAAREBQAAAAEUAAVQBAAAAERQFABAABFAQUAAAAAAFRQEAAABQAAAAAAABFAAAAAAAAFABAAEAARQAAFAAAAQUAAAAAAAAAAAAAAAAAAAAAAAAEAAABQAABQAEAEAAAAAAAAAAAAUAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAABQAAAQAAAFAFABAAAAEAAAAAAAAABQAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAFAFQAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQFAAAAAAAAAAAAAAAAAAAAAFAAAAAAAAAAAAAAAAAAAAAAABAAAAUAAAVABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEUAAAAAAARVUARAAAAARRQAQAAAAAFABAAUAAEUAAQAFAQFAEABQAAAARQAAAAAAAAAAAAAAAAABAAAAUAAAUABABAAAABBUVVARAABFRQAFFBEAAEBVAUABEAAQVFUFQBQRAAUQFBUVAAEAAQBVFBAAABABRRFBAAAABAVQAQAAAABFURQQAAEABRAFAAABFRQVFQAAAAEVFAUQAAABEAVRQQAAAFABEAAAAAAAAAAAQFEBVAEAAAFEAFUBEAAEUAAAAAAAAFRQUAEQAABFBUVFABAAAAUAAAAAAAAAAAAAABAURQAAAABBRQEQAABBVEAUAQAFBFAAAAAAEAQFAAAAAFAFABEAAAAAAAAAAAAAAAAAAAAAAAAAABFAAAAAAFAAAAAAABAAAAAAAAAAAAUAAAEABQAAAQBBVAAAAAAAAAAAAAAAEABQAAAAAAAAAAAQAAAAAAAFAFAAQAQAAAARQAAAAAABFAAAAAAAAAAAAAAAAAAAAAAAAAAAAAUAEABQAQAARQAAAAAAUAAAEABQAAAQAAAFEVAUAAAAAAAAAQAAAFAAABAAAAAAAAAAUAAAVABAAAAAAAAAAAAAAAAAAAAAAAAAAFABAAAAAAAAAAUAAAAAEAQFAAAAAABAUAAAUAEAAAAAAAABFAAAAFAQFAAAAAEAQFAAAAAFAAABAAAAAAAAUAAAVABAAAABFRRQAEUBAAEBVUARAABFRQAFUBAAAEFFEUABEAABAVRAFAEAABAVQQFAAAAEFBQQABAAVFQAUBAAAEFUQBQBAAAEFVBQAAAAARQFQFARAABAFURQAAABAQVVEVAAAAAAEAAAAEUBBQUAEAAEBVAVAAEAAQBVFBAAABAAFBQQABAEFBUAUAAAAAQUUAEQAFAFEBUEUBAABAUAUUARAAUQABQAAQABAFUUEAAQBABRVRQQAAEUBAUEUAAAAAQUURQRAAUAAAEAAAAAAAAAAEUAAAAAAAAAAAAAAAAAAAAFABAAUAAAEAAABQAAAQAFAAAAABAAAAAAAAAAUAAAEAAEUAAFAAABAAAAUAAAEABQAAAAAAAAAQAAAFAAABAAEUAAAAAAAAAAAAAAAAAAAAAAAABQAAAQAAAAAFAAAAAAAAAAABAAUAAAEABQAAAQAAAFABAAAAAAAAAAAAUAEAAABQAAAQAFAAAAAAABAAUAAAAAEAAAAAAAQFAAAAAAAAAAAAAABAURQABQAAAARQAAAAAAAAAAAAAAAAAAAAAAAAAAAABFAAAAAAEEFFAAABAAUAAAAAEBAVQAAAAAAAAAAAAQRQAABQAH//Z" alt="ACT" style="height:42px;width:auto;border-radius:8px;display:block;"></a></div>
+                <div>
+                    <h4>ACT Revista Digital</h4>
+                    <p>Arte • Ciencia • Tecnología</p>
+                </div>
+            </div>
+            <div class="footer-links">
+                <a href="#">Sección: Arte</a>
+                <a href="#">Explora el conocimiento</a>
+            </div>
+        </div>
+        <div class="copyright">
+            © 2026 ACT Revista Digital. Todos los derechos reservados.
+        </div>
+    </footer>
+
+    <script>
+        // Datos completos de los periodos históricos con temas detallados
+        const periodsData = [
+            {
+                number: "1",
+                title: "Arte Prehistórico y Antiguo",
+                date: "40,000 a.C. - 500 d.C.",
+                description: "Desde las primeras manifestaciones artísticas en cuevas hasta las grandes civilizaciones clásicas. El arte nace como expresión ritual y mágica, evolucionando hacia la representación del ideal humano y el poder político-religioso en Egipto, Grecia y Roma.",
+                topics: [
+                    {
+                        title: "Arte rupestre y parietal",
+                        content: "Las pinturas de las cuevas de Altamira, Lascaux y Chauvet representan el nacimiento del arte humano. Realizadas con pigmentos naturales (ocres, carbón, hematites) sobre piedra, representan principalmente animales de caza (bisontes, caballos, ciervos) con una sorprendente técnica de perspectiva y movimiento. Estas obras tenían fines rituales y mágicos para asegurar la caza y la fertilidad.",
+                        points: ["Técnica del estarcido", "Pigmentos naturales y aglutinantes", "Representación del movimiento", "Función mágico-religiosa"]
+                    },
+                    {
+                        title: "Arte egipcio: pirámides y templos",
+                        content: "El arte egipcio se caracteriza por su rigidez, frontalidad y permanencia. Las pirámides de Giza son el máximo exponente de la arquitectura funeraria, mientras que los templos de Karnak y Luxor demuestran la monumentalidad religiosa. La escultura sigue cánones estrictos: proporciones jerárquicas, ojos frontales en cabezas de perfil, y colores simbólicos (oro para la carne divina, azul para el cabello).",
+                        points: ["Cánones de proporción", "Arquitectura monumental", "Relieve y pintura mural", "Simbolismo religioso"]
+                    },
+                    {
+                        title: "Arte griego: ideal de belleza",
+                        content: "Los griegos inventaron la representación del cuerpo humano idealizado. Desde los kouros arcaicos hasta el equilibrio clásico de Fidias y Policleto, el arte griego busca la perfección proporcional. El contrapposto, el tratamiento del drapado y el naturalismo en la representación de la anatomía marcan el arte occidental para siempre.",
+                        points: ["Escultura clásica y helenística", "Órdenes arquitectónicos (dórico, jónico, corintio)", "Cerámica griega: figuras negras y rojas", "Teatros y espacios públicos"]
+                    },
+                    {
+                        title: "Arte romano: ingeniería y realismo",
+                        content: "Roma hereda el arte griego pero lo adapta a sus necesidades prácticas. El retrato realista (verismo), la arquitectura de hormigón con arcos y bóvedas, y el urbanismo monumental (foros, acueductos, termas) definen el arte romano. Los mosaicos y frescos de Pompeya muestran la vida cotidiana con extraordinaria vitalidad.",
+                        points: ["Retrato verista", "Arquitectura civil e ingeniería", "Mosaicos y pintura mural", "El retrato imperial"]
+                    }
+                ]
+            },
+            {
+                number: "2",
+                title: "Arte Medieval",
+                date: "500 - 1400 d.C.",
+                description: "Un milenio de arte dominado por la religión cristiana, desde el misterio bizantino hasta la luz gótica. El arte medieval busca representar lo divino más que lo terrenal, creando universos simbólicos de gran espiritualidad.",
+                topics: [
+                    {
+                        title: "Arte bizantino: mosaicos y iconos",
+                        content: "El Imperio Bizantino desarrolla un arte espiritual y anti-naturalista. Los mosaicos de Ravenna y Santa Sofía en Constantinopla utilizan teselas de oro y vidrio para crear figuras etéreas sobre fondos dorados. Los iconos siguen estrictos cánones teológicos, representando a Cristo, la Virgen y los santos de frente, con ojos grandes que miran al infinito.",
+                        points: ["Técnica del mosaico bizantino", "Iconografía religiosa", "Arquitectura de cúpulas sobre pechinas", "El esplendor de Constantinopla"]
+                    },
+                    {
+                        title: "Románico: fortalezas de fe",
+                        content: "El arte románico (siglos XI-XII) construye iglesias como fortalezas de la fe. Muros gruesos, ventanas pequeñas, bóvedas de cañón y arcos de medio punto caracterizan estas construcciones. La escultura en capiteles y portadas narra episodios bíblicos para un pueblo analfabeto, con figuras hieráticas y simbólicas.",
+                        points: ["Arquitectura de peregrinación (Camino de Santiago)", "Escultura didáctica y simbólica", "Pintura mural y miniatura", "Claustros y monasterios"]
+                    },
+                    {
+                        title: "Gótico: arquitectura de luz",
+                        content: "El gótico busca alcanzar el cielo. Los arcos apuntados, las bóvedas de crucería y los arbotantes permiten elevar naves y abrir grandes ventanales de vidriera. La luz filtrada a través de colores simbólicos crea una atmósfera sobrenatural. La escultura gótica gana naturalismo y expresividad emocional.",
+                        points: ["Catedrales: arquitectura vertical", "Vidrieras: la Biblia de los pobres", "Escultura gótica: naturalismo y emoción", "El estilo flamígero y la decoración"]
+                    },
+                    {
+                        title: "Manuscritos iluminados",
+                        content: "Los scriptorios monásticos producen obras maestras de la pintura en miniatura. Libros de horas, evangeliarios y bestiarios ilustrados combinan texto y oro con delicadas escenas religiosas o profanas. La escuela franco-flamenca alcanza la máxima refinamiento en el siglo XV con los hermanos Limbourg.",
+                        points: ["Técnicas de miniatura", "El Libro de Kells", "Libros de horas de los duques de Berry", "Transición al Renacimiento"]
+                    }
+                ]
+            },
+            {
+                number: "3",
+                title: "Renacimiento",
+                date: "1400 - 1600 d.C.",
+                description: "El renacer del arte clásico y del humanismo. Artistas como Leonardo, Miguel Ángel y Rafael alcanzan la perfección técnica mediante la perspectiva, la anatomía y el estudio de la naturaleza, centrando al ser humano como medida de todas las cosas.",
+                topics: [
+                    {
+                        title: "Quattrocento: primer Renacimiento",
+                        content: "En Florencia del siglo XV, Brunelleschi descubre la perspectiva lineal, Donatello revive la escultura clásica, y Masaccio aplica la perspectiva a la pintura. El humanismo de Petrarca y los Médici impulsa el mecenazgo artístico. El estudio de la anatomía y la naturaleza sustituye a la simbología medieval.",
+                        points: ["Brunelleschi y la perspectiva", "Donatello y el renacimiento de la escultura", "Masaccio: realismo y volumen", "Mecenazgo de los Médici"]
+                    },
+                    {
+                        title: "Alto Renacimiento: la perfección",
+                        content: "Las últimas décadas del siglo XV y principios del XVI representan el apogeo del arte occidental. Leonardo da Vinci fusiona ciencia y arte; Miguel Ángel eleva la figura humana a la divinidad en la Capilla Sixtina; Rafael alcanza la armonía compositiva perfecta. Bramante define la arquitectura clásica renacentista.",
+                        points: ["Leonardo: la ciencia del arte", "Miguel Ángel: el genio torturado", "Rafael: la gracia perfecta", "Arquitectura de Bramante"]
+                    },
+                    {
+                        title: "Perspectiva y proporción áurea",
+                        content: "El Renacimiento sistematiza las leyes de la representación. La perspectiva lineal con punto de fuga único crea la ilusión de profundidad. La proporción áurea (φ = 1.618) se aplica a la arquitectura y la pintura para lograr belleza matemática. El estudio anatómico permite representar el cuerpo humano con precisión científica.",
+                        points: ["Teoría de la perspectiva", "La sección áurea en el arte", "Anatomía artística", "Tratados de pintura y arquitectura"]
+                    },
+                    {
+                        title: "Técnicas al óleo y fresco",
+                        content: "La técnica del óleo, perfeccionada por los flamencos (Van Eyck) y adoptada por los italianos, permite la superposición de veladuras y la representación del brillo. El fresco exige rapidez de ejecución sobre yeso húmedo, permitiendo la integración total de pintura y arquitectura en ciclos monumentales.",
+                        points: ["La revolución del óleo", "Técnica del fresco buono", "Preparación de pigmentos", "Conservación y restauración"]
+                    }
+                ]
+            },
+            {
+                number: "4",
+                title: "Barroco y Rococó",
+                date: "1600 - 1770 d.C.",
+                description: "Del drama y la emoción barroca a la elegancia decorativa del rococó. El arte se vuelve teatral, dinámico y sensorial, utilizando el contraste de luces y sombras para crear impacto emocional y asombro.",
+                topics: [
+                    {
+                        title: "Barroco: drama y contraluz",
+                        content: "Nacido en Roma como arma de la Contrarreforma, el Barroco busca conmover al espectador. Caravaggio inventa el tenebrismo (contraste extremo de luces y sombras); Bernini convierte la escultura en teatro; Borromini rompe las reglas clásicas de la arquitectura. El arte se vuelve dinámico, diagonal, emocional.",
+                        points: ["Caravaggio y el naturalismo", "Bernini: escultura y arquitectura unificadas", "Tenebrismo y claroscuro", "Iglesias de planta elíptica"]
+                    },
+                    {
+                        title: "Naturalismo y tenebrismo",
+                        content: "El Barroco español de Zurbarán, Ribera y Velázquez lleva el naturalismo a extremos inéditos. La representación objetiva de la realidad, sin idealizar, caracteriza la escuela española. Velázquez, en Las Meninas, cuestiona la propia naturaleza de la representación pictórica.",
+                        points: ["La escuela de Madrid", "Zurbarán: el monje pintor", "Ribera: el españoleto", "Velázquez: la pintura de la pintura"]
+                    },
+                    {
+                        title: "Rococó: elegancia ornamental",
+                        content: "El siglo XVIII francés suaviza el drama barroco en favor de la elegancia, el color pastel y la decoración asimétrica. Watteau inventa la fête galante; Boucher y Fragonard representan el amor cortesano; la arquitectura rococó de Neumann y los hermanos Asam crea espacios de fantasía.",
+                        points: ["Watteau y la fête galante", "Decoración rococó: conchas y rocailles", "Arquitectura del rococó alemán", "Porcelana de Meissen y Sèvres"]
+                    },
+                    {
+                        title: "Arquitectura dinámica y curvas",
+                        content: "El Barroco rompe la estabilidad renacentista con curvas, óvalos y elipses. Fachadas ondulantes, cúpulas con linternas que parecen flotar, y efectos de iluminación dramática caracterizan la arquitectura de Guarini, Borromini y, en su culminación, la iglesia de Vierzehnheiligen de Neumann.",
+                        points: ["Guarini y las bóvedas complejas", "Borromini: geometría inventiva", "Arquitectura barroca española", "El rococó religioso de Baviera"]
+                    }
+                ]
+            },
+            {
+                number: "5",
+                title: "Neoclasicismo y Romanticismo",
+                date: "1770 - 1850 d.C.",
+                description: "Dos visiones enfrentadas: el orden racional y la pasión emotiva. Mientras el neoclasicismo busca la pureza griega y la virtud cívica, el romanticismo explora lo sublime, lo exótico y la expresión individual extrema.",
+                topics: [
+                    {
+                        title: "Neoclasicismo: razón y orden",
+                        content: "Frente al exceso barroco, el Neoclasicismo retorna a la austeridad grecorromana. Winckelmann teoriza sobre la 'noble simplicidad y quietud grandiosa' del arte antiguo. David pinta con rigor geométrico la virtud republicana; Canova esculpe mármoles de perfección fría. La arquitectura revive los templos griegos.",
+                        points: ["Winckelmann y la arqueología", "Jacques-Louis David: pintura cívica", "Canova: el escultor de mármol", "Arquitectura neoclásica"]
+                    },
+                    {
+                        title: "Romanticismo: emoción y naturaleza",
+                        content: "El Romanticismo privilegia el sentimiento sobre la razón. Delacroix explora el color y el movimiento; Géricault representa la tragedia contemporánea; Goya denuncia las atrocidades de la guerra. El paisaje se convierte en protagonista: Friedrich encuentra lo sublime en la naturaleza salvaje, Turner disuelve la forma en la luz.",
+                        points: ["Delacroix: el color liberado", "Goya: el romanticismo negro", "Friedrich y el paisaje alemán", "Turner: la luz como protagonista"]
+                    },
+                    {
+                        title: "Exotismo y orientalismo",
+                        content: "El Romanticismo fascina por lo lejano y desconocido. Napoleón en Egipto despierta el interés por el arte faraónico. Los pintores representan escenas de Marruecos, Argelia y el Medio Oriente con mezcla de fascinación y estereotipos. La Alhambra inspira a Owen Jones y los arquitectos del siglo XIX.",
+                        points: ["La campaña de Egipto", "Ingres y Delacroix orientalistas", "Arquitectura neoárabe y neoegipcia", "Japonismo: la influencia del ukiyo-e"]
+                    },
+                    {
+                        title: "Pintura de historia y paisaje",
+                        content: "El género histórico alcanza máxima dignidad académica. La pintura de paisaje evoluciona desde el topográfico hasta lo sublime: la Escuela de Düsseldorf, los Nazarenos alemanes, y la Escuela de Barbizon en Francia preparan el terreno para el Impresionismo.",
+                        points: ["La pintura de historia académica", "La Escuela de Barbizon", "John Constable y la pintura al aire libre", "Los Nazarenos y el prerrafaelismo"]
+                    }
+                ]
+            },
+            {
+                number: "6",
+                title: "Arte Moderno",
+                date: "1850 - 1945 d.C.",
+                description: "La ruptura con la tradición académica y la búsqueda de nuevas formas de ver. Del realismo social al impresionismo, pasando por el cubismo y la abstracción, el arte se fragmenta y reinventa constantemente.",
+                topics: [
+                    {
+                        title: "Realismo e Impresionismo",
+                        content: "Courbet pinta la realidad social sin idealizar; Manet rompe las reglas académicas con La Olympia. Los impresionistas (Monet, Renoir, Pissarro) pintan al aire libre captando la luz cambiante con pinceladas sueltas. La fotografía obliga a la pintura a redefinirse.",
+                        points: ["Courbet: el realismo social", "Manet y la pintura moderna", "Monet y la serie de la luz", "El grupo de los impresionistas"]
+                    },
+                    {
+                        title: "Postimpresionismo: color y forma",
+                        content: "Van Gogh intensifica el color expresivo; Gauguin busca la primitividad en Tahití; Cézanne geometriza la naturaleza ('tratar la naturaleza por el cilindro, la esfera, el cono'). Seurat sistematiza el color en puntos (divisionismo). Estas vías abren el arte del siglo XX.",
+                        points: ["Van Gogh: la expresión del color", "Gauguin: el primitivismo", "Cézanne: padre del arte moderno", "Seurat y el puntillismo"]
+                    },
+                    {
+                        title: "Cubismo y vanguardias",
+                        content: "Picasso y Braque fragmentan la forma en planos geométricos múltiples. El cubismo analítico y sintético revoluciona la representación. El futurismo celebra la velocidad y la máquina; el expresionismo alemán distorsiona la forma para expresar angustia; el constructivismo ruso une arte y revolución social.",
+                        points: ["Picasso y Braque: el cubismo", "Futurismo italiano", "Expresionismo alemán: Die Brücke y Der Blaue Reiter", "Constructivismo ruso"]
+                    },
+                    {
+                        title: "Arte abstracto y constructivismo",
+                        content: "Kandinsky pinta la primera obra abstracta en 1910. Mondrian reduce la realidad a líneas rectas y colores primarios. Malevich funda el suprematismo con el Cuadrado Negro. El arte ya no representa la realidad visible, sino que crea su propio universo de formas y colores.",
+                        points: ["Kandinsky: la espiritualidad en el arte", "Mondrian y el neoplasticismo", "Malevich: el suprematismo", "El Bauhaus: arte y diseño"]
+                    }
+                ]
+            },
+            {
+                number: "7",
+                title: "Arte Contemporáneo",
+                date: "1945 - Presente",
+                description: "La diversidad sin límites: desde el expresionismo abstracto hasta el arte conceptual, pasando por el pop, el minimalismo y las nuevas tecnologías. El arte cuestiona sus propios límites y su relación con la sociedad y el mercado.",
+                topics: [
+                    {
+                        title: "Expresionismo abstracto y Pop Art",
+                        content: "Pollock pinta con gestos dripped; Rothko crea campos de color meditativos. El expresionismo abstracto establece Nueva York como centro artístico. Después, el Pop Art (Warhol, Lichtenstein) recupera la imagen de la cultura de masas, cuestionando la noción de originalidad y autoría.",
+                        points: ["Action painting: Pollock y de Kooning", "Color field painting: Rothko y Newman", "Warhol: la fábrica de arte", "Lichtenstein y el cómic"]
+                    },
+                    {
+                        title: "Minimalismo y Arte Conceptual",
+                        content: "Judd, Serra y Andre reducen el arte a sus cualidades materiales básicas. El minimalismo industrializa la escultura. El arte conceptual (Kosuth, Weiner) prioriza la idea sobre el objeto. El arte se vuelve texto, instrucción, performance o instalación efímera.",
+                        points: ["Donald Judd y las cajas específicas", "Richard Serra: el peso del acero", "Art & Language", "El arte como idea"]
+                    },
+                    {
+                        title: "Arte instalación y performance",
+                        content: "El arte abandona los museos para ocupar espacios específicos. Beuys realiza acciones chamánicas; Abramović prueba los límites del cuerpo. Las instalaciones inmersivas (Turrell, Eliasson) crean experiencias ambientales. El arte se vuelve temporal y participativo.",
+                        points: ["Joseph Beuys: acciones sociales", "Marina Abramović: el cuerpo como medio", "James Turrell: la luz como materia", "Instalaciones inmersivas contemporáneas"]
+                    },
+                    {
+                        title: "Arte digital y nuevos medios",
+                        content: "La revolución digital transforma la creación artística. El videoarte (Nam June Paik), el net.art, la realidad virtual y la inteligencia artificial son nuevos medios. Los NFTs cuestionan la propiedad digital. El arte se distribuye por redes sociales y abandona la noción tradicional de obra única.",
+                        points: ["Videoarte y nuevos medios", "Arte generativo y algorítmico", "Realidad virtual y aumentada", "NFTs y blockchain en el arte"]
+                    }
+                ]
+            }
+        ];
+
+        // Variables de estado
+        let currentPeriod = 0;
+        let currentView = 'overview';
+
+        // Generar estrellas estáticas
+        function createStars() {
+            const starsContainer = document.getElementById('stars');
+            const starCount = 30;
+            
+            for (let i = 0; i < starCount; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.opacity = Math.random() * 0.5 + 0.3;
+                starsContainer.appendChild(star);
+            }
+        }
+
+        // Mostrar vista general del periodo
+        function showOverview() {
+            document.getElementById('topicsOverview').classList.remove('hidden');
+            document.getElementById('topicDetailView').classList.remove('active');
+            currentView = 'overview';
+        }
+
+        // Mostrar detalle de un tema específico
+        function showTopicDetail(topicIndex) {
+            const topic = periodsData[currentPeriod].topics[topicIndex];
+            
+            const detailContent = document.getElementById('topicDetailContent');
+            detailContent.innerHTML = `
+                <h4>${topic.title}</h4>
+                <p>${topic.content}</p>
+                <ul>
+                    ${topic.points.map(point => `<li>${point}</li>`).join('')}
+                </ul>
+            `;
+            
+            document.getElementById('topicsOverview').classList.add('hidden');
+            document.getElementById('topicDetailView').classList.add('active');
+            currentView = 'topic';
+        }
+
+        // Actualizar contenido del periodo
+        function updatePeriod(index) {
+            currentPeriod = index;
+            const data = periodsData[index];
+            
+            document.getElementById('periodNumber').textContent = data.number;
+            document.getElementById('periodTitle').textContent = data.title;
+            document.getElementById('periodDate').textContent = data.date;
+            document.getElementById('periodDescription').textContent = data.description;
+            
+            const topicsGrid = document.getElementById('topicsGrid');
+            topicsGrid.innerHTML = '';
+            data.topics.forEach((topic, i) => {
+                const topicCard = document.createElement('div');
+                topicCard.className = 'topic-card';
+                topicCard.textContent = topic.title;
+                topicCard.addEventListener('click', () => showTopicDetail(i));
+                topicsGrid.appendChild(topicCard);
+            });
+            
+            document.querySelectorAll('.timeline-item').forEach((item, i) => {
+                if (i === index) {
+                    item.classList.add('active');
+                } else {
+                    item.classList.remove('active');
+                }
+            });
+            
+            showOverview();
+        }
+
+        // Inicializar interacciones del timeline
+        function initTimeline() {
+            const timelineItems = document.querySelectorAll('.timeline-item');
+            
+            timelineItems.forEach((item, index) => {
+                item.addEventListener('click', () => {
+                    updatePeriod(index);
+                });
+            });
+            
+            document.getElementById('backButton').addEventListener('click', showOverview);
+        }
+
+        // Inicializar al cargar
+        window.addEventListener('load', () => {
+            createStars();
+            initTimeline();
+            updatePeriod(0);
+        });
+    </script>
+
+</body>
+</html>

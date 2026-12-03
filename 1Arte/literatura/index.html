@@ -1,0 +1,928 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ACT - Literatura</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-dark: #0a0f1a;
+            --bg-card: rgba(15, 23, 42, 0.6);
+            --accent: #60a5fa;
+            --accent-glow: rgba(96, 165, 250, 0.3);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --border: rgba(96, 165, 250, 0.2);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* Fondo estático con gradiente azul */
+        .bg-static {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: radial-gradient(ellipse at bottom, #0f172a 0%, #020617 100%);
+        }
+
+        /* Partículas simples */
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .star {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: rgba(96, 165, 250, 0.6);
+            border-radius: 50%;
+            box-shadow: 0 0 4px rgba(96, 165, 250, 0.8);
+        }
+
+        /* Navegación */
+        nav {
+            position: relative;
+            width: 100%;
+            padding: 1.5rem 5%;
+            background: rgba(10, 15, 26, 0.9);
+            border-bottom: 1px solid var(--border);
+            z-index: 100;
+        }
+
+        .nav-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--accent);
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--accent);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: gap 0.3s;
+        }
+
+        .back-link:hover {
+            gap: 0.75rem;
+        }
+
+        .back-link::before {
+            content: "←";
+        }
+
+        /* Contenedor principal */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        /* Hero Section */
+        .hero {
+            padding: 3rem 0 2rem;
+            text-align: center;
+        }
+
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(3rem, 8vw, 5rem);
+            font-weight: 700;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, #f8fafc 0%, #60a5fa 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Sección de temas deslizable horizontal */
+        .topics-section {
+            margin-bottom: 3rem;
+        }
+
+        .section-label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .topics-scroll {
+            display: flex;
+            gap: 1rem;
+            overflow-x: auto;
+            padding-bottom: 1rem;
+            scrollbar-width: thin;
+            scrollbar-color: var(--accent) var(--bg-card);
+        }
+
+        .topics-scroll::-webkit-scrollbar {
+            height: 6px;
+        }
+
+        .topics-scroll::-webkit-scrollbar-track {
+            background: var(--bg-card);
+            border-radius: 3px;
+        }
+
+        .topics-scroll::-webkit-scrollbar-thumb {
+            background: var(--accent);
+            border-radius: 3px;
+        }
+
+        .topic-item {
+            flex: 0 0 auto;
+            width: 180px;
+            padding: 1.25rem;
+            background: var(--bg-card);
+            border: 2px solid transparent;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+
+        .topic-item:hover, .topic-item.active {
+            border-color: var(--accent);
+            background: rgba(96, 165, 250, 0.1);
+            transform: translateY(-5px);
+        }
+
+        .topic-item .topic-icon {
+            width: 45px;
+            height: 45px;
+            background: rgba(96, 165, 250, 0.1);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            margin: 0 auto 0.75rem;
+        }
+
+        .topic-item h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1rem;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .topic-item p {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        /* Layout principal: contenido + sidebar */
+        .main-layout {
+            display: grid;
+            grid-template-columns: 1fr 320px;
+            gap: 2rem;
+            margin-bottom: 4rem;
+        }
+
+        /* Rectángulo vertical de contenido */
+        .content-box {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 3rem;
+            min-height: 650px;
+        }
+
+        .content-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .content-number {
+            width: 60px;
+            height: 60px;
+            background: var(--accent);
+            color: var(--bg-dark);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .content-title h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .content-title span {
+            color: var(--accent);
+            font-size: 0.9rem;
+        }
+
+        .content-image {
+            width: 100%;
+            height: 220px;
+            background: linear-gradient(135deg, rgba(96, 165, 250, 0.1) 0%, rgba(96, 165, 250, 0.05) 100%);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .content-image::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at center, rgba(96, 165, 250, 0.2) 0%, transparent 70%);
+        }
+
+        .content-text {
+            color: var(--text-secondary);
+            line-height: 1.8;
+            font-size: 1rem;
+        }
+
+        .content-text p {
+            margin-bottom: 1.5rem;
+        }
+
+        .content-text h4 {
+            color: var(--text-primary);
+            font-family: 'Playfair Display', serif;
+            font-size: 1.25rem;
+            margin: 2rem 0 1rem;
+        }
+
+        .content-text ul {
+            list-style: none;
+            margin-left: 1.5rem;
+        }
+
+        .content-text ul li {
+            padding: 0.5rem 0;
+            position: relative;
+            padding-left: 1.5rem;
+        }
+
+        .content-text ul li::before {
+            content: "•";
+            color: var(--accent);
+            position: absolute;
+            left: 0;
+            font-size: 1.2rem;
+        }
+
+        /* Sidebar con logo y cards */
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        /* Logo en sidebar */
+        .sidebar-logo {
+            text-align: center;
+            padding: 1rem;
+        }
+
+        .sidebar-logo .logo-box {
+            width: 80px;
+            height: 80px;
+            background: var(--accent);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto;
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--bg-dark);
+            position: relative;
+        }
+
+        .sidebar-logo .logo-box::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 15px;
+            background: rgba(96, 165, 250, 0.6);
+            border-radius: 0 0 10px 10px;
+            clip-path: polygon(0 0, 100% 0, 85% 100%, 15% 100%);
+        }
+
+        .sidebar-logo p {
+            margin-top: 1.5rem;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        /* Cards del sidebar */
+        .sidebar-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .sidebar-card:hover {
+            border-color: var(--accent);
+            background: rgba(96, 165, 250, 0.1);
+            transform: translateY(-3px);
+        }
+
+        .sidebar-card .card-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(96, 165, 250, 0.1);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            margin-bottom: 1rem;
+        }
+
+        .sidebar-card h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.1rem;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .sidebar-card p {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        /* Footer */
+        footer {
+            background: rgba(2, 6, 23, 0.8);
+            border-top: 1px solid var(--border);
+            padding: 3rem 0;
+            margin-top: 4rem;
+        }
+
+        .footer-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .footer-brand {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .footer-logo {
+            width: 40px;
+            height: 40px;
+            background: var(--accent);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: var(--bg-dark);
+        }
+
+        .footer-brand div h4 {
+            font-size: 1rem;
+            margin-bottom: 0.25rem;
+            color: var(--text-primary);
+        }
+
+        .footer-brand div p {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .footer-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.3s;
+        }
+
+        .footer-links a:hover {
+            color: var(--accent);
+        }
+
+        .copyright {
+            text-align: center;
+            padding-top: 2rem;
+            margin-top: 2rem;
+            border-top: 1px solid var(--border);
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 968px) {
+            .main-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                flex-direction: row;
+                overflow-x: auto;
+                align-items: flex-start;
+            }
+
+            .sidebar-logo {
+                display: none;
+            }
+
+            .sidebar-card {
+                min-width: 250px;
+            }
+
+            .content-box {
+                min-height: auto;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .nav-links {
+                display: none;
+            }
+
+            .content-box {
+                padding: 2rem 1.5rem;
+            }
+
+            .footer-content {
+                flex-direction: column;
+                gap: 2rem;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Fondo estático -->
+    <div class="bg-static"></div>
+    <div class="stars" id="stars"></div>
+
+    <!-- Navegación -->
+    <nav>
+        <div class="nav-content">
+            <a href="#" class="logo">ACT</a>
+            <ul class="nav-links">
+                <li><a href="#" class="back-link">Volver a Arte</a></li>
+                <li><a href="#">Inicio</a></li>
+                <li><a href="#">Ciencia</a></li>
+                <li><a href="#">Tecnología</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <h1>Literatura</h1>
+        <p class="subtitle">El arte de la palabra escrita que crea mundos, despierta emociones y trasciende el tiempo a través de historias, poemas y pensamientos.</p>
+    </section>
+
+    <!-- Sección de temas deslizable horizontal - 7 TEMAS -->
+    <section class="topics-section">
+        <div class="container">
+            <p class="section-label">Fundamentos de la Literatura</p>
+            <div class="topics-scroll" id="topicsScroll">
+                <div class="topic-item active" data-topic="0">
+                    <div class="topic-icon">📖</div>
+                    <h3>Géneros Literarios</h3>
+                    <p>Narrativa, lírica, drama</p>
+                </div>
+                <div class="topic-item" data-topic="1">
+                    <div class="topic-icon">✍️</div>
+                    <h3>Narrativa y Ficción</h3>
+                    <p>Cuentos, novelas, relatos</p>
+                </div>
+                <div class="topic-item" data-topic="2">
+                    <div class="topic-icon">🎭</div>
+                    <h3>Poesía y Verso</h3>
+                    <p>El arte de las palabras</p>
+                </div>
+                <div class="topic-item" data-topic="3">
+                    <div class="topic-icon">👥</div>
+                    <h3>Personajes</h3>
+                    <p>Protagonistas y arquetipos</p>
+                </div>
+                <div class="topic-item" data-topic="4">
+                    <div class="topic-icon">🗣️</div>
+                    <h3>Estilo y Lenguaje</h3>
+                    <p>Voz del autor</p>
+                </div>
+                <div class="topic-item" data-topic="5">
+                    <div class="topic-icon">🏛️</div>
+                    <h3>Movimientos Literarios</h3>
+                    <p>Corrientes históricas</p>
+                </div>
+                <div class="topic-item" data-topic="6">
+                    <div class="topic-icon">📚</div>
+                    <h3>Teoría Literaria</h3>
+                    <p>Análisis e interpretación</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Layout principal -->
+    <section class="main-layout container">
+        <!-- Rectángulo vertical de contenido -->
+        <div class="content-box" id="contentBox">
+            <div class="content-header">
+                <div class="content-number">01</div>
+                <div class="content-title">
+                    <h2>Géneros Literarios</h2>
+                    <span>Clasificación de las obras literarias</span>
+                </div>
+            </div>
+
+            <div class="content-image" id="contentImage">📖</div>
+
+            <div class="content-text" id="contentText">
+                <p>Los géneros literarios son categorías que clasifican las obras según su forma, contenido y estructura. Desde la antigüedad, los críticos han intentado organizar la vasta producción literaria en familias que comparten características comunes, facilitando su estudio y comprensión.</p>
+                
+                <h4>Los Tres Géneros Clásicos</h4>
+                <p>Los griegos establecieron la tríada fundamental: épica (la narración de hazañas heroicas), lírica (la expresión de sentimientos personales) y dramática (la representación de conflictos mediante diálogo). Aristóteles en su "Poética" sentó las bases teóricas que aún hoy influyen en la clasificación literaria.</p>
+                
+                <h4>Clasificación Moderna</h4>
+                <ul>
+                    <li><strong>Narrativa:</strong> Relata historias mediante un narrador. Incluye novela, cuento, leyenda, fábula</li>
+                    <li><strong>Lírica:</strong> Expresa emociones y sensaciones subjetivas. Poesía en sus diversas formas métricas</li>
+                    <li><strong>Dramática:</strong> Obra escrita para ser representada. Teatro, tragedia, comedia, drama</li>
+                    <li><strong>Didáctica:</strong> Busca enseñar o instruir. Ensayo, tratado, oratoria, biografía</li>
+                </ul>
+
+                <h4>Géneros Menores y Híbridos</h4>
+                <p>La literatura contemporánea ha desdibujado las fronteras entre géneros. El ensayo literario, la crónica, el testimonio, la autoficción y la literatura hipertextual combinan características de los géneros tradicionales. La literatura digital ha creado nuevas formas de narración interactiva.</p>
+            </div>
+        </div>
+
+        <!-- Sidebar con logo arriba y abajo -->
+        <aside class="sidebar">
+            <!-- Logo arriba -->
+            <div class="sidebar-logo">
+                <div class="logo-box">A</div>
+                <p>Arte • Ciencia • Tecnología</p>
+            </div>
+
+            <!-- Cards -->
+            <div class="sidebar-card">
+                <div class="card-icon">📕</div>
+                <h3>Obras Literarias Famosas</h3>
+                <p>Descubre los libros que cambiaron la historia: desde Don Quijote hasta Cien años de soledad, pasando por 1984.</p>
+            </div>
+
+            <div class="sidebar-card">
+                <div class="card-icon">✒️</div>
+                <h3>Escritores más Famosos</h3>
+                <p>Conoce a los maestros de la palabra: Cervantes, Shakespeare, García Márquez, Virginia Woolf, Borges.</p>
+            </div>
+
+            <div class="sidebar-card">
+                <div class="card-icon">🎨</div>
+                <h3>Movimientos Literarios</h3>
+                <p>Explora las corrientes que definieron épocas: Romanticismo, Realismo, Modernismo, Vanguardias, Postmodernismo.</p>
+            </div>
+
+            <!-- Logo abajo -->
+            <div class="sidebar-logo">
+                <div class="logo-box">A</div>
+                <p>Explora el conocimiento</p>
+            </div>
+        </aside>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-brand">
+                <div class="footer-logo">A</div>
+                <div>
+                    <h4>ACT Revista Digital</h4>
+                    <p>Arte • Ciencia • Tecnología</p>
+                </div>
+            </div>
+            <div class="footer-links">
+                <a href="#">Sección: Literatura</a>
+                <a href="#">Explora el conocimiento</a>
+            </div>
+        </div>
+        <div class="copyright">
+            © 2026 ACT Revista Digital. Todos los derechos reservados.
+        </div>
+    </footer>
+
+    <script>
+        // Datos de los 7 temas de literatura
+        const topicsData = [
+            {
+                number: "01",
+                title: "Géneros Literarios",
+                subtitle: "Clasificación de las obras literarias",
+                icon: "📖",
+                content: `
+                    <p>Los géneros literarios son categorías que clasifican las obras según su forma, contenido y estructura. Desde la antigüedad, los críticos han intentado organizar la vasta producción literaria en familias que comparten características comunes, facilitando su estudio y comprensión.</p>
+                    
+                    <h4>Los Tres Géneros Clásicos</h4>
+                    <p>Los griegos establecieron la tríada fundamental: épica (la narración de hazañas heroicas), lírica (la expresión de sentimientos personales) y dramática (la representación de conflictos mediante diálogo). Aristóteles en su "Poética" sentó las bases teóricas que aún hoy influyen en la clasificación literaria.</p>
+                    
+                    <h4>Clasificación Moderna</h4>
+                    <ul>
+                        <li><strong>Narrativa:</strong> Relata historias mediante un narrador. Incluye novela, cuento, leyenda, fábula</li>
+                        <li><strong>Lírica:</strong> Expresa emociones y sensaciones subjetivas. Poesía en sus diversas formas métricas</li>
+                        <li><strong>Dramática:</strong> Obra escrita para ser representada. Teatro, tragedia, comedia, drama</li>
+                        <li><strong>Didáctica:</strong> Busca enseñar o instruir. Ensayo, tratado, oratoria, biografía</li>
+                    </ul>
+
+                    <h4>Géneros Menores y Híbridos</h4>
+                    <p>La literatura contemporánea ha desdibujado las fronteras entre géneros. El ensayo literario, la crónica, el testimonio, la autoficción y la literatura hipertextual combinan características de los géneros tradicionales. La literatura digital ha creado nuevas formas de narración interactiva.</p>
+                `
+            },
+            {
+                number: "02",
+                title: "Narrativa y Ficción",
+                subtitle: "El arte de contar historias",
+                icon: "✍️",
+                content: `
+                    <p>La narrativa es el género literario más popular y accesible. Consiste en contar una historia mediante un narrador que organiza los eventos en una secuencia temporal, creando un mundo ficticio que el lector habita temporalmente.</p>
+                    
+                    <h4>Elementos de la Narrativa</h4>
+                    <p>Toda narrativa se construye sobre componentes fundamentales: la trama (la sucesión de eventos), los personajes (quienes actúan), el espacio (donde ocurre) y el tiempo (cuando sucede). El narrador, con su punto de vista, articula estos elementos en una estructura coherente.</p>
+                    
+                    <h4>Tipos de Narrativa</h4>
+                    <ul>
+                        <li><strong>Novela:</strong> Narración extensa y compleja, múltiples personajes y tramas entrelazadas</li>
+                        <li><strong>Cuento:</strong> Narración breve, unidad de acción, impacto concentrado</li>
+                        <li><strong>Novela corta:</strong> Formato intermedio, desarrollo más amplio que el cuento pero menor que la novela</li>
+                        <li><strong>Leyenda y mito:</strong> Narrativas tradicionales con componentes fantásticos o sobrenaturales</li>
+                    </ul>
+
+                    <h4>Técnicas Narrativas</h4>
+                    <p>El narrador puede ser omnisciente (sabe todo), limitado (conoce lo que un personaje sabe), o testigo (observa desde fuera). El tiempo narrativo puede ser lineal, con flashbacks o flash-forwards. El "show, don't tell" (muestra, no cuentes) es el principio fundamental de la escritura moderna.</p>
+                `
+            },
+            {
+                number: "03",
+                title: "Poesía y Verso",
+                subtitle: "El arte de las palabras sonoras",
+                icon: "🎭",
+                content: `
+                    <p>La poesía es la expresión literaria más concentrada y intensa. Utiliza el lenguaje no solo por su significado sino por su sonoridad, su ritmo, sus imágenes y su capacidad de sugerir más allá de lo dicho. Es el género de la emoción y la subjetividad.</p>
+                    
+                    <h4>El Verso y la Métrica</h4>
+                    <p>La poesía tradicional se organiza en versos medidos por sus sílabas y la posición de los acentos. La métrica española utiliza combinaciones de versos de arte mayor (de 9 a 16 sílabas) y arte menor (hasta 8 sílabas) para crear estrofas: sonetos, octavas reales, silvas, romances.</p>
+                    
+                    <h4>Figuras Poéticas</h4>
+                    <ul>
+                        <li><strong>Metáfora:</strong> Identificación implícita entre dos términos de distinta naturaleza</li>
+                        <li><strong>Símil:</strong> Comparación explícita utilizando "como" o "cual"</li>
+                        <li><strong>Personificación:</strong> Atribuir cualidades humanas a lo inanimado</li>
+                        <li><strong>Hipérbaton:</strong> Alteración del orden sintáctico normal</li>
+                        <li><strong>Aliteración y asonancia:</strong> Repetición de sonidos consonánticos o vocálicos</li>
+                    </ul>
+
+                    <h4>Poesía Libre y Contemporánea</h4>
+                    <p>El Modernismo (Rubén Darío) liberó el verso de las ataduras métricas estrictas. El Ultraísmo, el Surrealismo y la poesía beat generaron formas cada vez más libres. La poesía contemporánea privilegia la imagen, el lenguaje coloquial y la experimentación formal.</p>
+                `
+            },
+            {
+                number: "04",
+                title: "Personajes",
+                subtitle: "Los seres que habitan la ficción",
+                icon: "👥",
+                content: `
+                    <p>Los personajes son los actores de la ficción literaria. A través de ellos, el autor explora la condición humana, presenta conflictos y genera la empatía necesaria para que el lector se comprometa con la historia. Un buen personaje es memorable y trasciende la página.</p>
+                    
+                    <h4>Tipología de Personajes</h4>
+                    <p>Forster clasificó los personajes en "planos" (un solo rasgo, estereotipos funcionales) y "redondos" (complejos, evolucionan, impredecibles). Los protagonistas conducen la acción; los antagonistas se oponen a ellos; los secundarios complementan y enriquecen el relato.</p>
+                    
+                    <h4>Construcción del Personaje</h4>
+                    <ul>
+                        <li><strong>Físico:</strong> Apariencia, edad, manera de moverse, vestimenta</li>
+                        <li><strong>Psicológico:</strong> Deseos, miedos, contradicciones, historia personal</li>
+                        <li><strong>Social:</strong> Clase, profesión, relaciones, entorno</li>
+                        <li><strong>Evolución:</strong> Arco narrativo, transformación a lo largo de la historia</li>
+                    </ul>
+
+                    <h4>Arquetipos Literarios</h4>
+                    <p>Jung y Campbell identificaron figuras universales que aparecen en todas las culturas: el héroe, el mentor, el aliado, el umbral, la sombra, la anima. Estos arquetipos resuenan en el inconsciente colectivo y estructuran narrativas poderosas desde la antigüedad hasta Hollywood.</p>
+                `
+            },
+            {
+                number: "05",
+                title: "Estilo y Lenguaje",
+                subtitle: "La voz única del autor",
+                icon: "🗣️",
+                content: `
+                    <p>El estilo es la huella dactilar de un escritor. Es la manera particular de utilizar el lenguaje que permite identificar a un autor sin necesidad de leer su nombre. El estilo emerge de la elección de vocabulario, la construcción sintáctica, el ritmo y las imágenes recurrentes.</p>
+                    
+                    <h4>Componentes del Estilo</h4>
+                    <p>El estilo se construye mediante decisiones consciente o inconscientes: el registro (coloquial o culto), la extensión de las oraciones, el uso de figuras retóricas, la preferencia por ciertos temas o imágenes. Ortega y Gasset afirmaba que el estilo es "la manera de hacer una cosa".</p>
+                    
+                    <h4>Registros y Tono</h4>
+                    <ul>
+                        <li><strong>Lenguaje coloquial:</strong> Próximo, conversacional, diálogos realistas</li>
+                        <li><strong>Lenguaje culto:</strong> Erudito, elaborado, vocabulario especializado</li>
+                        <li><strong>Técnico:</strong> Preciso, objetivo, propio de manuales o ciencia</li>
+                        <li><strong>Poético:</strong> Sonoro, metafórico, atento a la musicalidad</li>
+                    </ul>
+
+                    <h4>Grandes Estilos de la Literatura</h4>
+                    <p>Cervantes equilibra ironía y humanismo; Kafka construye atmósferas opresivas con sencillez; García Márquez fusiona lo mágico y lo real; Woolf captura el flujo de la conciencia. Cada maestro ha forjado un estilo inconfundible que define su contribución a las letras.</p>
+                `
+            },
+            {
+                number: "06",
+                title: "Movimientos Literarios",
+                subtitle: "Evolución histórica de las letras",
+                icon: "🏛️",
+                content: `
+                    <p>La literatura occidental se organiza en movimientos que comparten características estéticas, ideológicas y formales. Estas corrientes responden a contextos históricos específicos y marcan épocas de transformación en la manera de escribir y de entender el mundo.</p>
+                    
+                    <h4>De la Edad Media al Romanticismo</h4>
+                    <p>La Edad Media legó la épica heroica (Cantar de Mio Cid) y la lírica trovadoresca. El Renacimiento recuperó los clásicos (Garcilaso, Shakespeare). El Barroco exploró la complejidad y el juego (Quevedo, Gracián). El Neoclasicismo buscó la razón y el orden. El Romanticismo liberó la pasión y la individualidad (Bécquer, Espronceda).</p>
+                    
+                    <h4>Del Realismo a las Vanguardias</h4>
+                    <ul>
+                        <li><strong>Realismo:</strong> Representación objetiva de la sociedad contemporánea (Galdós, Clarín)</li>
+                        <li><strong>Naturalismo:</strong> Determinismo biológico y social, crudeza documental (Zola)</li>
+                        <li><strong>Modernismo:</strong> Renovación formal, musicalidad, exoticismo (Darío, Martí)</li>
+                        <li><strong>Vanguardias:</strong> Ruptura con la tradición, experimentación (Ultraísmo, Surrealismo)</li>
+                    </ul>
+
+                    <h4>Literatura Contemporánea</h4>
+                    <p>El siglo XX alternó realismo y experimentación: la Generación del 98, el Modernismo hispanoamericano, el Boom latinoamericano (García Márquez, Cortázar, Vargas Llosa), la posmodernidad y la literatura globalizada. Hoy la literatura dialoga con otros medios y culturas en un mundo interconectado.</p>
+                `
+            },
+            {
+                number: "07",
+                title: "Teoría Literaria",
+                subtitle: "Análisis e interpretación de textos",
+                icon: "📚",
+                content: `
+                    <p>La teoría literaria es el conjunto de métodos y perspectivas para analizar, interpretar y comprender los textos literarios. Desde la filología tradicional hasta los estudios culturales contemporáneos, ofrece herramientas para descifrar los múltiples significados de una obra.</p>
+                    
+                    <h4>Enfoques Tradicionales</h4>
+                    <p>La crítica histórico-biográfica relaciona la obra con la vida del autor. La crítica formalista (rusos) estudia los dispositivos literarios sin referencia externa. La hermenéutica busca comprender el sentido profundo. La estética de la recepción (Jauss, Iser) atiende al rol del lector.</p>
+                    
+                    <h4>Corrientes Contemporáneas</h4>
+                    <ul>
+                        <li><strong>Estructuralismo:</strong> Análisis de las estructuras subyacentes (Propp, Greimas)</li>
+                        <li><strong>Psicoanálisis:</strong> Lectura desde Freud y Lacan (síntomas, deseos, inconsciente)</li>
+                        <li><strong>Marxismo:</strong> Análisis de las condiciones materiales e ideología</li>
+                        <li><strong>Feminismo:</strong> Perspectiva de género, escritura femenina, canon</li>
+                        <li><strong>Postcolonialismo:</strong> Literaturas periféricas, hibridación, subalternidad</li>
+                    </ul>
+
+                    <h4>La Literatura en la Era Digital</h4>
+                    <p>Los estudios literarios contemporáneos incorporan la literatura electrónica, el análisis de datos (distant reading), los estudios de recepción mediática y la intersección entre literatura y otros formatos (cómic, videojuego, transmedia). La teoría se renueva constantemente ante nuevas formas de narrar.</p>
+                `
+            }
+        ];
+
+        // Generar estrellas estáticas
+        function createStars() {
+            const starsContainer = document.getElementById('stars');
+            const starCount = 30;
+            
+            for (let i = 0; i < starCount; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.opacity = Math.random() * 0.5 + 0.3;
+                starsContainer.appendChild(star);
+            }
+        }
+
+        // Actualizar contenido del tema
+        function updateTopic(index) {
+            const data = topicsData[index];
+            
+            // Actualizar número y título
+            document.querySelector('.content-number').textContent = data.number;
+            document.querySelector('.content-title h2').textContent = data.title;
+            document.querySelector('.content-title span').textContent = data.subtitle;
+            
+            // Actualizar imagen/ícono
+            document.getElementById('contentImage').textContent = data.icon;
+            
+            // Actualizar texto
+            document.getElementById('contentText').innerHTML = data.content;
+            
+            // Actualizar clase activa en los items
+            document.querySelectorAll('.topic-item').forEach((item, i) => {
+                if (i === index) {
+                    item.classList.add('active');
+                } else {
+                    item.classList.remove('active');
+                }
+            });
+        }
+
+        // Inicializar interacciones
+        function initInteractions() {
+            const topicItems = document.querySelectorAll('.topic-item');
+            
+            topicItems.forEach((item, index) => {
+                item.addEventListener('click', () => {
+                    updateTopic(index);
+                });
+            });
+        }
+
+        // Inicializar al cargar
+        window.addEventListener('load', () => {
+            createStars();
+            initInteractions();
+        });
+    </script>
+</body>
+</html>

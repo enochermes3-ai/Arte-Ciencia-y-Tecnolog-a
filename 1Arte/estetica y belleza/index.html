@@ -1,0 +1,931 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ACT - Estética y Belleza</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-dark: #0a0f1a;
+            --bg-card: rgba(15, 23, 42, 0.6);
+            --accent: #60a5fa;
+            --accent-glow: rgba(96, 165, 250, 0.3);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --border: rgba(96, 165, 250, 0.2);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* Fondo estático con gradiente azul */
+        .bg-static {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: radial-gradient(ellipse at bottom, #0f172a 0%, #020617 100%);
+        }
+
+        /* Partículas simples */
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .star {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: rgba(96, 165, 250, 0.6);
+            border-radius: 50%;
+            box-shadow: 0 0 4px rgba(96, 165, 250, 0.8);
+        }
+
+        /* Navegación */
+        nav {
+            position: relative;
+            width: 100%;
+            padding: 1.5rem 5%;
+            background: rgba(10, 15, 26, 0.9);
+            border-bottom: 1px solid var(--border);
+            z-index: 100;
+        }
+
+        .nav-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--accent);
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--accent);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: gap 0.3s;
+        }
+
+        .back-link:hover {
+            gap: 0.75rem;
+        }
+
+        .back-link::before {
+            content: "←";
+        }
+
+        /* Contenedor principal */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        /* Hero Section */
+        .hero {
+            padding: 3rem 0 2rem;
+            text-align: center;
+        }
+
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(3rem, 8vw, 5rem);
+            font-weight: 700;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, #f8fafc 0%, #60a5fa 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Sección de temas deslizable horizontal */
+        .topics-section {
+            margin-bottom: 3rem;
+        }
+
+        .section-label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .topics-scroll {
+            display: flex;
+            gap: 1rem;
+            overflow-x: auto;
+            padding-bottom: 1rem;
+            scrollbar-width: thin;
+            scrollbar-color: var(--accent) var(--bg-card);
+        }
+
+        .topics-scroll::-webkit-scrollbar {
+            height: 6px;
+        }
+
+        .topics-scroll::-webkit-scrollbar-track {
+            background: var(--bg-card);
+            border-radius: 3px;
+        }
+
+        .topics-scroll::-webkit-scrollbar-thumb {
+            background: var(--accent);
+            border-radius: 3px;
+        }
+
+        .topic-item {
+            flex: 0 0 auto;
+            width: 180px;
+            padding: 1.25rem;
+            background: var(--bg-card);
+            border: 2px solid transparent;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+
+        .topic-item:hover, .topic-item.active {
+            border-color: var(--accent);
+            background: rgba(96, 165, 250, 0.1);
+            transform: translateY(-5px);
+        }
+
+        .topic-item .topic-icon {
+            width: 45px;
+            height: 45px;
+            background: rgba(96, 165, 250, 0.1);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            margin: 0 auto 0.75rem;
+        }
+
+        .topic-item h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1rem;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .topic-item p {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        /* Layout principal: contenido + sidebar */
+        .main-layout {
+            display: grid;
+            grid-template-columns: 1fr 320px;
+            gap: 2rem;
+            margin-bottom: 4rem;
+        }
+
+        /* Rectángulo vertical de contenido */
+        .content-box {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 3rem;
+            min-height: 650px;
+        }
+
+        .content-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .content-number {
+            width: 60px;
+            height: 60px;
+            background: var(--accent);
+            color: var(--bg-dark);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .content-title h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .content-title span {
+            color: var(--accent);
+            font-size: 0.9rem;
+        }
+
+        .content-image {
+            width: 100%;
+            height: 220px;
+            background: linear-gradient(135deg, rgba(96, 165, 250, 0.1) 0%, rgba(96, 165, 250, 0.05) 100%);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .content-image::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at center, rgba(96, 165, 250, 0.2) 0%, transparent 70%);
+        }
+
+        .content-text {
+            color: var(--text-secondary);
+            line-height: 1.8;
+            font-size: 1rem;
+        }
+
+        .content-text p {
+            margin-bottom: 1.5rem;
+        }
+
+        .content-text h4 {
+            color: var(--text-primary);
+            font-family: 'Playfair Display', serif;
+            font-size: 1.25rem;
+            margin: 2rem 0 1rem;
+        }
+
+        .content-text ul {
+            list-style: none;
+            margin-left: 1.5rem;
+        }
+
+        .content-text ul li {
+            padding: 0.5rem 0;
+            position: relative;
+            padding-left: 1.5rem;
+        }
+
+        .content-text ul li::before {
+            content: "•";
+            color: var(--accent);
+            position: absolute;
+            left: 0;
+            font-size: 1.2rem;
+        }
+
+        /* Sidebar con logo y cards */
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        /* Logo en sidebar */
+        .sidebar-logo {
+            text-align: center;
+            padding: 1rem;
+        }
+
+        .sidebar-logo .logo-box {
+            width: 80px;
+            height: 80px;
+            background: var(--accent);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto;
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--bg-dark);
+            position: relative;
+        }
+
+        .sidebar-logo .logo-box::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 15px;
+            background: rgba(96, 165, 250, 0.6);
+            border-radius: 0 0 10px 10px;
+            clip-path: polygon(0 0, 100% 0, 85% 100%, 15% 100%);
+        }
+
+        .sidebar-logo p {
+            margin-top: 1.5rem;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        /* Cards del sidebar */
+        .sidebar-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .sidebar-card:hover {
+            border-color: var(--accent);
+            background: rgba(96, 165, 250, 0.1);
+            transform: translateY(-3px);
+        }
+
+        .sidebar-card .card-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(96, 165, 250, 0.1);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            margin-bottom: 1rem;
+        }
+
+        .sidebar-card h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.1rem;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .sidebar-card p {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        /* Footer */
+        footer {
+            background: rgba(2, 6, 23, 0.8);
+            border-top: 1px solid var(--border);
+            padding: 3rem 0;
+            margin-top: 4rem;
+        }
+
+        .footer-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .footer-brand {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .footer-logo {
+            width: 40px;
+            height: 40px;
+            background: var(--accent);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: var(--bg-dark);
+        }
+
+        .footer-brand div h4 {
+            font-size: 1rem;
+            margin-bottom: 0.25rem;
+            color: var(--text-primary);
+        }
+
+        .footer-brand div p {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .footer-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.3s;
+        }
+
+        .footer-links a:hover {
+            color: var(--accent);
+        }
+
+        .copyright {
+            text-align: center;
+            padding-top: 2rem;
+            margin-top: 2rem;
+            border-top: 1px solid var(--border);
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 968px) {
+            .main-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                flex-direction: row;
+                overflow-x: auto;
+                align-items: flex-start;
+            }
+
+            .sidebar-logo {
+                display: none;
+            }
+
+            .sidebar-card {
+                min-width: 250px;
+            }
+
+            .content-box {
+                min-height: auto;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .nav-links {
+                display: none;
+            }
+
+            .content-box {
+                padding: 2rem 1.5rem;
+            }
+
+            .footer-content {
+                flex-direction: column;
+                gap: 2rem;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Fondo estático -->
+    <div class="bg-static"></div>
+    <div class="stars" id="stars"></div>
+
+    <!-- Navegación -->
+    <nav>
+        <div class="nav-content">
+            <a href="#" class="logo">ACT</a>
+            <ul class="nav-links">
+                <li><a href="#" class="back-link">Volver a Arte</a></li>
+                <li><a href="#">Inicio</a></li>
+                <li><a href="#">Ciencia</a></li>
+                <li><a href="#">Tecnología</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <h1>Estética y Belleza</h1>
+        <p class="subtitle">La reflexión filosófica sobre la naturaleza del arte, la percepción de la belleza y los juicios de gusto que han moldeado nuestra comprensión de lo bello a lo largo de la historia.</p>
+    </section>
+
+    <!-- Sección de temas deslizable horizontal - 7 TEMAS -->
+    <section class="topics-section">
+        <div class="container">
+            <p class="section-label">Fundamentos de la Estética</p>
+            <div class="topics-scroll" id="topicsScroll">
+                <div class="topic-item active" data-topic="0">
+                    <div class="topic-icon">🏛️</div>
+                    <h3>Filosofía de la Belleza</h3>
+                    <p>Desde Platón hasta hoy</p>
+                </div>
+                <div class="topic-item" data-topic="1">
+                    <div class="topic-icon">🎨</div>
+                    <h3>El Arte como Belleza</h3>
+                    <p>Estética y creación artística</p>
+                </div>
+                <div class="topic-item" data-topic="2">
+                    <div class="topic-icon">👁️</div>
+                    <h3>Percepción y Sensación</h3>
+                    <p>Cómo vemos lo bello</p>
+                </div>
+                <div class="topic-item" data-topic="3">
+                    <div class="topic-icon">⚖️</div>
+                    <h3>El Juicio Estético</h3>
+                    <p>Gusto y valoración</p>
+                </div>
+                <div class="topic-item" data-topic="4">
+                    <div class="topic-icon">🌸</div>
+                    <h3>Belleza Natural y Artificial</h3>
+                    <p>Naturaleza versus arte</p>
+                </div>
+                <div class="topic-item" data-topic="5">
+                    <div class="topic-icon">🎭</div>
+                    <h3>Lo Sublime y lo Trágico</h3>
+                    <p>Más allá de la belleza</p>
+                </div>
+                <div class="topic-item" data-topic="6">
+                    <div class="topic-icon">🌐</div>
+                    <h3>Estética Contemporánea</h3>
+                    <p>Postmodernidad y nuevos paradigmas</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Layout principal -->
+    <section class="main-layout container">
+        <!-- Rectángulo vertical de contenido -->
+        <div class="content-box" id="contentBox">
+            <div class="content-header">
+                <div class="content-number">01</div>
+                <div class="content-title">
+                    <h2>Filosofía de la Belleza</h2>
+                    <span>La búsqueda del concepto de lo bello</span>
+                </div>
+            </div>
+
+            <div class="content-image" id="contentImage">🏛️</div>
+
+            <div class="content-text" id="contentText">
+                <p>La estética como disciplina filosófica nace en el siglo XVIII con Alexander Baumgarten, pero la reflexión sobre la belleza es tan antigua como la filosofía misma. Desde los griegos hasta nuestros días, los pensadores han intentado definir qué es la belleza, por qué nos afecta y qué relación tiene con la verdad y el bien.</p>
+                
+                <h4>La Belleza en la Antigüedad</h4>
+                <p>Para Platón, la belleza era una forma eterna e inmutable, accesible solo mediante la razón. El mundo sensible solo participaba de ella de manera imperfecta. Aristóteles, en cambio, vinculaba la belleza con la proporción, la armonía y la finalidad. La belleza residía en la ordenación correcta de las partes.</p>
+                
+                <h4>Evolución del Concepto</h4>
+                <ul>
+                    <li><strong>Edad Media:</strong> La belleza como reflejo de la divinidad, orden cósmico</li>
+                    <li><strong>Renacimiento:</strong> Vuelta a los ideales clásicos, proporción y medida</li>
+                    <li><strong>Ilustración:</strong> El gusto como facultad cognitiva, juicio estético universal</li>
+                    <li><strong>Romanticismo:</strong> La belleza en la emoción, lo sublime, la naturaleza</li>
+                    <li><strong>Modernidad:</strong> Autonomía del arte, belleza versus fealdad</li>
+                </ul>
+
+                <h4>La Crisis de la Belleza</h4>
+                <p>El siglo XX cuestionó los ideales tradicionales de belleza. El arte conceptual priorizó la idea sobre la forma. La estética de la fealdad, lo kitsch y lo sublime se impusieron. Hoy, la belleza ha vuelto a ser objeto de reflexión, pero como concepto problemático, político y culturalmente determinado.</p>
+            </div>
+        </div>
+
+        <!-- Sidebar con logo arriba y abajo -->
+        <aside class="sidebar">
+            <!-- Logo arriba -->
+            <div class="sidebar-logo">
+                <div class="logo-box">A</div>
+                <p>Arte • Ciencia • Tecnología</p>
+            </div>
+
+            <!-- Cards -->
+            <div class="sidebar-card">
+                <div class="card-icon">📜</div>
+                <h3>Textos Fundamentales</h3>
+                <p>Descubre las obras que definieron la estética: desde la "Poética" de Aristóteles hasta la "Crítica del Juicio" de Kant y "La obra de arte en la época de su reproductibilidad técnica" de Benjamin.</p>
+            </div>
+
+            <div class="sidebar-card">
+                <div class="card-icon">🧠</div>
+                <h3>Filósofos de la Estética</h3>
+                <p>Conoce a los pensadores de lo bello: Platón, Aristóteles, Kant, Hegel, Nietzsche, Heidegger, Adorno, Danto.</p>
+            </div>
+
+            <div class="sidebar-card">
+                <div class="card-icon">🎨</div>
+                <h3>Conceptos Estéticos</h3>
+                <p>Explora las ideas clave: Mimesis, Catharsis, Sublime, Gusto, Autonomía del arte, Aura, Estética de la recepción.</p>
+            </div>
+
+            <!-- Logo abajo -->
+            <div class="sidebar-logo">
+                <div class="logo-box">A</div>
+                <p>Explora el conocimiento</p>
+            </div>
+        </aside>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-brand">
+                <div class="footer-logo">A</div>
+                <div>
+                    <h4>ACT Revista Digital</h4>
+                    <p>Arte • Ciencia • Tecnología</p>
+                </div>
+            </div>
+            <div class="footer-links">
+                <a href="#">Sección: Estética y Belleza</a>
+                <a href="#">Explora el conocimiento</a>
+            </div>
+        </div>
+        <div class="copyright">
+            © 2026 ACT Revista Digital. Todos los derechos reservados.
+        </div>
+    </footer>
+
+    <script>
+        // Datos de los 7 temas de estética y belleza
+        const topicsData = [
+            {
+                number: "01",
+                title: "Filosofía de la Belleza",
+                subtitle: "La búsqueda del concepto de lo bello",
+                icon: "🏛️",
+                content: `
+                    <p>La estética como disciplina filosófica nace en el siglo XVIII con Alexander Baumgarten, pero la reflexión sobre la belleza es tan antigua como la filosofía misma. Desde los griegos hasta nuestros días, los pensadores han intentado definir qué es la belleza, por qué nos afecta y qué relación tiene con la verdad y el bien.</p>
+                    
+                    <h4>La Belleza en la Antigüedad</h4>
+                    <p>Para Platón, la belleza era una forma eterna e inmutable, accesible solo mediante la razón. El mundo sensible solo participaba de ella de manera imperfecta. Aristóteles, en cambio, vinculaba la belleza con la proporción, la armonía y la finalidad. La belleza residía en la ordenación correcta de las partes.</p>
+                    
+                    <h4>Evolución del Concepto</h4>
+                    <ul>
+                        <li><strong>Edad Media:</strong> La belleza como reflejo de la divinidad, orden cósmico</li>
+                        <li><strong>Renacimiento:</strong> Vuelta a los ideales clásicos, proporción y medida</li>
+                        <li><strong>Ilustración:</strong> El gusto como facultad cognitiva, juicio estético universal</li>
+                        <li><strong>Romanticismo:</strong> La belleza en la emoción, lo sublime, la naturaleza</li>
+                        <li><strong>Modernidad:</strong> Autonomía del arte, belleza versus fealdad</li>
+                    </ul>
+
+                    <h4>La Crisis de la Belleza</h4>
+                    <p>El siglo XX cuestionó los ideales tradicionales de belleza. El arte conceptual priorizó la idea sobre la forma. La estética de la fealdad, lo kitsch y lo sublime se impusieron. Hoy, la belleza ha vuelto a ser objeto de reflexión, pero como concepto problemático, político y culturalmente determinado.</p>
+                `
+            },
+            {
+                number: "02",
+                title: "El Arte como Belleza",
+                subtitle: "La esencia de la creación artística",
+                icon: "🎨",
+                content: `
+                    <p>El arte ha sido históricamente el ámbito privilegiado de la belleza. Sin embargo, la relación entre arte y belleza es compleja y ha variado enormemente a lo largo del tiempo. ¿Es la belleza necesaria para el arte? ¿Puede el arte ser feo? ¿Qué ocurre cuando el arte abandona la belleza?</p>
+                    
+                    <h4>La Autonomía del Arte</h4>
+                    <p>El siglo XIX estableció la autonomía del arte: el arte no debe servir a fines religiosos, morales o políticos. Su fin es la belleza misma. Esta doctrina del "arte por el arte" (l'art pour l'art) liberó a los artistas de las funciones utilitarias, pero también los aisló de la sociedad.</p>
+                    
+                    <h4>El Fin de la Belleza en el Arte</h4>
+                    <ul>
+                        <li><strong>Vanguardias históricas:</strong> El arte no debe ser bello, sino verdadero o revolucionario</li>
+                        <li><strong>Duchamp y el ready-made:</strong> La belleza ya no es un criterio relevante</li>
+                        <li><strong>Arte conceptual:</strong> La idea prevalece sobre la forma estética</li>
+                        <li><strong>Arte relacional:</strong> La experiencia social reemplaza al objeto bello</li>
+                    </ul>
+
+                    <h4>El Retorno de la Belleza</h4>
+                    <p>Desde los años 90, diversos artistas y críticos han reclamado el derecho a la belleza en el arte. El "nuevo formalismo" y la "estética relacional" buscan reconciliar belleza y sentido, forma y contenido, sin caer en el academicismo ni en el mercantilismo. La belleza sigue siendo un horizonte deseable.</p>
+                `
+            },
+            {
+                number: "03",
+                title: "Percepción y Sensación",
+                subtitle: "Cómo experimentamos lo bello",
+                icon: "👁️",
+                content: `
+                    <p>La estética investiga cómo percibimos la belleza a través de nuestros sentidos. La visión es el sentido estético privilegiado, pero también el oído, el tacto, incluso el olfato y el gusto participan en la experiencia estética. La neuroestética contemporánea estudia los mecanismos cerebrales de la apreciación artística.</p>
+                    
+                    <h4>La Experiencia Estética</h4>
+                    <p>La experiencia estética implica atención contemplativa, desinterés práctico y placer disinteresado. No buscamos poseer el objeto bello, sino gozar de su mera apariencia. Esta actitud estética puede aplicarse no solo al arte, sino también a la naturaleza, a objetos cotidianos, a situaciones vitales.</p>
+                    
+                    <h4>Elementos de la Percepción</h4>
+                    <ul>
+                        <li><strong>Sensación:</strong> La impresión física sobre los órganos de los sentidos</li>
+                        <li><strong>Percepción:</strong> La organización consciente de las sensaciones</li>
+                        <li><strong>Imaginación:</strong> La facultad de representar lo ausente, de completar lo incompleto</li>
+                        <li><strong>Intelección:</strong> El reconocimiento de significados, intenciones, referencias</li>
+                        <li><strong>Emoción:</strong> La respuesta afectiva a la forma y el contenido</li>
+                    </ul>
+
+                    <h4>Neuroestética y Ciencia</h4>
+                    <p>La neurociencia ha identificado áreas cerebrales activadas durante la experiencia estética. La dopamina y el sistema de recompensa participan en el placer estético. La "ley de la forma buena" de la Gestalt explica por qué preferimos ciertas configuraciones visuales. La ciencia complementa, pero no reemplaza, la reflexión filosófica.</p>
+                `
+            },
+            {
+                number: "04",
+                title: "El Juicio Estético",
+                subtitle: "Gusto, valoración y crítica",
+                icon: "⚖️",
+                content: `
+                    <p>El juicio estético es la capacidad de valorar algo como bello o feo, logrado o fallido, significativo o banal. Immanuel Kant dedicó su "Crítica del Juicio" a analizar este peculiar tipo de juicio que pretende universalidad sin basarse en conceptos determinados.</p>
+                    
+                    <h4>El Gusto según Kant</h4>
+                    <p>Para Kant, el juicio de gusto ("esto es bello") es subjetivo pero aspira a validez universal. No se basa en reglas conceptuales, sino en el placer disinteresado que proporciona la forma. El "gusto" es la facultad de juzgar de modo estético, y puede cultivarse mediante la exposición a obras maestras.</p>
+                    
+                    <h4>Relativismo y Universalismo</h4>
+                    <ul>
+                        <li><strong>Universalismo:</strong> Hay criterios objetivos de belleza válidos para toda la humanidad</li>
+                        <li><strong>Relativismo cultural:</strong> Cada cultura tiene sus propios cánones de belleza</li>
+                        <li><strong>Relativismo individual:</strong> En cuestiones de gusto no hay disputa (de gustibus...)</li>
+                        <li><strong>Historicismo:</strong> Los cánones de belleza cambian con el tiempo</li>
+                    </ul>
+
+                    <h4>La Crítica de Arte</h4>
+                    <p>El crítico articula juicios estéticos fundados, contextualiza las obras, establece comparaciones, identifica innovaciones. La crítica puede ser descriptiva, interpretativa o evaluativa. En la era digital, la crítica se democratiza pero también se dispersa: todos opinan, pero la autoridad se fragmenta.</p>
+                `
+            },
+            {
+                number: "05",
+                title: "Belleza Natural y Artificial",
+                subtitle: "Naturaleza, arte y creación humana",
+                icon: "🌸",
+                content: `
+                    <p>La relación entre belleza natural y belleza artificial ha sido debatida desde la antigüedad. ¿Es más bella la naturaleza o el arte? ¿El arte imita la naturaleza o la supera? ¿Qué tipo de belleza es más auténtica, más pura, más significativa?</p>
+                    
+                    <h4>La Belleza de la Naturaleza</h4>
+                    <p>La naturaleza ha sido considerada el modelo supremo de belleza. El paisaje sublime (montañas, océanos, tormentas) evoca emociones intensas. La belleza orgánica de las formas vivas (flores, animales, cuerpos humanos) fascina. La naturaleza parece crear sin esfuerzo, sin intención, sin artificio.</p>
+                    
+                    <h4>Arte versus Naturaleza</h4>
+                    <ul>
+                        <li><strong>Mimesis:</strong> El arte imita la naturaleza, la completa, la perfecciona</li>
+                        <li><strong>Superación:</strong> El arte supera la naturaleza mediante la selección y la composición</li>
+                        <li><strong>Autonomía:</strong> El arte crea su propia naturaleza, sus propias leyes</li>
+                        <li><strong>Síntesis:</strong> El jardín, el bonsái, el land art fusionan naturaleza y cultura</li>
+                    </ul>
+
+                    <h4>La Belleza en la Era Tecnológica</h4>
+                    <p>Hoy la distinción se complica. La cirugía estética modifica el cuerpo natural. Los algoritmos generan paisajes digitales. La bioarte crea organismos híbridos. La belleza "natural" es a menudo un constructo cultural. La tecnología no solo imita o complementa la naturaleza, sino que redefine lo que entendemos por ella.</p>
+                `
+            },
+            {
+                number: "06",
+                title: "Lo Sublime y lo Trágico",
+                subtitle: "Más allá de la belleza armoniosa",
+                icon: "🎭",
+                content: `
+                    <p>La estética no se limita a la belleza. Lo sublime, lo trágico, lo grotesco, lo kitsch y otros conceptos amplían el espectro de la experiencia estética hacia emociones complejas, ambivalentes, incluso negativas que resultan, sin embargo, profundamente significativas.</p>
+                    
+                    <h4>Lo Sublime</h4>
+                    <p>Edmund Burke y Kant distinguieron lo sublime de lo bello. Lo sublime es vasto, oscuro, poderoso, peligroso. Produce terror contemplado desde la seguridad. Las cataratas del Niágara, el océano en tormenta, el universo infinito evocan la pequeñez del sujeto frente a la inmensidad. Es placer mezclado con dolor.</p>
+                    
+                    <h4>Estéticas de lo Negativo</h4>
+                    <ul>
+                        <li><strong>Lo trágico:</strong> La belleza del sufrimiento heroico, la catarsis aristotélica</li>
+                        <li><strong>Lo grotesco:</strong> La mezcla de lo cómico y lo terrible, la deformación</li>
+                        <li><strong>Lo kitsch:</strong> La belleza falsa, sentimental, de mal gusto</li>
+                        <li><strong>Lo feo:</strong> Lo repulsivo que, en el arte, adquiere valor estético</li>
+                        <li><strong>Lo abyecto:</strong> Lo que rechazamos, los límites del yo (Kristeva)</li>
+                    </ul>
+
+                    <h4>La Trascendencia mediante lo Negativo</h4>
+                    <p>El arte moderno y contemporáneo ha explorado sistemáticamente estas zonas oscuras. La pintura de Francis Bacon, la música de Penderecki, el cine de Lynch nos confrontan con lo indecible, lo inadmisible. No buscan el placer fácil, sino una transformación profunda del espectador.</p>
+                `
+            },
+            {
+                number: "07",
+                title: "Estética Contemporánea",
+                subtitle: "Nuevos paradigmas y desafíos",
+                icon: "🌐",
+                content: `
+                    <p>La estética contemporánea enfrenta desafíos sin precedentes: la pluralidad de cánones culturales, la digitalización de la experiencia, la mercantilización extrema de la imagen, la crisis de las instituciones artísticas tradicionales. Necesita reinventarse sin abandonar su vocación crítica.</p>
+                    
+                    <h4>Estética y Política</h4>
+                    <p>La estética no es neutral. Quién define lo bello ejerce poder. El feminismo ha denunciado la belleza como instrumento de opresión de las mujeres. Los estudios postcoloniales han revelado el eurocentrismo de los cánones estéticos. La estética contemporánea debe ser intercultural, crítica, comprometida.</p>
+                    
+                    <h4>Nuevos Campos de la Estética</h4>
+                    <ul>
+                        <li><strong>Estética ambiental:</strong> La belleza de los paisajes, la ecología, el sostenible</li>
+                        <li><strong>Estética de lo cotidiano:</strong> El diseño, la moda, la vida como arte</li>
+                        <li><strong>Estética digital:</strong> La imagen en pantalla, los videojuegos, la realidad virtual</li>
+                        <li><strong>Estética de la performance:</strong> El cuerpo en acción, lo efímero, la presencia</li>
+                        <li><strong>Estética relacional:</strong> Las interacciones sociales como forma de arte</li>
+                    </ul>
+
+                    <h4>El Futuro de la Belleza</h4>
+                    <p>En un mundo de imágenes saturadas, de filtros y algoritmos, de inteligencia artificial generativa, ¿qué sentido tiene hablar de belleza? Quizás la estética del futuro deba enfocarse no en definir lo bello, sino en cultivar la atención, la sensibilidad, la capacidad de asombro. La belleza como práctica ética, como resistencia a la indiferencia.</p>
+                `
+            }
+        ];
+
+        // Generar estrellas estáticas
+        function createStars() {
+            const starsContainer = document.getElementById('stars');
+            const starCount = 30;
+            
+            for (let i = 0; i < starCount; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.opacity = Math.random() * 0.5 + 0.3;
+                starsContainer.appendChild(star);
+            }
+        }
+
+        // Actualizar contenido del tema
+        function updateTopic(index) {
+            const data = topicsData[index];
+            
+            // Actualizar número y título
+            document.querySelector('.content-number').textContent = data.number;
+            document.querySelector('.content-title h2').textContent = data.title;
+            document.querySelector('.content-title span').textContent = data.subtitle;
+            
+            // Actualizar imagen/ícono
+            document.getElementById('contentImage').textContent = data.icon;
+            
+            // Actualizar texto
+            document.getElementById('contentText').innerHTML = data.content;
+            
+            // Actualizar clase activa en los items
+            document.querySelectorAll('.topic-item').forEach((item, i) => {
+                if (i === index) {
+                    item.classList.add('active');
+                } else {
+                    item.classList.remove('active');
+                }
+            });
+        }
+
+        // Inicializar interacciones
+        function initInteractions() {
+            const topicItems = document.querySelectorAll('.topic-item');
+            
+            topicItems.forEach((item, index) => {
+                item.addEventListener('click', () => {
+                    updateTopic(index);
+                });
+            });
+        }
+
+        // Inicializar al cargar
+        window.addEventListener('load', () => {
+            createStars();
+            initInteractions();
+        });
+    </script>
+</body>
+</html>

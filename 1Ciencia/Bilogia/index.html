@@ -1,0 +1,927 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ACT - Biología</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-dark: #05140a;
+            --bg-card: rgba(6, 78, 59, 0.4);
+            --accent: #34d399;
+            --accent-glow: rgba(52, 211, 153, 0.3);
+            --text-primary: #f0fdf4;
+            --text-secondary: #86efac;
+            --border: rgba(52, 211, 153, 0.2);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* Fondo estático con gradiente verde */
+        .bg-static {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: radial-gradient(ellipse at bottom, #064e3b 0%, #022c22 100%);
+        }
+
+        /* Partículas simples */
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .star {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: rgba(52, 211, 153, 0.6);
+            border-radius: 50%;
+            box-shadow: 0 0 4px rgba(52, 211, 153, 0.8);
+        }
+
+        /* Navegación */
+        nav {
+            position: relative;
+            width: 100%;
+            padding: 1.5rem 5%;
+            background: rgba(5, 20, 10, 0.9);
+            border-bottom: 1px solid var(--border);
+            z-index: 100;
+        }
+
+        .nav-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--accent);
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--accent);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: gap 0.3s;
+        }
+
+        .back-link:hover {
+            gap: 0.75rem;
+        }
+
+        .back-link::before {
+            content: "←";
+        }
+
+        /* Contenedor principal */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        /* Hero Section */
+        .hero {
+            padding: 3rem 0 2rem;
+            text-align: center;
+        }
+
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(3rem, 8vw, 5rem);
+            font-weight: 700;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, #f0fdf4 0%, #34d399 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Sección de temas deslizable horizontal */
+        .topics-section {
+            margin-bottom: 3rem;
+        }
+
+        .section-label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .topics-scroll {
+            display: flex;
+            gap: 1rem;
+            overflow-x: auto;
+            padding-bottom: 1rem;
+            scrollbar-width: thin;
+            scrollbar-color: var(--accent) var(--bg-card);
+        }
+
+        .topics-scroll::-webkit-scrollbar {
+            height: 6px;
+        }
+
+        .topics-scroll::-webkit-scrollbar-track {
+            background: var(--bg-card);
+            border-radius: 3px;
+        }
+
+        .topics-scroll::-webkit-scrollbar-thumb {
+            background: var(--accent);
+            border-radius: 3px;
+        }
+
+        .topic-item {
+            flex: 0 0 auto;
+            width: 180px;
+            padding: 1.25rem;
+            background: var(--bg-card);
+            border: 2px solid transparent;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+
+        .topic-item:hover, .topic-item.active {
+            border-color: var(--accent);
+            background: rgba(52, 211, 153, 0.1);
+            transform: translateY(-5px);
+        }
+
+        .topic-item .topic-icon {
+            width: 45px;
+            height: 45px;
+            background: rgba(52, 211, 153, 0.1);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            margin: 0 auto 0.75rem;
+        }
+
+        .topic-item h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1rem;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .topic-item p {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        /* Layout principal: contenido + sidebar */
+        .main-layout {
+            display: grid;
+            grid-template-columns: 1fr 320px;
+            gap: 2rem;
+            margin-bottom: 4rem;
+        }
+
+        /* Rectángulo vertical de contenido */
+        .content-box {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 3rem;
+            min-height: 650px;
+        }
+
+        .content-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .content-number {
+            width: 60px;
+            height: 60px;
+            background: var(--accent);
+            color: var(--bg-dark);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .content-title h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .content-title span {
+            color: var(--accent);
+            font-size: 0.9rem;
+        }
+
+        .content-image {
+            width: 100%;
+            height: 220px;
+            background: linear-gradient(135deg, rgba(52, 211, 153, 0.1) 0%, rgba(52, 211, 153, 0.05) 100%);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .content-image::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at center, rgba(52, 211, 153, 0.2) 0%, transparent 70%);
+        }
+
+        .content-text {
+            color: var(--text-secondary);
+            line-height: 1.8;
+            font-size: 1rem;
+        }
+
+        .content-text p {
+            margin-bottom: 1.5rem;
+        }
+
+        .content-text h4 {
+            color: var(--text-primary);
+            font-family: 'Playfair Display', serif;
+            font-size: 1.25rem;
+            margin: 2rem 0 1rem;
+        }
+
+        .content-text ul {
+            list-style: none;
+            margin-left: 1.5rem;
+        }
+
+        .content-text ul li {
+            padding: 0.5rem 0;
+            position: relative;
+            padding-left: 1.5rem;
+        }
+
+        .content-text ul li::before {
+            content: "•";
+            color: var(--accent);
+            position: absolute;
+            left: 0;
+            font-size: 1.2rem;
+        }
+
+        /* Sidebar con logo y cards */
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        /* Logo en sidebar */
+        .sidebar-logo {
+            text-align: center;
+            padding: 1rem;
+        }
+
+        .sidebar-logo .logo-box {
+            width: 80px;
+            height: 80px;
+            background: var(--accent);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto;
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--bg-dark);
+            position: relative;
+        }
+
+        .sidebar-logo .logo-box::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 15px;
+            background: rgba(52, 211, 153, 0.6);
+            border-radius: 0 0 10px 10px;
+            clip-path: polygon(0 0, 100% 0, 85% 100%, 15% 100%);
+        }
+
+        .sidebar-logo p {
+            margin-top: 1.5rem;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        /* Cards del sidebar */
+        .sidebar-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .sidebar-card:hover {
+            border-color: var(--accent);
+            background: rgba(52, 211, 153, 0.1);
+            transform: translateY(-3px);
+        }
+
+        .sidebar-card .card-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(52, 211, 153, 0.1);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            margin-bottom: 1rem;
+        }
+
+        .sidebar-card h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.1rem;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .sidebar-card p {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        /* Footer */
+        footer {
+            background: rgba(2, 28, 20, 0.8);
+            border-top: 1px solid var(--border);
+            padding: 3rem 0;
+            margin-top: 4rem;
+        }
+
+        .footer-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .footer-brand {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .footer-logo {
+            width: 40px;
+            height: 40px;
+            background: var(--accent);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: var(--bg-dark);
+        }
+
+        .footer-brand div h4 {
+            font-size: 1rem;
+            margin-bottom: 0.25rem;
+            color: var(--text-primary);
+        }
+
+        .footer-brand div p {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .footer-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.3s;
+        }
+
+        .footer-links a:hover {
+            color: var(--accent);
+        }
+
+        .copyright {
+            text-align: center;
+            padding-top: 2rem;
+            margin-top: 2rem;
+            border-top: 1px solid var(--border);
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 968px) {
+            .main-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                flex-direction: row;
+                overflow-x: auto;
+                align-items: flex-start;
+            }
+
+            .sidebar-logo {
+                display: none;
+            }
+
+            .sidebar-card {
+                min-width: 250px;
+            }
+
+            .content-box {
+                min-height: auto;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .nav-links {
+                display: none;
+            }
+
+            .content-box {
+                padding: 2rem 1.5rem;
+            }
+
+            .footer-content {
+                flex-direction: column;
+                gap: 2rem;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Fondo estático -->
+    <div class="bg-static"></div>
+    <div class="stars" id="stars"></div>
+
+    <!-- Navegación -->
+    <nav>
+        <div class="nav-content">
+            <a href="#" class="logo">ACT</a>
+            <ul class="nav-links">
+                <li><a href="#" class="back-link">Volver a Ciencia</a></li>
+                <li><a href="#">Inicio</a></li>
+                <li><a href="#">Arte</a></li>
+                <li><a href="#">Tecnología</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <h1>Biología</h1>
+        <p class="subtitle">La ciencia de la vida que estudia los seres vivos, su origen, evolución, estructura y funciones.</p>
+    </section>
+
+    <!-- Sección de temas deslizable horizontal - 7 TEMAS -->
+    <section class="topics-section">
+        <div class="container">
+            <p class="section-label">Ramas de la Biología</p>
+            <div class="topics-scroll" id="topicsScroll">
+                <div class="topic-item active" data-topic="0">
+                    <div class="topic-icon">🧬</div>
+                    <h3>Biología Celular</h3>
+                    <p>La unidad de la vida</p>
+                </div>
+                <div class="topic-item" data-topic="1">
+                    <div class="topic-icon">🧪</div>
+                    <h3>Genética</h3>
+                    <p>Herencia y ADN</p>
+                </div>
+                <div class="topic-item" data-topic="2">
+                    <div class="topic-icon">🌿</div>
+                    <h3>Botánica</h3>
+                    <p>Reino vegetal</p>
+                </div>
+                <div class="topic-item" data-topic="3">
+                    <div class="topic-icon">🦁</div>
+                    <h3>Zoología</h3>
+                    <p>Reino animal</p>
+                </div>
+                <div class="topic-item" data-topic="4">
+                    <div class="topic-icon">🔬</div>
+                    <h3>Microbiología</h3>
+                    <p>Seres microscópicos</p>
+                </div>
+                <div class="topic-item" data-topic="5">
+                    <div class="topic-icon">🌍</div>
+                    <h3>Ecología</h3>
+                    <p>Ecosistemas y medio ambiente</p>
+                </div>
+                <div class="topic-item" data-topic="6">
+                    <div class="topic-icon">⚗️</div>
+                    <h3>Biotecnología</h3>
+                    <p>Aplicaciones tecnológicas</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Layout principal -->
+    <section class="main-layout container">
+        <!-- Rectángulo vertical de contenido -->
+        <div class="content-box" id="contentBox">
+            <div class="content-header">
+                <div class="content-number">01</div>
+                <div class="content-title">
+                    <h2>Biología Celular</h2>
+                    <span>La célula como unidad fundamental de la vida</span>
+                </div>
+            </div>
+
+            <div class="content-image" id="contentImage">🧬</div>
+
+            <div class="content-text" id="contentText">
+                <p>La biología celular o citología es la rama de la biología que estudia la estructura, función y comportamiento de las células, consideradas la unidad básica de toda vida. Todos los organismos vivos están formados por células, desde bacterias unicelulares hasta animales y plantas complejos con billones de células especializadas. [^24^]</p>
+                
+                <h4>Estructura Celular</h4>
+                <p>Las células presentan estructuras especializadas llamadas orgánulos que realizan funciones específicas. La membrana plasmática regula el intercambio de sustancias con el medio ambiente. El núcleo contiene el material genético (ADN) y controla las actividades celulares. Las mitocondrias producen energía mediante respiración celular. El retículo endoplásmico y el aparato de Golgi sintetizan y transportan proteínas. Los lisosomas degradan materiales. En las plantas, los cloroplastos realizan la fotosíntesis. [^25^]</p>
+                
+                <h4>Tipos de Células</h4>
+                <ul>
+                    <li><strong>Células procariotas:</strong> Organismos unicelulares sin núcleo definido (bacterias y arqueas). Su material genético está disperso en el citoplasma. Son más pequeñas y simples</li>
+                    <li><strong>Células eucariotas:</strong> Poseen núcleo verdadero con membrana nuclear que protege el ADN. Incluyen organismos unicelulares (protozoos, levaduras) y pluricelulares (animales, plantas, hongos)</li>
+                    <li><strong>Células animales:</strong> Carecen de pared celular y cloroplastos, pero presentan centriolos importantes para la división celular</li>
+                    <li><strong>Células vegetales:</strong> Tienen pared celular de celulosa, cloroplastos para fotosíntesis y grandes vacuolas que almacenan agua y nutrientes</li>
+                </ul>
+
+                <h4>Procesos Celulares</h4>
+                <p>Las células realizan funciones vitales como metabolismo (obtención y uso de energía), crecimiento, reproducción (división celular mitosis y meiosis), respuesta a estímulos y homeostasis. La división celular permite el desarrollo de organismos y la regeneración de tejidos. La biología celular es fundamental para comprender enfermedades como el cáncer, donde las células se dividen descontroladamente. [^29^]</p>
+            </div>
+        </div>
+
+        <!-- Sidebar con logo arriba y abajo -->
+        <aside class="sidebar">
+            <!-- Logo arriba -->
+            <div class="sidebar-logo">
+                <div class="logo-box">C</div>
+                <p>Arte • Ciencia • Tecnología</p>
+            </div>
+
+            <!-- Cards -->
+            <div class="sidebar-card">
+                <div class="card-icon">🔬</div>
+                <h3>Biólogos Famosos</h3>
+                <p>Descubre a Charles Darwin, Gregor Mendel, Rosalind Franklin, Jane Goodall y otros científicos que revolucionaron nuestra comprensión de la vida.</p>
+            </div>
+
+            <div class="sidebar-card">
+                <div class="card-icon">🧬</div>
+                <h3>Evolución y Origen de la Vida</h3>
+                <p>Explora la teoría de la evolución, la selección natural y los mecanismos que dieron origen a la diversidad de especies en la Tierra.</p>
+            </div>
+
+            <div class="sidebar-card">
+                <div class="card-icon">🏆</div>
+                <h3>Premio Nobel de Medicina</h3>
+                <p>Conoce los descubrimientos biológicos galardonados que han transformado la medicina y nuestra comprensión de los seres vivos.</p>
+            </div>
+
+            <!-- Logo abajo -->
+            <div class="sidebar-logo">
+                <div class="logo-box">C</div>
+                <p>Explora el conocimiento</p>
+            </div>
+        </aside>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-brand">
+                <div class="footer-logo">C</div>
+                <div>
+                    <h4>ACT Revista Digital</h4>
+                    <p>Arte • Ciencia • Tecnología</p>
+                </div>
+            </div>
+            <div class="footer-links">
+                <a href="#">Sección: Biología</a>
+                <a href="#">Explora el conocimiento</a>
+            </div>
+        </div>
+        <div class="copyright">
+            © 2026 ACT Revista Digital. Todos los derechos reservados.
+        </div>
+    </footer>
+
+    <script>
+        // Datos de los 7 temas de biología
+        const topicsData = [
+            {
+                number: "01",
+                title: "Biología Celular",
+                subtitle: "La célula como unidad fundamental de la vida",
+                icon: "🧬",
+                content: `
+                    <p>La biología celular o citología es la rama de la biología que estudia la estructura, función y comportamiento de las células, consideradas la unidad básica de toda vida. Todos los organismos vivos están formados por células, desde bacterias unicelulares hasta animales y plantas complejos con billones de células especializadas.</p>
+                    
+                    <h4>Estructura Celular</h4>
+                    <p>Las células presentan estructuras especializadas llamadas orgánulos que realizan funciones específicas. La membrana plasmática regula el intercambio de sustancias con el medio ambiente. El núcleo contiene el material genético (ADN) y controla las actividades celulares. Las mitocondrias producen energía mediante respiración celular. El retículo endoplásmico y el aparato de Golgi sintetizan y transportan proteínas. Los lisosomas degradan materiales. En las plantas, los cloroplastos realizan la fotosíntesis.</p>
+                    
+                    <h4>Tipos de Células</h4>
+                    <ul>
+                        <li><strong>Células procariotas:</strong> Organismos unicelulares sin núcleo definido (bacterias y arqueas). Su material genético está disperso en el citoplasma. Son más pequeñas y simples</li>
+                        <li><strong>Células eucariotas:</strong> Poseen núcleo verdadero con membrana nuclear que protege el ADN. Incluyen organismos unicelulares (protozoos, levaduras) y pluricelulares (animales, plantas, hongos)</li>
+                        <li><strong>Células animales:</strong> Carecen de pared celular y cloroplastos, pero presentan centriolos importantes para la división celular</li>
+                        <li><strong>Células vegetales:</strong> Tienen pared celular de celulosa, cloroplastos para fotosíntesis y grandes vacuolas que almacenan agua y nutrientes</li>
+                    </ul>
+
+                    <h4>Procesos Celulares</h4>
+                    <p>Las células realizan funciones vitales como metabolismo (obtención y uso de energía), crecimiento, reproducción (división celular mitosis y meiosis), respuesta a estímulos y homeostasis. La división celular permite el desarrollo de organismos y la regeneración de tejidos. La biología celular es fundamental para comprender enfermedades como el cáncer, donde las células se dividen descontroladamente.</p>
+                `
+            },
+            {
+                number: "02",
+                title: "Genética",
+                subtitle: "La ciencia de la herencia y la variación",
+                icon: "🧪",
+                content: `
+                    <p>La genética es la rama de la biología que estudia los genes, la herencia y la variación de los organismos. Analiza cómo se transmiten las características de padres a hijos, cómo se expresan los genes y cómo se pueden modificar. Es fundamental para entender enfermedades hereditarias, desarrollar tratamientos personalizados y mejorar cultivos y ganado. [^25^]</p>
+                    
+                    <h4>Estructura del ADN</h4>
+                    <p>El ácido desoxirribonucleico (ADN) es la molécula portadora de la información genética. Su estructura de doble hélice, descubierta por Watson y Crick en 1953, consiste en dos cadenas de nucleótidos unidas por puentes de hidrógeno entre bases nitrogenadas (adenina con timina, citosina con guanina). La secuencia de estas bases codifica la información necesaria para sintetizar proteínas y regular todas las funciones celulares.</p>
+                    
+                    <h4>Leyes de la Herencia</h4>
+                    <ul>
+                        <li><strong>Primera ley de Mendel (Segregación):</strong> Cada individuo tiene dos alelos para cada gen, pero transmite solo uno a su descendencia</li>
+                        <li><strong>Segunda ley de Mendel (Distribución independiente):</strong> Los alelos de diferentes genes se distribuyen independientemente durante la formación de gametos</li>
+                        <li><strong>Herencia dominante y recesiva:</strong> Algunos alelos dominantes enmascaran la expresión de alelos recesivos</li>
+                        <li><strong>Codominancia:</strong> Ambos alelos se expresan simultáneamente (ejemplo: grupos sanguíneos AB)</li>
+                    </ul>
+
+                    <h4>Genética Moderna</h4>
+                    <p>La genética molecular permite secuenciar genomas completos, identificar genes asociados a enfermedades y desarrollar terapias génica. La edición genética con CRISPR-Cas9 revolucionó la capacidad de modificar genes con precisión. La genómica, proteómica y bioinformática han transformado la investigación biológica, permitiendo estudios a escala masiva y análisis computacionales de datos genéticos. [^29^]</p>
+                `
+            },
+            {
+                number: "03",
+                title: "Botánica",
+                subtitle: "El estudio del reino vegetal",
+                icon: "🌿",
+                content: `
+                    <p>La botánica es la rama de la biología dedicada al estudio de las plantas, incluyendo árboles, arbustos, hierbas, musgos, helechos, algas y hongos. Investiga su estructura, crecimiento, reproducción, metabolismo, evolución y distribución geográfica. Es esencial para la agricultura, la farmacología, la ecología y la conservación ambiental. [^24^]</p>
+                    
+                    <h4>Morfología Vegetal</h4>
+                    <p>Las plantas presentan estructuras especializadas: raíces que anclan y absorben agua y nutrientes; tallos que sostienen y transportan sustancias mediante vasos conductores (xilema y floema); hojas que realizan fotosíntesis gracias a la clorofila; flores que son órganos reproductores; y frutos que protegen y dispersan las semillas. Cada estructura está adaptada a funciones específicas y condiciones ambientales.</p>
+                    
+                    <h4>Fisiología Vegetal</h4>
+                    <ul>
+                        <li><strong>Fotosíntesis:</strong> Proceso por el cual las plantas convierten luz solar, agua y CO₂ en glucosa y oxígeno, liberando energía química</li>
+                        <li><strong>Transpiración:</strong> Pérdida de vapor de agua por las hojas que genera succión para el transporte de savia desde las raíces</li>
+                        <li><strong>Nutrición mineral:</strong> Absorción de nutrientes esenciales (nitrógeno, fósforo, potasio) del suelo para síntesis de proteínas y ácidos nucleicos</li>
+                        <li><strong>Tropismos:</strong> Movimientos de crecimiento en respuesta a estímulos externos (fototropismo hacia la luz, geotropismo hacia la gravedad)</li>
+                    </ul>
+
+                    <h4>Clasificación y Diversidad</h4>
+                    <p>El reino vegetal incluye desde briofitas simples (musgos) hasta angiospermas complejas (plantas con flores). Las gimnospermas (coníferas) producen semillas desnudas, mientras que las angiospermas (floración) son las más diversas con más de 300,000 especies. La botánica sistemática clasifica las plantas según características morfológicas, anatómicas y moleculares, revelando relaciones evolutivas entre especies. [^26^]</p>
+                `
+            },
+            {
+                number: "04",
+                title: "Zoología",
+                subtitle: "El estudio del reino animal",
+                icon: "🦁",
+                content: `
+                    <p>La zoología es la rama de la biología que estudia los animales, incluyendo su anatomía, fisiología, comportamiento, ecología, evolución y clasificación. Analiza organismos desde protozoarios microscópicos hasta mamíferos complejos, abarcando más de un millón de especies conocidas. Es fundamental para la conservación de la biodiversidad, la medicina veterinaria y la comprensión de los ecosistemas. [^27^]</p>
+                    
+                    <h4>Clasificación de los Animales</h4>
+                    <p>Los animales se clasifican según características estructurales y evolutivas. Los invertebrados (sin columna vertebral) comprenden el 95% de las especies animales, incluyendo artrópodos (insectos, arácnidos, crustáceos), moluscos, gusanos, cnidarios y equinodermos. Los vertebrados poseen columna vertebral y se dividen en peces, anfibios, reptiles, aves y mamíferos. Cada grupo presenta adaptaciones específicas a sus ambientes.</p>
+                    
+                    <h4>Anatomía y Fisiología Animal</h4>
+                    <ul>
+                        <li><strong>Sistemas corporales:</strong> Los animales complejos presentan sistemas digestivo, circulatorio, respiratorio, nervioso, excretor, reproductor y endocrino coordinados</li>
+                        <li><strong>Homeostasis:</strong> Mecanismos de regulación interna que mantienen condiciones estables (temperatura, pH, presión osmótica) independientemente del ambiente</li>
+                        <li><strong>Locomoción:</strong> Estructuras especializadas para el movimiento (aletas, patas, alas) adaptadas a medios acuáticos, terrestres o aéreos</li>
+                        <li><strong>Reproducción:</strong> Estrategias sexuadas (mayor diversidad genética) y asexuadas (mayor rapidez), con desarrollo directo o mediante metamorfosis</li>
+                    </ul>
+
+                    <h4>Etología y Comportamiento</h4>
+                    <p>La etología estudia el comportamiento animal en condiciones naturales, incluyendo comunicación (sonidos, feromonas, lenguaje corporal), conductas sociales (cooperación, jerarquías, cuidado parental), migraciones, territorialidad y estrategias de apareamiento. Estudios pioneros de Konrad Lorenz, Niko Tinbergen y Karl von Frisch establecieron las bases de esta disciplina, galardonados con el Premio Nobel de Fisiología o Medicina en 1973. [^29^]</p>
+                `
+            },
+            {
+                number: "05",
+                title: "Microbiología",
+                subtitle: "El mundo de los organismos microscópicos",
+                icon: "🔬",
+                content: `
+                    <p>La microbiología estudia los microorganismos: organismos tan pequeños que requieren microscopio para observarse. Incluye bacterias, arqueas, protozoos, algas microscópicas, hongos y virus (aunque estos últimos no son considerados organismos vivos). Estos seres invisibles dominan la biosfera en número y diversidad metabólica, siendo esenciales para la salud, la industria y los ecosistemas. [^24^]</p>
+                    
+                    <h4>Bacterias y Arqueas</h4>
+                    <p>Las bacterias son procariotas unicelulares ubicuas, con formas diversas (cocos, bacilos, espirilos). Presentan pared celular de peptidoglicano y se reproducen por fisión binaria. Algunas son patógenas causando enfermedades, pero la mayoría son benéficas: descomponen materia orgánica, fijan nitrógeno atmosférico, sintetizan antibióticos y habitan el microbioma humano. Las arqueas son similares en tamaño pero genéticamente distintas, extremófilas que habitan ambientes hostiles.</p>
+                    
+                    <h4>Virus y Microorganismos Eucariotas</h4>
+                    <ul>
+                        <li><strong>Virus:</strong> Partículas infecciosas con material genético (ADN o ARN) encapsulado en proteínas, que requieren células huésped para reproducirse. Causan enfermedades (gripe, COVID-19, VIH) pero también se usan en terapia génica</li>
+                        <li><strong>Protozoos:</strong> Eucariotas unicelulares heterótrofos (amibas, paramecios, tripanosomas). Algunos causan enfermedades (malaria, amibiasis)</li>
+                        <li><strong>Microalgas y levaduras:</strong> Eucariotas fotosintéticas o fermentadoras, importantes en cadenas alimentarias acuáticas e industria alimentaria</li>
+                        <li><strong>Microbioma:</strong> Comunidad microbiana que habita organismos multicelulares, esencial para la salud digestiva e inmunológica</li>
+                    </ul>
+
+                    <h4>Aplicaciones de la Microbiología</h4>
+                    <p>La microbiología industrial produce antibióticos, enzimas, vitaminas y biocombustibles mediante fermentación microbiana. La biotecnología utiliza bacterias modificadas genéticamente para sintetizar insulina, hormonas de crecimiento y biocombustibles. En agricultura, los microorganismos fijadores de nitrógeno reducen la necesidad de fertilizantes químicos. La microbiología médica diagnostica infecciones y desarrolla vacunas y tratamientos antimicrobianos. [^28^]</p>
+                `
+            },
+            {
+                number: "06",
+                title: "Ecología",
+                subtitle: "Las relaciones entre los seres vivos y su ambiente",
+                icon: "🌍",
+                content: `
+                    <p>La ecología es la rama de la biología que estudia las interacciones entre los organismos y su ambiente, así como las relaciones entre los propios organismos. Analiza la distribución y abundancia de los seres vivos, el flujo de energía y nutrientes en los ecosistemas, y la dinámica de poblaciones y comunidades. Es fundamental para la conservación de la biodiversidad y el manejo sostenible de los recursos naturales. [^26^]</p>
+                    
+                    <h4>Niveles de Organización Ecológica</h4>
+                    <p>La ecología estudia la vida en diferentes escalas: organismos individuales adaptándose a su ambiente; poblaciones (grupos de individuos de la misma especie en un área); comunidades (conjunto de poblaciones que interactúan); ecosistemas (comunidades más su ambiente físico); biomas (ecosistemas regionales con características similares como selvas tropicales o tundras); y biosfera (conjunto de todos los ecosistemas de la Tierra).</p>
+                    
+                    <h4>Interacciones Ecológicas</h4>
+                    <ul>
+                        <li><strong>Competencia:</strong> Disputa por recursos limitados (alimento, espacio, luz) entre individuos de la misma o diferentes especies</li>
+                        <li><strong>Depredación:</strong> Un organismo (depredador) consume a otro (presa), regulando poblaciones y seleccionando rasgos evolutivos</li>
+                        <li><strong>Simbiosis:</strong> Relaciones íntimas y prolongadas: mutualismo (ambos se benefician), comensalismo (uno se beneficia sin afectar al otro), parasitismo (uno se beneficia a expensas del otro)</li>
+                        <li><strong>Cadenas y redes tróficas:</strong> Flujo de energía desde productores (fotosintéticos) hasta consumidores (herbívoros, carnívoros) y descomponedores</li>
+                    </ul>
+
+                    <h4>Ecología y Conservación</h4>
+                    <p>La ecología moderna enfrenta desafíos como el cambio climático, la pérdida de biodiversidad, la contaminación y la fragmentación de hábitats. Los ecólogos desarrollan estrategias de conservación, restauración de ecosistemas degradados y manejo sostenible de recursos. La ecología urbana estudia la adaptación de especies a entornos antropizados, mientras que la ecología del paisaje analiza patrones espaciales y conectividad entre hábitats. [^27^]</p>
+                `
+            },
+            {
+                number: "07",
+                title: "Biotecnología",
+                subtitle: "Aplicación tecnológica de los sistemas biológicos",
+                icon: "⚗️",
+                content: `
+                    <p>La biotecnología es la aplicación de principios biológicos y organismos vivos para desarrollar productos y procesos útiles. Combina conocimientos de biología molecular, microbiología, genética, bioquímica e ingeniería para crear soluciones en medicina, agricultura, industria y medio ambiente. Representa la interfaz entre la biología y la tecnología, transformando descubrimientos científicos en aplicaciones prácticas. [^28^]</p>
+                    
+                    <h4>Áreas de la Biotecnología</h4>
+                    <p>La biotecnología roja (médica) produce fármacos, vacunas, terapias génicas y diagnósticos. La biotecnología verde (agrícola) desarrolla cultivos transgénicos resistentes a plagas, herbicidas o condiciones adversas, y técnicas de mejora genética. La biotecnología blanca (industrial) utiliza enzimas y microorganismos para procesos industriales más limpios. La biotecnología azul (marina) explora recursos de los océanos. La biotecnología gris (ambiental) aplica organismos para biorremediación de contaminantes. [^31^]</p>
+                    
+                    <h4>Técnicas Biotecnológicas</h4>
+                    <ul>
+                        <li><strong>Ingeniería genética:</strong> Modificación directa del ADN de organismos para introducir nuevas características (transgénicos)</li>
+                        <li><strong>ADN recombinante:</strong> Técnica para unir segmentos de ADN de diferentes fuentes, permitiendo producir proteínas heterólogas (insulina humana en bacterias)</li>
+                        <li><strong>Cultivo de tejidos:</strong> Propagación de plantas y células en condiciones controladas, usada en agricultura y medicina regenerativa</li>
+                        <li><strong>Bioinformática:</strong> Análisis computacional de datos biológicos masivos, esencial para secuenciación de genomas y diseño de fármacos</li>
+                        <li><strong>CRISPR-Cas9:</strong> Sistema de edición génica precisa que permite modificar genes específicos, revolucionando la investigación y terapia génica</li>
+                    </ul>
+
+                    <h4>Impacto y Futuro</h4>
+                    <p>La biotecnología ha producido avances como antibióticos, vacunas recombinantes, cultivos resistentes, biocombustibles y terapias génicas. Sin embargo, plantea debates éticos sobre organismos modificados genéticamente, clonación y manipulación del genoma humano. El futuro incluye medicina personalizada basada en genómica, bioeconomía circular, y biotecnología sintética que diseña organismos con funciones nuevas para resolver problemas globales de salud, alimentación y sostenibilidad. [^31^]</p>
+                `
+            }
+        ];
+
+        // Generar estrellas estáticas
+        function createStars() {
+            const starsContainer = document.getElementById('stars');
+            const starCount = 30;
+            
+            for (let i = 0; i < starCount; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.opacity = Math.random() * 0.5 + 0.3;
+                starsContainer.appendChild(star);
+            }
+        }
+
+        // Actualizar contenido del tema
+        function updateTopic(index) {
+            const data = topicsData[index];
+            
+            // Actualizar número y título
+            document.querySelector('.content-number').textContent = data.number;
+            document.querySelector('.content-title h2').textContent = data.title;
+            document.querySelector('.content-title span').textContent = data.subtitle;
+            
+            // Actualizar imagen/ícono
+            document.getElementById('contentImage').textContent = data.icon;
+            
+            // Actualizar texto
+            document.getElementById('contentText').innerHTML = data.content;
+            
+            // Actualizar clase activa en los items
+            document.querySelectorAll('.topic-item').forEach((item, i) => {
+                if (i === index) {
+                    item.classList.add('active');
+                } else {
+                    item.classList.remove('active');
+                }
+            });
+        }
+
+        // Inicializar interacciones
+        function initInteractions() {
+            const topicItems = document.querySelectorAll('.topic-item');
+            
+            topicItems.forEach((item, index) => {
+                item.addEventListener('click', () => {
+                    updateTopic(index);
+                });
+            });
+        }
+
+        // Inicializar al cargar
+        window.addEventListener('load', () => {
+            createStars();
+            initInteractions();
+        });
+    </script>
+</body>
+</html>
